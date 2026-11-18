@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  *   z=13 coax
  *   z=14 radio B
  * </pre>
- * The baluns are 7 blocks apart, so a voice packet arrives at (1 - 7/300) times the match efficiency: 0.75 for the
+ * The baluns are 7 blocks apart, so a voice packet arrives at (1 - 7/500, 20m line of sight since 2026-11-18) times the match efficiency: 0.75 for the
  * bare short dipole, 1 - 0.25 * 0.25 = 0.9375 through the tuned tuner (config defaults: max SWR 7, loss 0.25).
  */
 @GameTestHolder(Radiocraft.MOD_ID)
@@ -52,7 +52,7 @@ public class AntennaTunerGameTests {
 
     private static final double BARE_EFFICIENCY = SWRHelper.getEfficiencyMultiplier(3.0);  // 0.75
     private static final double TUNED_EFFICIENCY = 1.0 - (1.0 - BARE_EFFICIENCY) * 0.25;   // 0.9375
-    private static final double PATH = 1.0 - 7.0 / 300.0;
+    private static final double PATH = 1.0 - 7.0 / 500.0;
 
     /** Radio A, coax with a tuner (or plain coax) in the middle, and a 3+3 dipole at balun A. */
     private static void buildShortStation(GameTestHelper helper, Block radio, boolean withTuner, int armLength) {
