@@ -65,9 +65,7 @@ public record Band(String name, int losRange, int minSkipDay, int maxSkipDay, in
      * @return Band instance or null if not found
      */
     public static Band getBand(int wavelength) {
-        RadiocraftServerConfig.BandConfig bandConfig = RadiocraftServerConfig.BAND_CONFIGS.get(wavelength + "m");
-        if(bandConfig == null) return null;
-        return bandConfig.getBand();
+        return configBand(wavelength + "m");
     }
 
     /**
@@ -85,8 +83,7 @@ public record Band(String name, int losRange, int minSkipDay, int maxSkipDay, in
             if(band.contains(frequencyHertz) && (best == null || band.width() < best.width()))
                 best = band;
         }
-        for(RadiocraftServerConfig.BandConfig config : RadiocraftServerConfig.BAND_CONFIGS.values()) {
-            Band band = config.getBand();
+        for(Band band : configBands().values()) {
             if(band.contains(frequencyHertz)) {
                 if(best == null || band.width() < best.width())
                     best = band;
@@ -108,9 +105,54 @@ public record Band(String name, int losRange, int minSkipDay, int maxSkipDay, in
         Registered registered = name == null ? null : REGISTERED.get(name);
         if(registered != null)
             return registered.band(); // Checked first: a registered name never shadows a config band (register refuses those).
-        RadiocraftServerConfig.BandConfig bandConfig = RadiocraftServerConfig.BAND_CONFIGS.get(name);
-        if(bandConfig == null) return null;
-        return bandConfig.getBand();
+        return configBand(name);
+    }
+
+    /** A configured band by name; a name with no config entry is null without reading the config (it may not be loaded yet). */
+    private static Band configBand(String name) {
+        return name == null || !RadiocraftServerConfig.BAND_CONFIGS.containsKey(name) ? null : configBands().get(name);
+    }
+
+    /**
+     * The configured bands by name, in config order, made once (1.14): building a Band reads eight config values, and
+     * radios look bands up many times a tick. Cleared when the server config loads or reloads ({@link ConfigCache}).
+     */
+    private static volatile java.util.Map<String, Band> configBands;
+
+    private static java.util.Map<String, Band> configBands() {
+        java.util.Map<String, Band> bands = configBands;
+        if(bands == null) {
+            java.util.Map<String, Band> made = new java.util.LinkedHashMap<>();
+            for(java.util.Map.Entry<String, RadiocraftServerConfig.BandConfig> entry : RadiocraftServerConfig.BAND_CONFIGS.entrySet())
+                made.put(entry.getKey(), entry.getValue().getBand());
+            configBands = bands = java.util.Collections.unmodifiableMap(made);
+        }
+        return bands;
+    }
+
+    /** Forgets the configured bands, so the next lookup reads the config again. */
+    public static void clearConfigCache() {
+        configBands = null;
+    }
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = com.arrl.radiocraft.Radiocraft.MOD_ID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
+    public static final class ConfigCache {
+        private ConfigCache() {}
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void onLoad(net.neoforged.fml.event.config.ModConfigEvent.Loading event) {
+            clearConfigCache();
+        }
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void onReload(net.neoforged.fml.event.config.ModConfigEvent.Reloading event) {
+            clearConfigCache();
+        }
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void onUnload(net.neoforged.fml.event.config.ModConfigEvent.Unloading event) {
+            clearConfigCache();
+        }
     }
 
     /**

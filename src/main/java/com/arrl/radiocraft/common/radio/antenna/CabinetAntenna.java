@@ -103,7 +103,7 @@ public class CabinetAntenna implements IAntenna {
 			return;
 		TransmitterLog.record(this, pos, band, frequencyHertz); // On the air: direction finders can hear it.
 		long now = pos.level().getGameTime();
-		if(reachAt == Long.MIN_VALUE || now - reachAt >= REACH_TICKS || now < reachAt || band != reachBand || frequencyHertz != reachHertz) {
+		if(reachAt == Long.MIN_VALUE || now - reachAt >= REACH_TICKS || now < reachAt || !band.equals(reachBand) || frequencyHertz != reachHertz) {
 			Map<IAntenna, Double> fresh = new HashMap<>();
 			for(IAntenna antenna : others()) {
 				AntennaPos there = antenna.getAntennaPos();
