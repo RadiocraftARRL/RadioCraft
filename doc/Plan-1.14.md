@@ -86,6 +86,35 @@ Design questions for the maintainer before starting:
 - **Tests.** A GameTest that loads a saved 1.13 structure with dyed wires and dyed strands in bundles and checks each
   converts with its colour, network separation and look; the whole cable suite; the house fixture.
 
+**Measured 2026-11-18 (after 2a):** each wire state still holds ~300 bytes on the server (the BlockState, its
+values map and arrays, the shared-table index, a codec result): the 184,320 dyed states are ~55 MB on a server, more
+on a client (a model entry and resource location per state), plus their share of startup.
+
+**Design worked out 2026-11-18 (the maintainer chose "kind object + block entity"), not started:**
+- *The kind stays a `WireBlock`.* The 48 dyed blocks stay registered but with no properties (1 state each), and
+  remain the kind objects every `joins`/`isSameKind`/`rank`/width/colour check already uses. Where code needs a
+  dyed strand's state (bundles, `Strand.statesAt`, drawing, the walk), it gets a *virtual* state: a `BlockState`
+  subclass owned by the dyed block that answers `getValue`/`setValue`/`getValues` from a state of the base block,
+  interned per (dyed block, base state), made only for the combinations in use. So the 73 `(WireBlock)
+  state.getBlock()` uses and the bundle code stay as they are. Never put in a chunk (not in the state id map).
+- *Lone dyed wires in the world:* the base wire's state plus a small block entity holding the colour, so the four
+  base wire blocks become entity blocks (null block entity for plain wire). `WireBlock`'s world callbacks
+  (`getStateForPlacement`, `updateShape`, `onPlace`, `onRemove`, `randomTick`, `useItemOn`) hand off to the dyed
+  kind when the position has a colour; placement sets the colour before neighbours update; dyeing sets the colour
+  instead of swapping blocks; drops and pick-block give the dyed item.
+- *Bundles:* saved as today (block id + properties): a dyed strand reads back as the virtual state. No conversion.
+- *Old worlds, losslessly:* a chunk palette entry `radiocraft:coax_wire_red[north=true,hug=...]` would lose its
+  properties when the dyed block has none, and working connections/hug/climb out again can pick a different wall
+  than the player chose. So decoding a dyed block id (chunk palette codec, `NbtUtils.readBlockState` for structure
+  templates) gives the virtual state with its properties, and on `ChunkEvent.Load` (main thread, before the chunk
+  is sent) each one in the chunk's sections becomes the base state plus the colour block entity, with no neighbour
+  updates. A GameTest loads a saved 1.13 structure with dyed lone wires and dyed bundle strands.
+- *Rendering:* the base wires' tint and `WireModel` read the colour block entity; its sync redraws the chunk.
+- *Risks:* every wire becomes an entity block (pistons, Create contraptions, structure saves see a block entity
+  slot); virtual states with FerriteCore (it changes `StateHolder`; the subclass overrides the value methods so it
+  does not rely on the neighbour table); about 40 GameTest call sites place dyed states directly; runData for the
+  dyed blocks' trivial blockstates/models and loot.
+
 ### 3. Stored climb (optional, decide after step 2: a further ~10 MB at 15,360 states)
 `climb` (none/one/both) triples the states but is game logic (support, links up the wall, keeping a run's line).
 After step 2 the saving is small; only worth it if measurement says so.
