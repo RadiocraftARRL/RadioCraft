@@ -26,9 +26,9 @@ import java.util.UUID;
  *   z=2  coax           z=13 coax
  *   z=3  ---balun A---  z=12 ---balun B---   (dipole arms 5 blocks west and east of each balun)
  * </pre>
- * The baluns are 9 blocks apart, well inside the 20m line of sight range (300 by default), so a voice packet should
- * arrive at strength 1 - 9/300 = 0.97 (both dipoles have 0 dBi gain and SWR 1 at 14.1-14.22 MHz). CW counts distance at
- * 1/1.5, giving 1 - 6/300 = 0.98.
+ * The baluns are 9 blocks apart, well inside the 20m line of sight range (500 by default since 2026-11-18), so a voice packet should
+ * arrive at strength 1 - 9/500 = 0.982 (both dipoles have 0 dBi gain and SWR 1 at 14.1-14.22 MHz). CW counts distance at
+ * 1/1.5, giving 1 - 6/500 = 0.988.
  */
 @GameTestHolder(Radiocraft.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -60,8 +60,8 @@ public class TransmissionGameTests {
     private static final int F_PARROT_OFF = 200;
     // 215-260 are used by ParrotControllerGameTests, 275 by ComparatorGameTests, 290-335 by AntennaTunerGameTests;
     // DetuningGameTests run in a batch of their own.
-    static final double EXPECTED_VOICE_STRENGTH = 1.0D - 9.0D / 300.0D;
-    static final double EXPECTED_CW_STRENGTH = 1.0D - (9.0D / 1.5D) / 300.0D;
+    static final double EXPECTED_VOICE_STRENGTH = 1.0D - 9.0D / 500.0D;
+    static final double EXPECTED_CW_STRENGTH = 1.0D - (9.0D / 1.5D) / 500.0D;
     static final double TOLERANCE = 1e-6;
 
     static final UUID OPERATOR = UUID.nameUUIDFromBytes("gametest-operator".getBytes());

@@ -107,7 +107,7 @@ public class PropagationGameTests {
 		return new CompoundTag();
 	}
 
-	/** 4000 blocks east is the middle of 20m's day skip: good by skip in every day hour; 100 blocks is line of sight. */
+	/** 4800 blocks east is the middle of 20m's day skip (1600-8000 since 2026-11-18): good by skip in every day hour; 100 blocks is line of sight. */
 	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 40, batch = DIRECT_BATCH)
 	public static void twentyMetersOpensBySkipAndLineOfSight(GameTestHelper helper) {
 		RadioComputerBlockEntity computer = computer(helper);
@@ -115,11 +115,11 @@ public class PropagationGameTests {
 		helper.startSequence()
 				.thenIdle(1)
 				.thenExecute(() -> {
-					CompoundTag reply = app(computer, player, "predict", bearing(4000, 90));
+					CompoundTag reply = app(computer, player, "predict", bearing(4800, 90));
 					helper.assertFalse(reply.contains("error"), "predict: " + reply);
 					CompoundTag data = reply.getCompound("data");
 					helper.assertTrue(data.getString("source").equals("direct"), "source " + data.getString("source"));
-					helper.assertTrue(Math.abs(data.getInt("distance") - 4000) <= 1, "distance " + data.getInt("distance"));
+					helper.assertTrue(Math.abs(data.getInt("distance") - 4800) <= 1, "distance " + data.getInt("distance"));
 					helper.assertTrue(data.getInt("bearing") == 90, "bearing " + data.getInt("bearing"));
 					ListTag hours = data.getList("hours", Tag.TAG_COMPOUND);
 					helper.assertTrue(hours.size() == 24, "hours: " + hours.size());
@@ -134,7 +134,7 @@ public class PropagationGameTests {
 							helper.assertTrue(grades.charAt(h) == 'G' && paths.charAt(h) == 'S', "20m by day at hour " + h + ": " + grades + " / " + paths);
 						}
 						else
-							helper.assertTrue(grades.charAt(h) == '-', "20m by night reached 4000 blocks at hour " + h + ": " + grades);
+							helper.assertTrue(grades.charAt(h) == '-', "20m by night reached 4800 blocks at hour " + h + ": " + grades);
 					}
 					helper.assertTrue(dayHours > 0 && dayHours < 24, "day hours: " + dayHours);
 					helper.assertTrue(twenty.getInt("best") >= 0, "20m has no best hour");
