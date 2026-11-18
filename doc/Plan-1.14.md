@@ -90,7 +90,7 @@ Design questions for the maintainer before starting:
 `climb` (none/one/both) triples the states but is game logic (support, links up the wall, keeping a run's line).
 After step 2 the saving is small; only worth it if measurement says so.
 
-### 4. Server tick work (from the 2026-11-15 review; in progress)
+### 4. Server tick work (from the 2026-11-15 review; done 2026-11-18)
 - **Done 2026-11-18: speakers nobody can hear skip their audio.** JFR on the idle dev server showed every receiving
   radio mixing (`RadioVoiceProcessor`) and Opus-encoding each broadcast station frame with no player anywhere near:
   13% of the server thread's samples. `VoiceAudience` keeps where the players are (every 5 ticks); a radio's own
@@ -98,9 +98,23 @@ After step 2 the saving is small; only worth it if measurement says so.
   distance plus 24 blocks. The squelch tail still follows. **Measured:** RadioVoiceProcessor 13% -> 0% of server
   thread samples; commercial stations 0.11 -> 0.06 ms/tick on the dev server. The same work on the voice thread
   (players' voices) is skipped too.
-- **Seen 2026-11-18, not looked at yet:** in the GameTest server `commercial_stations` took 85 ms/tick during the
-  commercial tests (many antennas on one global band): each station frame goes through every antenna on its band
-  (`CabinetAntenna.transmitAudioFrames`). Profile that first; it is the per-packet propagation item below.
+- **Done 2026-11-18: broadcast stations keep their reach again.** In the GameTest server `commercial_stations`
+  took 85 ms/tick: `CabinetAntenna` keeps each station's strength to every antenna for 20 ticks, but compared bands
+  by identity and `Band.getBand` builds a new Band each call, so it worked them all out every tick. Now
+  `equals`, and the configured bands are built once (cleared on config load/reload) instead of eight config reads
+  per band per lookup. **Measured:** 85 -> 0.38 ms/tick in the same GameTests; RadioCraft on the idle dev server
+  0.7-1.0 -> 0.56 ms/tick.
+- **Done 2026-11-18: the bundle solver recounts only what a turn reaches.** `settle` kept each bundle's crossing
+  count and recounts only the turned group and the bundles within two blocks (`NEAR`: neighbours meet its strands,
+  a lone wire between bundles keeps their line). Checked against a full recount on every solve across the cable
+  GameTests: no differences. **Measured:** one block added to a 104-block, three-strand snake: 12.5 -> 5.0 ms that
+  tick (the rest is the first full count and the colour order search).
+- **Measured, left as is (2026-11-18):** SWR every radio tick (`getSWR` through the tuner and antenna type) is
+  ~2% of the idle server thread, about 0.01 ms per radio; caching it needs invalidation on tuner progress, antenna
+  rebuilds and duplexers, and stale values would show on meters and in blow chances. `RedstoneInterference.buildZone`
+  is a bounded walk (`MAX_COAX`, `MAX_WIRES`) every 100 ticks per powered radio, a few microseconds a tick.
+  Satellites 0.002 ms/tick, terrain rescans 0.06. None worth the risk now; revisit if a busy server's
+  `/rcdebug perf` says otherwise.
 - `BundleOrientation.solve`: every trial flip re-reads every node's centre lines (`WireGeometry.crossings`); recompute
   only the flipped component and its neighbours.
 - Radios work out their antenna SWR every tick (`RadioBlockEntity`, `AntennaNetworkObject.getSWR`): cache it and
