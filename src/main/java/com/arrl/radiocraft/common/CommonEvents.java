@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.api.capabilities.IBENetworks;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -12,6 +13,12 @@ public class CommonEvents {
     /** Ticks every network object (solar panels, charge controllers, batteries, radios) on the server. */
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Pre event) {
+        long perf = RcPerf.begin();
+        onLevelTickTimed(event);
+        RcPerf.end("networks", perf);
+    }
+
+    private static void onLevelTickTimed(LevelTickEvent.Pre event) {
         if(!event.getLevel().isClientSide)
             IBENetworks.get(event.getLevel()).tickNetworkObjects(event.getLevel());
     }

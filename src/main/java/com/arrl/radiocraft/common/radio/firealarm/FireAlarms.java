@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.firealarm;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.common.radio.mesh.MeshNode;
@@ -248,6 +249,12 @@ public final class FireAlarms extends SavedData {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("fire_alarms", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		of(event.getServer()).tick(event.getServer());
 	}
 

@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.voice;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.api.antenna.IAntennaPacket;
 import com.arrl.radiocraft.common.radio.Callsigns;
@@ -334,6 +335,12 @@ public final class RadioModeration {
 	/** Keeps where each player heard through stands, for the voice thread's {@link #hearsThere}. */
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("moderation", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		if(HEARERS.isEmpty()) {
 			if(!STANDING.isEmpty())
 				STANDING.clear();

@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.blocks;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.common.blockentities.WireBundleBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,12 @@ public final class BundleOrientation {
 
 	@SubscribeEvent
 	public static void onLevelTick(LevelTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onLevelTickTimed(event);
+		RcPerf.end("bundle_orientation", perf);
+	}
+
+	private static void onLevelTickTimed(LevelTickEvent.Post event) {
 		if(!(event.getLevel() instanceof ServerLevel level))
 			return;
 		Set<BlockPos> loaded = LOADED.remove(level.dimension());

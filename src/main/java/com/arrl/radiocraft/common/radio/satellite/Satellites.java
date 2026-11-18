@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.satellite;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.common.network.clientbound.CSatelliteBurnoutPacket;
@@ -416,6 +417,12 @@ public final class Satellites extends SavedData {
 
 	@SubscribeEvent
 	public static void serverTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		serverTickTimed(event);
+		RcPerf.end("satellites", perf);
+	}
+
+	private static void serverTickTimed(ServerTickEvent.Post event) {
 		MinecraftServer server = event.getServer();
 		ServerLevel overworld = server.overworld();
 		long now = overworld.getGameTime();

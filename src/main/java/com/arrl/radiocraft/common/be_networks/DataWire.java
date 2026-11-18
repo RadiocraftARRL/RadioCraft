@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.be_networks;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.common.blocks.Strand;
 import com.arrl.radiocraft.common.blocks.WireBlock;
 import com.arrl.radiocraft.common.init.RadiocraftBlocks;
@@ -66,6 +67,12 @@ public final class DataWire {
 	/** Brings the memory up to date round the wire that changed last tick, now that its states are stored. */
 	@net.neoforged.bus.api.SubscribeEvent
 	public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onLevelTickTimed(event);
+		RcPerf.end("data_wire", perf);
+	}
+
+	private static void onLevelTickTimed(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
 		Level level = event.getLevel();
 		if(level.isClientSide)
 			return;

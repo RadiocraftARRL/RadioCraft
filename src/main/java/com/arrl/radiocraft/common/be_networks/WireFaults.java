@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.be_networks;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.CommonConfig;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
@@ -254,6 +255,12 @@ public final class WireFaults {
 
 	@SubscribeEvent
 	public static void onLevelTick(LevelTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onLevelTickTimed(event);
+		RcPerf.end("wire_faults", perf);
+	}
+
+	private static void onLevelTickTimed(LevelTickEvent.Post event) {
 		if(!(event.getLevel() instanceof ServerLevel level))
 			return;
 		Set<BlockPos> pending = PENDING.remove(level.dimension());

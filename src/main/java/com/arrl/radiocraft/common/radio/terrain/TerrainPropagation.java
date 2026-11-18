@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.terrain;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.api.antenna.IAntenna;
@@ -307,6 +308,12 @@ public final class TerrainPropagation {
     /** Re-reads a few loaded chunks each tick, in turn, so building and digging show up. */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        long perf = RcPerf.begin();
+        onServerTickTimed(event);
+        RcPerf.end("terrain", perf);
+    }
+
+    private static void onServerTickTimed(ServerTickEvent.Post event) {
         if(!enabled()) {
             if(!ATLASES.isEmpty()) { // Switched off while running: let the memory go.
                 ATLASES.clear();

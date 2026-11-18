@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.be_networks;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.api.benetworks.BENetworkObject;
@@ -110,6 +111,12 @@ public final class BatteryFires {
 
 	@SubscribeEvent
 	public static void onLevelTick(LevelTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onLevelTickTimed(event);
+		RcPerf.end("battery_fires", perf);
+	}
+
+	private static void onLevelTickTimed(LevelTickEvent.Post event) {
 		if(!(event.getLevel() instanceof ServerLevel level))
 			return;
 		Set<BlockPos> burning = BURNING.get(level.dimension());

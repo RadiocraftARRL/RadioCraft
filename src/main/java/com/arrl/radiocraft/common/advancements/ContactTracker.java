@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.advancements;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.api.antenna.IAntennaPacket;
 import com.arrl.radiocraft.common.init.RadiocraftData;
@@ -122,6 +123,12 @@ public final class ContactTracker {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("contacts", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		if(QUEUE.isEmpty())
 			return;
 		MinecraftServer server = event.getServer();

@@ -63,6 +63,8 @@ import java.util.UUID;
  *     <li>/rcdebug antenna &lt;pos&gt; - what antenna (if any) is recognized at pos, and its SWR per band</li>
  *     <li>/rcdebug network &lt;pos&gt; - the network object at pos, its networks and their members</li>
  *     <li>/rcdebug solar - current solar weather and time of day for this dimension</li>
+ *     <li>/rcdebug perf [start [seconds]] - RadioCraft's server tick time by system: start a recording (60 s by
+ *     default), then read it (also logged when it ends)</li>
  *     <li>/rcdebug terrain [reset] - terrain map size and what terrain has cost so far (reset clears the counters)</li>
  *     <li>/rcdebug terrain path &lt;from&gt; &lt;to&gt; &lt;band&gt; - what terrain does to a signal between two points</li>
  * </ul>
@@ -91,6 +93,10 @@ public class DebugCommands {
 			.then(Commands.literal("network").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(DebugCommands::network)))
 			.then(Commands.literal("microwave").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(DebugCommands::microwave)))
 			.then(Commands.literal("sable").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(DebugCommands::sable)))
+			.then(Commands.literal("perf").executes(DebugCommands::perf) // 1.14 step 1: RadioCraft's own tick time by system.
+					.then(Commands.literal("start").executes(ctx -> perfStart(ctx, 60))
+							.then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3600))
+									.executes(ctx -> perfStart(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds"))))))
 			.then(Commands.literal("adsb").executes(DebugCommands::adsb)) // 1.12 step 9: the beacons on the air here.
 			.then(Commands.literal("wires").then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
 					.executes(DebugCommands::wires))))
@@ -472,6 +478,18 @@ public class DebugCommands {
 		return send(ctx, List.of(ticks == 0 ? "parrot off" : String.format(Locale.ROOT,
 				"parrot on: %s echoes what it receives after %.2fs (%d ticks). It must be on and in the mode you want echoed.",
 				radio.getBlockPos().toShortString(), ticks / 20.0D, ticks)));
+	}
+
+	private static int perfStart(CommandContext<CommandSourceStack> ctx, int seconds) {
+		com.arrl.radiocraft.common.perf.RcPerf.start(ctx.getSource().getServer(), seconds);
+		ctx.getSource().sendSuccess(() -> Component.literal("Recording RadioCraft tick time for " + seconds + " s; read it with /rcdebug perf."), true);
+		return 1;
+	}
+
+	private static int perf(CommandContext<CommandSourceStack> ctx) {
+		String report = com.arrl.radiocraft.common.perf.RcPerf.currentReport(ctx.getSource().getServer());
+		ctx.getSource().sendSuccess(() -> Component.literal(report), false);
+		return 1;
 	}
 
 	private static int radio(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

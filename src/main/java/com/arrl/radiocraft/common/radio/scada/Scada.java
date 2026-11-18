@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.scada;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.common.radio.mesh.MeshNode;
@@ -368,6 +369,12 @@ public final class Scada extends SavedData {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("scada", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		of(event.getServer()).tick(event.getServer());
 	}
 

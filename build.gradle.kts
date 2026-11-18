@@ -280,6 +280,13 @@ dependencies {
         runtimeOnly("com.tterrag.registrate:Registrate:${registrate_version}")
     }
 
+    // spark (https://spark.lucko.me, GPLv3), the profiler, only in dev runs that ask for it and never shipped:
+    // ./gradlew runClient -Pwithspark (or runServer / runGameTestServer -Pwithspark), then /spark profiler. From the
+    // Modrinth maven (declared above). 1.14 step 1.
+    if(project.hasProperty("withspark")) {
+        runtimeOnly("maven.modrinth:spark:1.10.124-neoforge-1.21.1")
+    }
+
     // Sable Companion (MIT, https://github.com/ryanhcode/sable-companion), from maven.ryanhcode.dev (declared above).
     // Bundled in the mod jar: without Sable it returns every position unchanged; with Sable installed it maps blocks on a
     // moving sub-level (airship, boat) to where they really are, so radios on ships keep working (compat/sable/Sublevels).

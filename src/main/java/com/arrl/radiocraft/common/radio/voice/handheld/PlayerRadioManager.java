@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.voice.handheld;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -52,7 +53,13 @@ public class PlayerRadioManager {
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event){
+    public static void onServerTick(ServerTickEvent.Post event) {
+        long perf = RcPerf.begin();
+        onServerTickTimed(event);
+        RcPerf.end("handhelds", perf);
+    }
+
+    private static void onServerTickTimed(ServerTickEvent.Post event) {
         for(PlayerRadio playerRadio : playerRadios.values()) {
             playerRadio.tick();
         }

@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.common.blockentities.CommercialRadioModuleBlockEntity;
@@ -326,6 +327,12 @@ public class CommercialStations extends SavedData {
 
 	@SubscribeEvent
 	public static void onLevelTick(LevelTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onLevelTickTimed(event);
+		RcPerf.end("commercial_stations", perf);
+	}
+
+	private static void onLevelTickTimed(LevelTickEvent.Post event) {
 		if(event.getLevel() instanceof ServerLevel level)
 			get(level).tick(level);
 	}

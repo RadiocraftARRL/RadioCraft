@@ -160,6 +160,8 @@ Read-only:
 | `rcdebug solar` | current solar event, noise, progress, time of day, weather, each HF band's condition |
 | `rcdebug solar set <event>` | start a fresh spell of an event (`blackout`, `great`, ...) in this dimension |
 | `rcdebug solar aurora on\|off` | light an aurora for a day now, or end / cancel one (state shows in `rcdebug solar`) |
+| `rcdebug perf start [seconds]` | records RadioCraft's own server tick time for 60 s (or the given seconds): each RadioCraft block entity type and tick handler |
+| `rcdebug perf` | the last recording (or the running one so far): mean ms per tick, worst tick and calls per tick by system; also logged when it ends |
 
 Stand-ins for player actions (these change the world):
 
@@ -211,6 +213,20 @@ Wires strung to a block that is not a wire holder (air, dirt) are removed by the
 Build a second station the same way 20 blocks east (`x = 20`), then `rcdebug transmit 0 -60 0` and
 `rcdebug radio 20 -60 0` shows `lastSignal=0.933` (1 - 20/300 for the 20m line of sight range of 300). Switch both to
 `cw` and `rcdebug key` gives `0.956` (CW counts distance at 1/1.5).
+
+### Measuring performance
+
+- **RadioCraft's tick time:** `rcdebug perf start 60`, play or drive the server for the minute, then `rcdebug perf`.
+  Rows are `be:<type>` for block entity tickers and named systems (`networks`, `satellites`, `terrain`, ...) for tick
+  handlers. Costs nothing unless a recording runs.
+- **Where the time goes inside a system:** add spark to a dev run, `./gradlew runClient -Pwithspark` (also
+  `runServer`, `runGameTestServer`), then `/spark profiler start` ... `/spark profiler stop` (this uploads the profile to spark.lucko.me;
+  `--save-to-file` keeps it local). Never shipped. Or JFR, all local:
+  `jcmd <pid> JFR.start duration=60s settings=profile filename=x.jfr`, then `jfr print --events jdk.ExecutionSample`.
+- **Memory:** a heap histogram of a running dev JVM, after a full GC:
+  `jcmd <pid> GC.class_histogram > histo.txt` (`jcmd` is in the JDK's `bin`, find the pid with `jps -l`). Count
+  `net.minecraft.world.level.block.state.BlockState` and the neighbour-table classes (`ArrayTable`,
+  `ImmutableMapEntry`) for block state cost. Record before/after numbers in `doc/Plan-1.14.md`.
 
 ## How the pieces fit (as of 2026-10)
 

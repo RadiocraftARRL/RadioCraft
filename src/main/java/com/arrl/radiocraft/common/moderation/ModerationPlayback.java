@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.moderation;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.common.radio.voice.RadioVoiceProcessor;
 import com.arrl.radiocraft.common.radio.voice.RadiocraftVoicePlugin;
@@ -222,6 +223,12 @@ public final class ModerationPlayback {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("moderation_playback", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		if(SESSIONS.isEmpty())
 			return;
 		MinecraftServer server = event.getServer();

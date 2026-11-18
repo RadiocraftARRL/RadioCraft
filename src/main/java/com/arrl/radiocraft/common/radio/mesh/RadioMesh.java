@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.mesh;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.common.init.RadiocraftSoundEvents;
@@ -331,6 +332,12 @@ public final class RadioMesh extends SavedData {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("mesh", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		MinecraftServer server = event.getServer();
 		of(server).tick(server);
 	}

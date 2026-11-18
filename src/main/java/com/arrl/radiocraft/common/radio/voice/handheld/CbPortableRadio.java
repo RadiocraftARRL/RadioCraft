@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.voice.handheld;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.api.antenna.IAntenna;
@@ -320,6 +321,12 @@ public class CbPortableRadio implements IAntenna {
 
 		@SubscribeEvent
 		public static void onServerTick(ServerTickEvent.Post event) {
+			long perf = RcPerf.begin();
+			onServerTickTimed(event);
+			RcPerf.end("cb_portables", perf);
+		}
+
+		private static void onServerTickTimed(ServerTickEvent.Post event) {
 			for(CbPortableRadio radio : RADIOS.values())
 				radio.tick();
 		}

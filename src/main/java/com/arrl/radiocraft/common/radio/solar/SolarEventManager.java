@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.solar;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.common.radio.DayCycle;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
@@ -171,6 +172,12 @@ public class SolarEventManager {
 
 	@SubscribeEvent
 	public static void tick(LevelTickEvent.Pre event) {
+		long perf = RcPerf.begin();
+		tickTimed(event);
+		RcPerf.end("solar", perf);
+	}
+
+	private static void tickTimed(LevelTickEvent.Pre event) {
 		if(event.getLevel() instanceof ServerLevel level) {
 			SolarEventInstance solarEvent = getEvent(level);
 

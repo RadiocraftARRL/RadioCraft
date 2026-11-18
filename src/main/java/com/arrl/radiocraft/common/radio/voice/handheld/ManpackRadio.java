@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.radio.voice.handheld;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.api.antenna.IAntenna;
@@ -418,6 +419,12 @@ public class ManpackRadio implements IAntenna {
 
 		@SubscribeEvent
 		public static void onServerTick(ServerTickEvent.Post event) {
+			long perf = RcPerf.begin();
+			onServerTickTimed(event);
+			RcPerf.end("manpacks", perf);
+		}
+
+		private static void onServerTickTimed(ServerTickEvent.Post event) {
 			for(ManpackRadio radio : RADIOS.values())
 				radio.tick();
 		}

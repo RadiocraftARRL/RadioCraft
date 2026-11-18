@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.common.moderation;
 
+import com.arrl.radiocraft.common.perf.RcPerf;
 import com.arrl.radiocraft.Radiocraft;
 import com.arrl.radiocraft.RadiocraftServerConfig;
 import com.arrl.radiocraft.api.antenna.IAntenna;
@@ -204,6 +205,12 @@ public final class ModerationLog {
 
 	@SubscribeEvent
 	public static void onServerTick(ServerTickEvent.Post event) {
+		long perf = RcPerf.begin();
+		onServerTickTimed(event);
+		RcPerf.end("moderation_log", perf);
+	}
+
+	private static void onServerTickTimed(ServerTickEvent.Post event) {
 		ModerationLog log = current;
 		if(log != null && log.server == event.getServer())
 			log.tick();
