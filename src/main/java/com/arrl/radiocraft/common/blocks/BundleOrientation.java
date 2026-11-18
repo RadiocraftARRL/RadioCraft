@@ -376,21 +376,73 @@ public final class BundleOrientation {
 	 */
 	private static int settle(Level level, List<BlockPos> nodes, Parity uf, Map<Integer, Boolean> rootValue) {
 		apply(level, nodes, uf, rootValue);
-		int best = WireGeometry.crossings(level, nodes);
+		// Each bundle's crossings, kept up to date as choices turn (1.14): a turn only changes the bundles in its group
+		// and what is within NEAR blocks of them, so only those are counted again, not the whole run.
+		int[] counts = new int[nodes.size()];
+		int best = 0;
+		for(int i = 0; i < nodes.size(); i++)
+			best += counts[i] = WireGeometry.crossings(level, List.of(nodes.get(i)));
+		if(best == 0)
+			return 0;
+		Map<Integer, List<Integer>> members = new HashMap<>();
+		for(int i = 0; i < nodes.size(); i++) {
+			int x = uf.find(2 * i), z = uf.find(2 * i + 1);
+			members.computeIfAbsent(x, k -> new ArrayList<>()).add(i);
+			if(z != x)
+				members.computeIfAbsent(z, k -> new ArrayList<>()).add(i);
+		}
+		Map<BlockPos, Integer> index = new HashMap<>();
+		for(int i = 0; i < nodes.size(); i++)
+			index.put(nodes.get(i), i);
 		for(Integer root : List.copyOf(rootValue.keySet())) {
 			if(best == 0)
 				break;
+			List<Integer> group = members.getOrDefault(root, List.of());
+			if(group.isEmpty())
+				continue;
+			int[] near = near(nodes, index, group);
 			rootValue.put(root, !rootValue.get(root));
-			apply(level, nodes, uf, rootValue);
-			int count = WireGeometry.crossings(level, nodes);
-			if(count < best)
+			apply(level, nodes, uf, rootValue, group);
+			int count = best;
+			int[] fresh = new int[near.length];
+			for(int k = 0; k < near.length; k++) {
+				fresh[k] = WireGeometry.crossings(level, List.of(nodes.get(near[k])));
+				count += fresh[k] - counts[near[k]];
+			}
+			if(count < best) {
 				best = count;
+				for(int k = 0; k < near.length; k++)
+					counts[near[k]] = fresh[k];
+			}
 			else {
 				rootValue.put(root, !rootValue.get(root));
-				apply(level, nodes, uf, rootValue);
+				apply(level, nodes, uf, rootValue, group);
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * How far a bundle's turn reaches into the crossings counted at other blocks: its neighbours draw their strands to
+	 * meet it, and a lone wire between two bundles keeps their line ({@code Strand.loneOffset}), so two blocks.
+	 */
+	static final int NEAR = 2;
+
+	/** The indices of the nodes within {@link #NEAR} blocks (each axis) of any node in {@code group}, group included. */
+	private static int[] near(List<BlockPos> nodes, Map<BlockPos, Integer> index, List<Integer> group) {
+		java.util.BitSet found = new java.util.BitSet(nodes.size());
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for(int i : group) {
+			BlockPos pos = nodes.get(i);
+			for(int dx = -NEAR; dx <= NEAR; dx++)
+				for(int dy = -NEAR; dy <= NEAR; dy++)
+					for(int dz = -NEAR; dz <= NEAR; dz++) {
+						Integer j = index.get(at.setWithOffset(pos, dx, dy, dz));
+						if(j != null)
+							found.set(j);
+					}
+		}
+		return found.stream().toArray();
 	}
 
 	/** Puts every bundle's strands in {@code order} ({@link WireBundleBlockEntity#setOrder}). */
@@ -404,14 +456,23 @@ public final class BundleOrientation {
 
 	/** Sets every bundle's turns from its group's choice (server side; synced once the solve is done). */
 	private static void apply(Level level, List<BlockPos> nodes, Parity uf, Map<Integer, Boolean> rootValue) {
-		for(int i = 0; i < nodes.size(); i++) {
-			WireBundleBlockEntity bundle = bundle(level, nodes.get(i));
-			if(bundle == null)
-				continue;
-			boolean x = rootValue.get(uf.find(2 * i)) ^ (uf.parity(2 * i) == 1);
-			boolean z = rootValue.get(uf.find(2 * i + 1)) ^ (uf.parity(2 * i + 1) == 1);
-			bundle.setFlips(x, z);
-		}
+		for(int i = 0; i < nodes.size(); i++)
+			apply(level, nodes, uf, rootValue, i);
+	}
+
+	/** As above, for only the nodes in {@code which}. */
+	private static void apply(Level level, List<BlockPos> nodes, Parity uf, Map<Integer, Boolean> rootValue, List<Integer> which) {
+		for(int i : which)
+			apply(level, nodes, uf, rootValue, i);
+	}
+
+	private static void apply(Level level, List<BlockPos> nodes, Parity uf, Map<Integer, Boolean> rootValue, int i) {
+		WireBundleBlockEntity bundle = bundle(level, nodes.get(i));
+		if(bundle == null)
+			return;
+		boolean x = rootValue.get(uf.find(2 * i)) ^ (uf.parity(2 * i) == 1);
+		boolean z = rootValue.get(uf.find(2 * i + 1)) ^ (uf.parity(2 * i + 1) == 1);
+		bundle.setFlips(x, z);
 	}
 
 	/** Union-find where each member knows whether it is the same as (0) or opposite to (1) its group's root. */
