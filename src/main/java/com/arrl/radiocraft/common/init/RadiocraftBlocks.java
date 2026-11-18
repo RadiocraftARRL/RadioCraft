@@ -48,7 +48,7 @@ public class RadiocraftBlocks {
 	private static java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> colouredDataWire() {
 		java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> out = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
 		for(net.minecraft.world.item.DyeColor colour : net.minecraft.world.item.DyeColor.values())
-			out.put(colour, BLOCKS.register("data_wire_" + colour.getSerializedName(), () -> WireBlock.data(PROPERTIES_WIRES, colour)));
+			out.put(colour, BLOCKS.register("data_wire_" + colour.getSerializedName(), () -> new com.arrl.radiocraft.common.blocks.DyedWireBlock(PROPERTIES_WIRES, false, true, colour, DATA_WIRE)));
 		return out;
 	}
 	/** Dyed power wire, one block per colour: it joins only its own colour and plain wire, so parallel runs stay apart (as dyed coax). */
@@ -57,7 +57,7 @@ public class RadiocraftBlocks {
 	private static java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> colouredWire() {
 		java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> out = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
 		for(net.minecraft.world.item.DyeColor colour : net.minecraft.world.item.DyeColor.values())
-			out.put(colour, BLOCKS.register("wire_" + colour.getSerializedName(), () -> new WireBlock(PROPERTIES_WIRES, true, false, colour)));
+			out.put(colour, BLOCKS.register("wire_" + colour.getSerializedName(), () -> new com.arrl.radiocraft.common.blocks.DyedWireBlock(PROPERTIES_WIRES, true, false, colour, WIRE)));
 		return out;
 	}
 	public static final DeferredHolder<Block, SolarPanelBlock> SOLAR_PANEL = BLOCKS.register("solar_panel", () -> new SolarPanelBlock(PROPERTIES_RADIO));
@@ -234,7 +234,7 @@ public class RadiocraftBlocks {
 	private static java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> colouredCoax() {
 		java.util.Map<net.minecraft.world.item.DyeColor, DeferredHolder<Block, WireBlock>> out = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
 		for(net.minecraft.world.item.DyeColor colour : net.minecraft.world.item.DyeColor.values())
-			out.put(colour, BLOCKS.register("coax_wire_" + colour.getSerializedName(), () -> new WireBlock(PROPERTIES_WIRES, false, false, colour)));
+			out.put(colour, BLOCKS.register("coax_wire_" + colour.getSerializedName(), () -> new com.arrl.radiocraft.common.blocks.DyedWireBlock(PROPERTIES_WIRES, false, false, colour, COAX_WIRE)));
 		return out;
 	}
 	/** A wall block wire runs through; made with the passthrough item, looks like the block it replaced. */

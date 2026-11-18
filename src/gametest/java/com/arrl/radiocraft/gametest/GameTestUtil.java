@@ -42,7 +42,8 @@ public final class GameTestUtil {
      * the default state with no connections that {@link GameTestHelper#setBlock} would use.
      */
     public static void placeWire(GameTestHelper helper, BlockPos pos, WireBlock wire) {
-        helper.setBlock(pos, wire.getBlockState(helper.getLevel(), helper.absolutePos(pos)));
+        BlockPos at = helper.absolutePos(pos); // As its kind: plain over a dyed wire makes it plain (WireColours#place).
+        com.arrl.radiocraft.common.blocks.WireColours.place(helper.getLevel(), at, wire.getBlockState(helper.getLevel(), at), net.minecraft.world.level.block.Block.UPDATE_ALL);
     }
 
     /** A VHF base station at {@code radio} with a J-pole on its coax: coax one block south, the J-pole two south. */

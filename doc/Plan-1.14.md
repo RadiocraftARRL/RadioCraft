@@ -90,7 +90,7 @@ Design questions for the maintainer before starting:
 values map and arrays, the shared-table index, a codec result): the 184,320 dyed states are ~55 MB on a server, more
 on a client (a model entry and resource location per state), plus their share of startup.
 
-**Design worked out 2026-11-18 (the maintainer chose "kind object + block entity"), not started:**
+**Done 2026-11-18** (the maintainer chose "kind object + block entity", then "start it now"), as designed here:
 - *The kind stays a `WireBlock`.* The 48 dyed blocks stay registered but with no properties (1 state each), and
   remain the kind objects every `joins`/`isSameKind`/`rank`/width/colour check already uses. Where code needs a
   dyed strand's state (bundles, `Strand.statesAt`, drawing, the walk), it gets a *virtual* state: a `BlockState`
@@ -110,6 +110,16 @@ on a client (a model entry and resource location per state), plus their share of
   is sent) each one in the chunk's sections becomes the base state plus the colour block entity, with no neighbour
   updates. A GameTest loads a saved 1.13 structure with dyed lone wires and dyed bundle strands.
 - *Rendering:* the base wires' tint and `WireModel` read the colour block entity; its sync redraws the chunk.
+- *As built:* `DyedWireBlock` (1 state), `VirtualWireState`, `WireColours` (kind/strand at a position, `place`,
+  the recolour), `WireColourBlockEntity`, `LegacyWireChunks`; mixins `MixinLevelWireColour` and
+  `MixinWorldGenRegionWireColour` (a virtual state put in the world), `MixinNbtUtilsWireColour` (a saved dyed state
+  reads as a virtual one: bundles, templates), `MixinChunkSerializerWireColour` (1.13 chunks, before they are read),
+  `MixinStructureTemplateWireColour` (a structure saved since 1.14), `MixinLevelChunkSectionWireColour` (the last
+  guard). A plain state set on a dyed wire keeps its colour (buckets, shape updates); `WireColours.place` makes it
+  plain. Tests: `DyedWireDataGameTests` (one state each, a 1.13 structure, a 1.13 chunk, drops) and the whole cable
+  suite; `house_cables` (a 1.13 structure full of dyed wire and bundles) lays out exactly as before.
+- *Known gap:* contraption mods that move blocks by their block entity data (Create) carry a lone dyed wire as plain:
+  its colour block entity is only made by putting the dyed strand state in.
 - *Risks:* every wire becomes an entity block (pistons, Create contraptions, structure saves see a block entity
   slot); virtual states with FerriteCore (it changes `StateHolder`; the subclass overrides the value methods so it
   does not rely on the neighbour table); about 40 GameTest call sites place dyed states directly; runData for the

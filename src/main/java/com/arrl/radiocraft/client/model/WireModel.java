@@ -64,6 +64,17 @@ public final class WireModel {
 	public static final ResourceLocation LOADER_ID = Radiocraft.id("wire");
 	private static final ModelProperty<Key> PARTS = new ModelProperty<>();
 	private static final ModelProperty<List<StrandDraw>> STRANDS = new ModelProperty<>();
+	/** A lone dyed wire: its colour's model, drawn in place of the plain wire's (the block in the world, 1.14). */
+	private static final ModelProperty<Baked> DYED = new ModelProperty<>();
+
+	/**
+	 * The wire model of a strand's kind: its block's model, which is the same for every state (a dyed strand's state is
+	 * a {@link com.arrl.radiocraft.common.blocks.VirtualWireState}, which has no model of its own).
+	 */
+	@Nullable
+	static Baked modelOf(BlockState strand) {
+		return Minecraft.getInstance().getBlockRenderer().getBlockModel(strand.getBlock().defaultBlockState()) instanceof Baked baked ? baked : null;
+	}
 
 	/**
 	 * What a wire block draws: its parts, whether upside down, how far off the middle (a strand of a bundle) and where it
@@ -153,11 +164,16 @@ public final class WireModel {
 
 		@Override
 		public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData modelData) {
-			if(!(state.getBlock() instanceof WireBlock wire))
+			if(!(state.getBlock() instanceof WireBlock))
 				return modelData;
-			com.arrl.radiocraft.common.blocks.CableRoutes.Drawn drawn = com.arrl.radiocraft.common.blocks.CableRoutes.layout(level, pos, List.of(state),
+			BlockState strand = com.arrl.radiocraft.common.blocks.WireColours.strandAt(level, pos, state); // Dyed: as its colour.
+			com.arrl.radiocraft.common.blocks.CableRoutes.Drawn drawn = com.arrl.radiocraft.common.blocks.CableRoutes.layout(level, pos, List.of(strand),
 					new WireLook.Lateral[] {WireLook.Lateral.ZERO}, 0);
-			return modelData.derive().with(PARTS, new Key(drawn.parts(), WireBlock.isCeiling(state), drawn.offset(), drawn.faces(), 0.0D)).build();
+			ModelData.Builder out = modelData.derive().with(PARTS, new Key(drawn.parts(), WireBlock.isCeiling(state), drawn.offset(), drawn.faces(), 0.0D));
+			Baked dyed = strand.getBlock() != state.getBlock() ? modelOf(strand) : null;
+			if(dyed != null && dyed != this)
+				out.with(DYED, dyed);
+			return out.build();
 		}
 
 		/** What strand {@code i} of {@code strands} at {@code pos} draws, {@code nudge} blocks off on every axis ({@link #STRAND_LAYER}). */
@@ -176,7 +192,8 @@ public final class WireModel {
 				key = new Key(wire ? WireLook.parts(WireLook.Look.NONE, WireBlock.lookConnections(state)) : List.of(new WireLook.Placed(WireLook.Part.MIDDLE, null)),
 						wire && WireBlock.isCeiling(state), WireLook.Lateral.ZERO, WireLook.Faces.all(0.0D));
 			}
-			return quadsFor(key, state, rand, renderType);
+			Baked dyed = data.get(DYED);
+			return (dyed != null ? dyed : this).quadsFor(key, state, rand, renderType);
 		}
 
 		/** The quads for {@code key}: the parts, turned to their edges, flipped for a ceiling and moved for a bundle. */
@@ -245,6 +262,13 @@ public final class WireModel {
 			return middle.getParticleIcon();
 		}
 
+		/** A lone dyed wire breaks in its colour. */
+		@Override
+		public @NotNull TextureAtlasSprite getParticleIcon(@NotNull ModelData data) {
+			Baked dyed = data.get(DYED);
+			return dyed != null ? dyed.getParticleIcon() : getParticleIcon();
+		}
+
 		@Override
 		public @NotNull ItemOverrides getOverrides() {
 			return ItemOverrides.EMPTY;
@@ -256,11 +280,6 @@ public final class WireModel {
 	 * model), side by side. The strands come from the block entity while the chunk is drawn.
 	 */
 	public static final class BundleBaked implements IDynamicBakedModel {
-
-		@Nullable
-		private static Baked modelOf(BlockState strand) {
-			return Minecraft.getInstance().getBlockRenderer().getBlockModel(strand) instanceof Baked baked ? baked : null;
-		}
 
 		@Override
 		public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData modelData) {

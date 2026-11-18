@@ -30,7 +30,7 @@ public record Strand(BlockPos pos, @Nullable WireBlock kind) {
 	public static List<Strand> at(BlockGetter level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if(state.getBlock() instanceof WireBlock wire)
-			return List.of(new Strand(pos, wire));
+			return List.of(new Strand(pos, WireColours.kindAt(level, pos, wire))); // A lone dyed wire: its colour (1.14).
 		if(state.getBlock() instanceof WireBundleBlock && level.getBlockEntity(pos) instanceof WireBundleBlockEntity bundle)
 			return bundle.strands().stream().map(s -> new Strand(pos, (WireBlock)s.getBlock())).toList();
 		return List.of();
@@ -40,7 +40,7 @@ public record Strand(BlockPos pos, @Nullable WireBlock kind) {
 	public static List<BlockState> statesAt(BlockGetter level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if(state.getBlock() instanceof WireBlock)
-			return List.of(state);
+			return List.of(WireColours.strandAt(level, pos, state));
 		if(state.getBlock() instanceof WireBundleBlock && level.getBlockEntity(pos) instanceof WireBundleBlockEntity bundle)
 			return bundle.strands();
 		return List.of();
@@ -50,8 +50,8 @@ public record Strand(BlockPos pos, @Nullable WireBlock kind) {
 	@Nullable
 	public static BlockState stateOf(BlockGetter level, BlockPos pos, WireBlock kind) {
 		BlockState state = level.getBlockState(pos);
-		if(state.getBlock() == kind)
-			return state;
+		if(state.getBlock() instanceof WireBlock wire)
+			return WireColours.kindAt(level, pos, wire) == kind ? WireColours.strandAt(level, pos, state) : null;
 		if(state.getBlock() instanceof WireBundleBlock && level.getBlockEntity(pos) instanceof WireBundleBlockEntity bundle)
 			return bundle.strand(kind);
 		return null;
@@ -75,6 +75,9 @@ public record Strand(BlockPos pos, @Nullable WireBlock kind) {
 
 	/** True if the cable at {@code pos} hangs from the ceiling (a bundle's strands all hang together). */
 	public static boolean isCeilingAt(BlockGetter level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		if(state.getBlock() instanceof WireBlock)
+			return WireBlock.isCeiling(state); // The plain wire's state has it, dyed or not.
 		List<BlockState> states = statesAt(level, pos);
 		return !states.isEmpty() && WireBlock.isCeiling(states.getFirst());
 	}
@@ -98,7 +101,7 @@ public record Strand(BlockPos pos, @Nullable WireBlock kind) {
 	public static WireLook.Lateral offsetOf(BlockGetter level, BlockPos pos, WireBlock kind) {
 		BlockState state = level.getBlockState(pos);
 		if(state.getBlock() instanceof WireBlock wire)
-			return wire.isSameKind(kind) ? loneOffset(level, pos, state) : WireLook.Lateral.ZERO;
+			return WireColours.kindAt(level, pos, wire).isSameKind(kind) ? loneOffset(level, pos, WireColours.strandAt(level, pos, state)) : WireLook.Lateral.ZERO;
 		if(!(state.getBlock() instanceof WireBundleBlock) || !(level.getBlockEntity(pos) instanceof WireBundleBlockEntity bundle))
 			return WireLook.Lateral.ZERO;
 		List<BlockState> strands = bundle.strands();

@@ -6,6 +6,12 @@
   "refmap": "radiocraft.refmap.json",
   "mixins": [
     "MixinBoundTickingBlockEntity",
+    "MixinChunkSerializerWireColour",
+    "MixinLevelChunkSectionWireColour",
+    "MixinLevelWireColour",
+    "MixinNbtUtilsWireColour",
+    "MixinStructureTemplateWireColour",
+    "MixinWorldGenRegionWireColour",
     "MixinCartographyTableMenu",
     "MixinPTTKeyHandler",
     "MixinRedStoneWireBlock",

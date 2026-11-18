@@ -59,6 +59,10 @@ public class RadiocraftBlockEntities {
 
 	public static final Supplier<BlockEntityType<PassthroughBlockEntity>> PASSTHROUGH = BLOCK_ENTITY_TYPES.register("passthrough",
 			() -> BlockEntityType.Builder.of(PassthroughBlockEntity::new, RadiocraftBlocks.PASSTHROUGH.get()).build(null));
+	/** A lone dyed wire's colour, on the plain power wire, data wire or coax (1.14: the dyed blocks have no states of their own). */
+	public static final Supplier<BlockEntityType<com.arrl.radiocraft.common.blockentities.WireColourBlockEntity>> WIRE_COLOUR = BLOCK_ENTITY_TYPES.register("wire_colour",
+			() -> BlockEntityType.Builder.of(com.arrl.radiocraft.common.blockentities.WireColourBlockEntity::new,
+					RadiocraftBlocks.WIRE.get(), RadiocraftBlocks.DATA_WIRE.get(), RadiocraftBlocks.COAX_WIRE.get()).build(null));
 	public static final Supplier<BlockEntityType<com.arrl.radiocraft.common.blockentities.WireBundleBlockEntity>> WIRE_BUNDLE = BLOCK_ENTITY_TYPES.register("wire_bundle",
 			() -> BlockEntityType.Builder.of(com.arrl.radiocraft.common.blockentities.WireBundleBlockEntity::new, RadiocraftBlocks.WIRE_BUNDLE.get()).build(null));
 

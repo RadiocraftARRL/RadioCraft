@@ -184,7 +184,7 @@ public class WireBundleBlock extends Block implements SimpleWaterloggedBlock, En
 		if(old == null)
 			return;
 		from.strandRemoved(level, pos, old, Set.of(new Strand(pos, from)));
-		BlockState fresh = to.withPropertiesOf(old);
+		BlockState fresh = WireColours.strandState(to, WireColours.worldState(old)); // Same values, the new colour (dyed kinds have no states of their own).
 		entity.put(fresh);
 		changed(level, pos);
 		to.strandPlaced(level, pos, fresh);
@@ -352,7 +352,8 @@ public class WireBundleBlock extends Block implements SimpleWaterloggedBlock, En
 			WireBundleBlockEntity entity = entity(level, pos);
 			List<BlockState> strands = entity == null ? List.of() : entity.strands();
 			// Down to one cable, which carries on as a wire block: its network is untouched (see remove).
-			boolean carriesOn = newState.getBlock() instanceof WireBlock && strands.size() == 1 && strands.getFirst().getBlock() == newState.getBlock();
+			boolean carriesOn = newState.getBlock() instanceof WireBlock wire && strands.size() == 1
+					&& strands.getFirst().getBlock() == WireColours.kindAt(level, pos, wire); // A dyed one: its colour is pending (WireColours#put).
 			if(!carriesOn) {
 				Set<Strand> gone = new HashSet<>();
 				for(BlockState strand : strands)

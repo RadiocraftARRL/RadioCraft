@@ -129,7 +129,10 @@ public class WireBundleGameTests {
 					helper.assertTrue(entity.strand(BLUE).getValue(WireBlock.EAST), "the blue strand is not drawn to the blue radio");
 					helper.assertFalse(entity.strand(BLUE).getValue(WireBlock.NORTH), "the blue strand is drawn to the red radio");
 					helper.assertTrue(WireBundleBlock.remove(helper.getLevel(), helper.absolutePos(first), BLUE) != null, "the blue strand did not come out");
-					helper.assertTrue(helper.getBlockState(first).is(RED), "down to one strand it should be a red coax block again");
+					helper.assertTrue(helper.getBlockState(first).getBlock() instanceof com.arrl.radiocraft.common.blocks.WireBlock
+							&& com.arrl.radiocraft.common.blocks.Strand.at(helper.getLevel(), helper.absolutePos(first)).equals(
+							java.util.List.of(new com.arrl.radiocraft.common.blocks.Strand(helper.absolutePos(first), RED))),
+							"down to one strand it should be a red coax wire again"); // The plain coax block and its colour (1.14).
 				})
 				.thenIdle(2)
 				.thenExecute(() -> {

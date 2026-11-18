@@ -30,7 +30,7 @@ public class WireClimbUpdater {
 						continue;
 					BlockPos near = pos.offset(dx, dy, dz);
 					if(level.getBlockState(near).getBlock() instanceof WireBlock wire)
-						wire.refresh(level, near);
+						WireColours.kindAt(level, near, wire).refresh(level, near); // A lone dyed wire as its colour.
 					else if(level.getBlockState(near).getBlock() instanceof WireBundleBlock bundle)
 						bundle.refresh(level, near);
 				}

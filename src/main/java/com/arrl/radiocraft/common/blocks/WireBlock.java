@@ -78,7 +78,7 @@ import java.util.function.Supplier;
  * it would have as a wire block of its own, and every rule here is written against strands, so a neighbour that is a
  * bundle counts for the kinds of cable it holds. Using a wire item on a wire of another kind makes the bundle.
  */
-public class WireBlock extends Block implements SimpleWaterloggedBlock {
+public class WireBlock extends Block implements SimpleWaterloggedBlock, net.minecraft.world.level.block.EntityBlock {
 
 	public final boolean isPower;
 	/**
@@ -369,9 +369,9 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 		// trySetValue: a subclass may define fewer properties (the passthrough only has the six connections).
 		registerDefaultState(defaultBlockState()
 				.trySetValue(BlockStateProperties.WATERLOGGED, false)
-				.setValue(NORTH, false).setValue(EAST, false)
-				.setValue(SOUTH, false).setValue(WEST, false)
-				.setValue(UP, false).setValue(DOWN, false)
+				.trySetValue(NORTH, false).trySetValue(EAST, false)
+				.trySetValue(SOUTH, false).trySetValue(WEST, false)
+				.trySetValue(UP, false).trySetValue(DOWN, false)
 				.trySetValue(HUG, Edge.NONE).trySetValue(CLIMB, Climb.NONE).trySetValue(CEILING, false));
 		this.isPower = isPower;
 		this.isData = isData;
@@ -383,10 +383,29 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 		builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, HUG, CLIMB, CEILING, BlockStateProperties.WATERLOGGED);
 	}
 
+	/**
+	 * The state this kind's strands start from: the default state, or for a colour ({@link DyedWireBlock}, which has no
+	 * properties of its own) a {@link VirtualWireState} over the plain wire's.
+	 */
+	public BlockState wireDefault() {
+		return defaultBlockState();
+	}
+
+	/**
+	 * A lone dyed wire keeps its colour here (1.14): made when a {@link VirtualWireState} is put in the world
+	 * ({@link WireColours}); plain wire has none.
+	 */
+	@Nullable
+	@Override
+	public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+		net.minecraft.world.item.DyeColor colour = WireColours.hasColours(this) ? WireColours.pendingColour(pos) : null;
+		return colour == null ? null : new com.arrl.radiocraft.common.blockentities.WireColourBlockEntity(pos, state, colour);
+	}
+
 	@Nullable
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		if(!defaultBlockState().hasProperty(CEILING))
+		if(!wireDefault().hasProperty(CEILING))
 			return getBlockState(context.getLevel(), context.getClickedPos());
 		return getBlockState(context.getLevel(), context.getClickedPos(), placesOnCeiling(context));
 	}
@@ -420,7 +439,7 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 
 	/** As {@link #getBlockState(BlockGetter, BlockPos)}, for a wire on the floor or hanging from the ceiling. */
 	public BlockState getBlockState(BlockGetter level, BlockPos pos, boolean ceiling) {
-		BlockState state = defaultBlockState()
+		BlockState state = wireDefault()
 				.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER)
 				.trySetValue(CEILING, ceiling);
 
@@ -530,7 +549,8 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 	 */
 	private boolean hangsForSupport(BlockGetter level, BlockPos pos, BlockState state) {
 		BlockState here = level.getBlockState(pos);
-		if(state.getValue(UP) || state.getValue(DOWN) || (Strand.isCable(here) && here.getBlock() != this))
+		if(state.getValue(UP) || state.getValue(DOWN) || (Strand.isCable(here)
+				&& !(here.getBlock() instanceof WireBlock wire && WireColours.kindAt(level, pos, wire) == this)))
 			return false; // A bundle, or a strand being laid in with another cable: they keep the level they share.
 		BlockPos roof = pos.above();
 		if(supported(level, pos, false) || !level.getBlockState(roof).isFaceSturdy(level, roof, Direction.DOWN))
@@ -970,8 +990,10 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 	@Nullable
 	public BlockState sameKindState(BlockGetter level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		if(state.getBlock() instanceof WireBlock wire)
-			return isSameKind(wire) ? state : null;
+		if(state.getBlock() instanceof WireBlock wire) {
+			WireBlock kind = WireColours.kindAt(level, pos, wire);
+			return isSameKind(kind) ? WireColours.strandAt(level, pos, state) : null;
+		}
 		if(!(state.getBlock() instanceof WireBundleBlock))
 			return null;
 		BlockState fallback = null;
@@ -1063,7 +1085,7 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 
 	@Override
 	public @NotNull FluidState getFluidState(BlockState state) {
-		return state.getValue(BlockStateProperties.WATERLOGGED) ?
+		return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED) ? // A dyed block's own state has none.
 				Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
@@ -1092,8 +1114,9 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 		if(level.isClientSide)
 			return;
 		if(oldState.is(this))
-			return;
-		strandPlaced(level, pos, state);
+			return; // A change of shape (or of colour, which WireColours deals with).
+		WireBlock kind = WireColours.kindAt(level, pos, this); // A colour being put here is pending until its block entity is made.
+		kind.strandPlaced(level, pos, WireColours.strandState(kind, state));
 	}
 
 	/** The network bookkeeping for a strand of this kind that has just appeared at {@code pos} (as a block or in a bundle). */
@@ -1106,6 +1129,27 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 			WireUtils.mergeNetworks(level, new Strand(pos, this), connectionPredicate(), networkSupplier(), networkWires());
 		if(isPower && level instanceof ServerLevel serverLevel)
 			WireFaults.check(serverLevel, pos); // Shorted, wet, or an open end in the rain.
+	}
+
+	/** A lone dyed wire drops its colour's item (the block in the world is the plain wire's, 1.14). */
+	@Override
+	protected @NotNull List<ItemStack> getDrops(@NotNull BlockState state, net.minecraft.world.level.storage.loot.LootParams.@NotNull Builder params) {
+		List<ItemStack> drops = super.getDrops(state, params);
+		if(!(params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
+				instanceof com.arrl.radiocraft.common.blockentities.WireColourBlockEntity entity) || entity.colour() == null)
+			return drops;
+		Item plain = asItem(), dyed = WireColours.kind(this, entity.colour()).asItem();
+		List<ItemStack> out = new ArrayList<>(drops.size());
+		for(ItemStack stack : drops)
+			out.add(stack.is(plain) ? new ItemStack(dyed, stack.getCount()) : stack);
+		return out;
+	}
+
+	/** Picking a lone dyed wire gives its colour's item. */
+	@Override
+	public @NotNull ItemStack getCloneItemStack(@NotNull BlockState state, net.minecraft.world.phys.HitResult target, @NotNull net.minecraft.world.level.LevelReader level,
+			@NotNull BlockPos pos, net.minecraft.world.entity.player.Player player) {
+		return new ItemStack(WireColours.kindAt(level, pos, this).asItem());
 	}
 
 	/** Power wire ticks now and then to notice rain on an open end, or faults again after a restart (see WireFaults). */
@@ -1122,14 +1166,13 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 	@Override
 	public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean isMoving) {
 		if(newState.is(this))
-			return;
-		if(level.isClientSide)
-			return;
-		if(newState.getBlock() instanceof WireBundleBlock)
-			return; // Another cable is joining it: this one carries on as a strand of the bundle (see WireBundleBlock#add).
-
-		strandRemoved(level, pos, state, Set.of(new Strand(pos, this)));
-		super.onRemove(state, level, pos, newState, isMoving);
+			return; // A change of shape (or of colour, which WireColours deals with): the colour's block entity stays.
+		// Another cable joining it makes a bundle, and this one carries on as a strand of it (see WireBundleBlock#add).
+		if(!level.isClientSide && !(newState.getBlock() instanceof WireBundleBlock)) {
+			WireBlock kind = WireColours.kindAt(level, pos, this);
+			kind.strandRemoved(level, pos, WireColours.strandState(kind, state), Set.of(new Strand(pos, kind)));
+		}
+		super.onRemove(state, level, pos, newState, isMoving); // Takes a lone dyed wire's colour block entity with it.
 	}
 
 	/**
@@ -1161,10 +1204,10 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 	public void refresh(Level level, BlockPos pos) {
 		if(level.isClientSide)
 			return;
-		BlockState old = level.getBlockState(pos);
-		if(!old.is(this))
+		BlockState world = level.getBlockState(pos);
+		if(!(world.getBlock() instanceof WireBlock wire) || WireColours.kindAt(level, pos, wire) != this)
 			return;
-		refreshStrand(level, pos, old, fresh -> level.setBlock(pos, fresh, Block.UPDATE_ALL));
+		refreshStrand(level, pos, WireColours.strandState(this, world), fresh -> level.setBlock(pos, fresh, Block.UPDATE_ALL));
 	}
 
 	/**
@@ -1207,7 +1250,8 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 			WireFaults.queue(serverLevel, pos); // Water next to it, a wire joined on: look again next tick.
 		if(isData && level instanceof ServerLevel serverLevel)
 			com.arrl.radiocraft.common.be_networks.DataWire.changed(serverLevel, pos); // A device came or went at its end.
-		return followNeighbours(level, pos, state);
+		WireBlock kind = WireColours.kindAt(level, pos, this); // A lone dyed wire follows its neighbours as its colour.
+		return WireColours.worldState(kind.followNeighbours(level, pos, WireColours.strandState(kind, state)));
 	}
 
 	/**
@@ -1525,6 +1569,9 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 	@Override
 	protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
 			@NotNull net.minecraft.world.entity.player.Player player, @NotNull net.minecraft.world.InteractionHand hand, @NotNull net.minecraft.world.phys.BlockHitResult hit) {
+		WireBlock self = WireColours.kindAt(level, pos, this);
+		if(self != this) // A lone dyed wire: the plain wire's block in the world, its colour in a block entity.
+			return self.useItemOn(stack, WireColours.strandState(self, state), level, pos, player, hand, hit);
 		if(!conductsAll() && stack.getItem() instanceof net.minecraft.world.item.BlockItem item && item.getBlock() instanceof WireBlock kind
 				&& !kind.conductsAll() && kind != this && WireBundleBlock.canAdd(level, pos, kind)) {
 			if(!level.isClientSide) {
@@ -1579,8 +1626,8 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 			BlockState state = at.state(level);
 			if(state == null)
 				continue;
-			if(level.getBlockState(at.pos()).getBlock() == kind)
-				level.setBlock(at.pos(), target.withPropertiesOf(state), Block.UPDATE_ALL);
+			if(level.getBlockState(at.pos()).getBlock() instanceof WireBlock lone && WireColours.kindAt(level, at.pos(), lone) == kind)
+				level.setBlock(at.pos(), WireColours.strandState(target, WireColours.worldState(state)), Block.UPDATE_ALL); // A recolour (WireColours).
 			else
 				WireBundleBlock.recolour(level, at.pos(), kind, target);
 		}
@@ -1595,7 +1642,7 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock {
 		if(state.getBlock() instanceof MicrowaveHornBlock) // Coax goes to the feed, in the base: only the bottom layer takes it.
 			return isCoax() && state.getValue(MicrowaveHornBlock.PART_Y) == 0;
 		if(state.getBlock() instanceof WireBlock wire)
-			return joins(wire); // The same kind of wire (of a colour that matches), a passthrough, or a device.
+			return joins(WireColours.kindAt(level, pos, wire)); // The same kind of wire (of a colour that matches), a passthrough, or a device.
 		if(state.getBlock() instanceof WireBundleBlock) {
 			for(Strand strand : Strand.at(level, pos))
 				if(joins(strand.kind()))

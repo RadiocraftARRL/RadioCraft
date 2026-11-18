@@ -120,6 +120,7 @@ keeps the history).
 
 ## Wires, cables and bundles
 
+- [ ] Dyed wire as data (2026-11-18, 1.14 step 2): open a 1.13 world (Demo World, or a copy of your own) and check every dyed coax, power and data wire and every bundle looks, hugs its wall and connects as before; place, dye (and sneak-dye one), break (drops its colour) and middle-click dyed wire; a dyed run beside a plain or other-coloured one stays apart; breaking particles are the colour; a structure saved with a structure block and loaded again keeps its colours
 - [x] Test coax beside a J-pole, eggbeater, 5-BTV, CB ground plane or ionosonde foot (2026-11-16): one run in to the mast, no flicker where the coax meets the antenna (Demo World -37 106 536)
 - [x] Test the upstairs coax bundles in Demo World (2026-11-16): the corner at -40 106 536 / -39 106 536 has no gap or flicker where the red strand turns east, and the bundle by the window at -40 99 545 steps into the passthrough without the strands running through each other. The 0.75 px kink in the lone red coax at -39 106 535 is still there (left as it is)
 - [x] Test wires after the shared state tables (2026-11-16, 1.14 memory work: the game starts, Demo World's house cables, dyed coax and bundles look and connect as before; placing, dyeing and breaking wire)
