@@ -8,6 +8,7 @@ import com.arrl.radiocraft.common.radio.voice.RadiocraftVoicePlugin;
 import com.arrl.radiocraft.common.radio.voice.SpeakerKind;
 import com.arrl.radiocraft.common.radio.voice.SquelchTail;
 import com.arrl.radiocraft.common.radio.voice.VoiceMix;
+import com.arrl.radiocraft.common.radio.voice.VoiceAudience;
 import com.arrl.radiocraft.compat.sable.Sublevels;
 import de.maxhenkel.voicechat.api.ServerLevel;
 import de.maxhenkel.voicechat.api.audiochannel.AudioChannel;
@@ -51,6 +52,8 @@ public class BEVoiceReceiver implements IVoiceReceiver {
 	private final VoiceMix.Renderer renderer = new VoiceMix.Renderer();
 	private OpusEncoder encoder; // This receiver's own: an encoder per talker would be shared by every radio hearing them.
 	private static boolean warnedNoApi = false;
+	/** How far the radio's own speaker is heard. */
+	private static final float OWN_DISTANCE = 16.0F;
 
 	/** A wired speaker this radio plays through. */
 	public record WiredSpeaker(BlockPos pos, SpeakerKind kind) {}
@@ -107,7 +110,7 @@ public class BEVoiceReceiver implements IVoiceReceiver {
 	public void openChannel(ServerLevel level) {
 		receiveChannel = RadiocraftVoicePlugin.API.createLocationalAudioChannel(UUID.randomUUID(), level, RadiocraftVoicePlugin.API.createPosition(x, y, z));
 		if(receiveChannel != null)
-			receiveChannel.setDistance(16.0F);
+			receiveChannel.setDistance(OWN_DISTANCE);
 	}
 
 	/** Where the radio's Sable ship stands this tick ({@link Sublevels.Frame#GROUND} off a ship). Game thread. */
@@ -282,6 +285,8 @@ public class BEVoiceReceiver implements IVoiceReceiver {
 		RadioVoiceProcessor.Settings settings = RadioVoiceProcessor.currentSettings();
 		List<WiredSpeaker> wired = wiredSpeakers;
 		long now = System.nanoTime();
+		var dimension = mcLevel.dimension();
+		Sublevels.Frame ship = this.frame;
 		synchronized(this) {
 			if(receiveChannel == null)
 				openChannel(voiceLevel);
@@ -291,29 +296,39 @@ public class BEVoiceReceiver implements IVoiceReceiver {
 			if(slot.isEmpty())
 				return; // Another station is leading: this frame goes out mixed with its next one.
 
-			VoiceMix.Mixed mixed = renderer.render(slot, speaker.apply(settings), 1.0D, now);
 			List<RemoteSpeaker> remote = remoteSpeakers;
 			boolean routed = !remote.isEmpty(); // A computer plays it (RIGCTL REMOTE audio): the radio and its speakers are quiet.
-			follow(receiveChannel, this.frame, x, y, z);
-			if(!routed)
+			// Nobody near the radio: no mix, no encoding (1.14). Its encoder and processors pick up again when someone comes.
+			VoiceMix.Signal loudest;
+			if(!routed && VoiceAudience.heard(dimension, ship, x + 0.5D, y + 0.5D, z + 0.5D, OWN_DISTANCE)) {
+				VoiceMix.Mixed mixed = renderer.render(slot, speaker.apply(settings), 1.0D, now);
+				follow(receiveChannel, ship, x, y, z);
 				receiveChannel.send(encoder().encode(toned(mixed.pcm())));
+				loudest = mixed.loudest();
+			}
 			else
-				encoder().encode(mixed.pcm()); // Keeps the encoder's state running, so nothing clicks when it comes back.
-			VoiceMix.Signal loudest = mixed.loudest();
-			if(loudest.fm())
+				loudest = java.util.Collections.max(slot, java.util.Comparator.comparingDouble(VoiceMix.Signal::strength));
+			if(loudest.fm()) // The squelch tail still follows, for the speakers and computers that are heard.
 				tail.heard(loudest.fmSignal(), loudest.level(), loudest.source(), now);
 
 			syncOutputs(wired);
 			if(!routed)
 				for(WiredSpeaker target : wired) {
+					BlockPos at = target.pos();
+					if(!VoiceAudience.heard(dimension, ship, at.getX() + 0.5D, at.getY() + 0.5D, at.getZ() + 0.5D, target.kind().distance))
+						continue;
 					SpeakerOutput output = outputs.computeIfAbsent(target, t -> new SpeakerOutput(voiceLevel, t));
-					output.play(slot, target.kind().apply(settings), target.kind().loudness, this.frame, now);
+					output.play(slot, target.kind().apply(settings), target.kind().loudness, ship, now);
 				}
 			syncRemote(remote);
 			for(RemoteSpeaker target : remote) { // A computer elsewhere: not on this radio's ship.
 				SpeakerOutput output = remoteOutputs.computeIfAbsent(target, t -> new SpeakerOutput(voiceLevel, t.speaker(),
 						t.impairment().clean() ? null : new LinkAudio.Line(t.impairment())));
-				output.play(slot, target.speaker().kind().apply(settings), target.speaker().kind().loudness, Sublevels.Frame.GROUND, now);
+				BlockPos at = target.speaker().pos();
+				if(VoiceAudience.heard(dimension, Sublevels.Frame.GROUND, at.getX() + 0.5D, at.getY() + 0.5D, at.getZ() + 0.5D, target.speaker().kind().distance))
+					output.play(slot, target.speaker().kind().apply(settings), target.speaker().kind().loudness, Sublevels.Frame.GROUND, now);
+				else
+					output.drain(now); // Whatever was already on the link still comes out.
 			}
 		}
 	}

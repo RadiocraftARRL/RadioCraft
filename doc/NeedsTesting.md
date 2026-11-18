@@ -251,6 +251,7 @@ keeps the history).
 
 ## Sound and propagation
 
+- [ ] Radios skip audio nobody can hear (2026-11-18, 1.14): walk or fly up to a radio playing a broadcast station from 60+ blocks away; it is playing by the time you can hear it (no gap, no lasting click or garble); same for a wired siren or PA speaker far from its radio, and a radio computer playing a rig remotely (RIGCTL REMOTE)
 - [ ] Test the radio-sounding voice (band-pass, AGC, crunch, static ducking, HF skip fading)
 - [ ] Test two stations at once (SSB both heard, FM capture/garble, desense, SSB S-meter following the voice)
 - [ ] Test static (loops cleanly, comes back after the sound engine drops it, FM static recording, dead air hiss)

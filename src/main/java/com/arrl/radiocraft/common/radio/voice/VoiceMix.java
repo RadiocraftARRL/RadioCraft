@@ -87,7 +87,7 @@ public final class VoiceMix {
 		}
 
 		/** How strong it is on air, to rank it against the others. */
-		double strength() {
+		public double strength() {
 			return fm() ? fmSignal : onAir;
 		}
 	}

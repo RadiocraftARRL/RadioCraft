@@ -4,7 +4,9 @@
 optimized as possible." No new features unless they fall out of the work. Every step is measured before and after,
 and a player's world from 1.12/1.13 must load and look the same afterwards.
 
-Status: **in progress.** Step 2a done 2026-11-16 (the maintainer: "Both, mixin first"); step 2 next.
+Status: **in progress.** Step 2a done 2026-11-16 (the maintainer: "Both, mixin first"). Step 1 done 2026-11-18;
+order from there (maintainer, 2026-11-18): step 4 (server tick) next, then step 2 with colour as a `WireKind` object
+plus a block entity.
 
 ## Baseline (2026-11-15)
 
@@ -39,11 +41,17 @@ Each step records its numbers in this file (a "Measured" line under the step).
 
 ## Steps
 
-### 1. Measurement tools (small)
-- `/rcdebug perf`: RadioCraft's own server tick time by system (cheap nanoTime around each ticker family), last
-  minute's mean and worst.
-- spark as a `-Pwithspark` dev runtime mod (like `-PwithCreate`), never shipped.
-- A note in doc/Testing.md on taking a heap histogram.
+### 1. Measurement tools (done 2026-11-18)
+- `/rcdebug perf start [seconds]` then `/rcdebug perf` (`common/perf/RcPerf`): mean ms/tick, worst tick and calls
+  per tick for every RadioCraft block entity type (`mixin/MixinBoundTickingBlockEntity`) and tick handler. Off
+  unless recording.
+- spark as a `-Pwithspark` dev runtime mod, never shipped. Its profiler uploads to spark.lucko.me unless saved to a
+  file; for local profiling JFR works too (`jcmd <pid> JFR.start duration=60s settings=profile filename=x.jfr`).
+- doc/Testing.md "Measuring performance": the above and the heap histogram.
+
+**Measured** (dev server world, idle, no players, nothing transmitting): server tick 2.2 ms, RadioCraft 1.0 ms of it:
+networks 0.31, three 20m radios 0.14 (~48 us each), commercial stations 0.11, 11 microwave radios 0.10, 6
+commercial repeaters 0.09, terrain 0.09, 268 solar panels 0.05; everything else under 0.03.
 
 ### 2a. Shared neighbour tables for the wire states (done 2026-11-16)
 Every block state keeps a table of the states one property away (vanilla `StateHolder#populateNeighbours`: a Guava
@@ -82,7 +90,17 @@ Design questions for the maintainer before starting:
 `climb` (none/one/both) triples the states but is game logic (support, links up the wall, keeping a run's line).
 After step 2 the saving is small; only worth it if measurement says so.
 
-### 4. Server tick work (from the 2026-11-15 review, not yet done)
+### 4. Server tick work (from the 2026-11-15 review; in progress)
+- **Done 2026-11-18: speakers nobody can hear skip their audio.** JFR on the idle dev server showed every receiving
+  radio mixing (`RadioVoiceProcessor`) and Opus-encoding each broadcast station frame with no player anywhere near:
+  13% of the server thread's samples. `VoiceAudience` keeps where the players are (every 5 ticks); a radio's own
+  speaker, each wired speaker and each remote computer only mix and encode when a player is within its hearing
+  distance plus 24 blocks. The squelch tail still follows. **Measured:** RadioVoiceProcessor 13% -> 0% of server
+  thread samples; commercial stations 0.11 -> 0.06 ms/tick on the dev server. The same work on the voice thread
+  (players' voices) is skipped too.
+- **Seen 2026-11-18, not looked at yet:** in the GameTest server `commercial_stations` took 85 ms/tick during the
+  commercial tests (many antennas on one global band): each station frame goes through every antenna on its band
+  (`CabinetAntenna.transmitAudioFrames`). Profile that first; it is the per-packet propagation item below.
 - `BundleOrientation.solve`: every trial flip re-reads every node's centre lines (`WireGeometry.crossings`); recompute
   only the flipped component and its neighbours.
 - Radios work out their antenna SWR every tick (`RadioBlockEntity`, `AntennaNetworkObject.getSWR`): cache it and
