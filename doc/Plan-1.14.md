@@ -4,7 +4,7 @@
 optimized as possible." No new features unless they fall out of the work. Every step is measured before and after,
 and a player's world from 1.12/1.13 must load and look the same afterwards.
 
-Status: **in progress.** Step 2a done 2026-11-16 (the maintainer: "Both, mixin first"). Step 1 done 2026-11-18;
+Status: **steps 1, 2, 2a and 4 done (2026-11-18); 3, 5 and 6 left.** Step 2a done 2026-11-16 (the maintainer: "Both, mixin first"). Step 1 done 2026-11-18;
 order from there (maintainer, 2026-11-18): step 4 (server tick) next, then step 2 with colour as a `WireKind` object
 plus a block entity.
 
@@ -118,6 +118,9 @@ on a client (a model entry and resource location per state), plus their share of
   guard). A plain state set on a dyed wire keeps its colour (buckets, shape updates); `WireColours.place` makes it
   plain. Tests: `DyedWireDataGameTests` (one state each, a 1.13 structure, a 1.13 chunk, drops) and the whole cable
   suite; `house_cables` (a 1.13 structure full of dyed wire and bundles) lays out exactly as before.
+- **Measured** (dev server, same world, `jcmd GC.class_histogram` after a full GC, 390f02d0 against this): live heap
+  340 -> 277 MB (-63 MB); BlockStates 243,095 -> 58,823; wire states 199,680 -> 15,408. The client keeps a model
+  entry per state as well, so it saves more; measure at the next client launch.
 - *Known gap:* contraption mods that move blocks by their block entity data (Create) carry a lone dyed wire as plain:
   its colour block entity is only made by putting the dyed strand state in.
 - *Risks:* every wire becomes an entity block (pistons, Create contraptions, structure saves see a block entity
