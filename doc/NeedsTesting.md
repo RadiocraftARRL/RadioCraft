@@ -253,6 +253,7 @@ keeps the history).
 
 ## Sound and propagation
 
+- [ ] NVIS (2026-11-20): two HF stations 200-500 blocks apart with a big hill between, on 40m by day: with low dipoles (under 10 blocks up) they hear each other; with verticals (5-BTV) much worse; the same at night on 40m fails, on 80m works. A dipole 40+ blocks up does less of it. `nvis_range` and `nvis_strength` in the server config change it
 - [ ] RF through blocks (2026-11-20): 2m handhelds a couple of hundred blocks apart, one in a plank or glass house (no loss), a stone house with the door shut (weaker) and open towards the other (about as outside), an iron box (almost nothing); one deep in a cave (shut in) and two in the same cave (fine); two across a Nether cavern (fine at long range) and with a netherrack wall between (weak); HF (40m) through the same stone walls loses far less; a far forest or village no longer blocks VHF like a hill; the leaky feeder through a wall; no lag spikes walking about with a handheld (`/rcdebug perf`); `/rcdebug rf` gives the loss the way you look
 - [ ] Radios skip audio nobody can hear (2026-11-18, 1.14): walk or fly up to a radio playing a broadcast station from 60+ blocks away; it is playing by the time you can hear it (no gap, no lasting click or garble); same for a wired siren or PA speaker far from its radio, and a radio computer playing a rig remotely (RIGCTL REMOTE)
 - [ ] Test the radio-sounding voice (band-pass, AGC, crunch, static ducking, HF skip fading)

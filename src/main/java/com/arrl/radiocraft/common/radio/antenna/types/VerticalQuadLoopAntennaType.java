@@ -118,4 +118,10 @@ public class VerticalQuadLoopAntennaType extends DirectionalAntennaType<Vertical
 		return new VerticalQuadLoopAntennaData(0, false);
 	}
 
+    /** NVIS straight up (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.LOOP_SHARE;
+    }
+
 }

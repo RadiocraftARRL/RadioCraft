@@ -88,4 +88,10 @@ public class HorizontalQuadLoopAntennaType extends NonDirectionalAntennaType<Hor
 		return new HorizontalQuadLoopAntennaData(0);
 	}
 
+    /** A horizontal wire: NVIS by its height (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.wireShare(height, wavelength);
+    }
+
 }

@@ -42,4 +42,10 @@ public abstract class DirectionalAntennaType<T extends AntennaData> extends NonD
      */
     public abstract double getDirectionalEfficiency(T data, BlockPos from, BlockPos to);
 
+    /** NVIS straight up (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.BEAM_SHARE;
+    }
+
 }

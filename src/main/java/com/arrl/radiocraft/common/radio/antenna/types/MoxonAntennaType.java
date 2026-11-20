@@ -172,4 +172,11 @@ public class MoxonAntennaType extends NonDirectionalAntennaType<MoxonAntennaData
 	public MoxonAntennaData getDefaultData() {
 		return new MoxonAntennaData(0, 0, Direction.NORTH);
 	}
+
+    /** NVIS straight up (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.BEAM_SHARE;
+    }
+
 }

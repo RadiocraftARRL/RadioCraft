@@ -105,6 +105,11 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
 - [ ] Satellites: structure locating from a pass (on hold, 2026-11-13)
 - [ ] Flooding of some sort: water rising onto stations, shorts, in storms?
 
+- [ ] HF manpack: an adjustable whip tilt for NVIS, as real military manpacks bend the whip back over the shoulder
+  (maintainer, 2026-11-20; NVIS is in, doc/Plan-RfMaterials.md); also its whip is 10m/20m only, so it needs 40m or
+  80m first
+- [ ] NVIS in PREDICT and /bandcalculate (they show line of sight or skip only)
+
 ### Integrations
 
 - [ ] Map mods (JourneyMap, Xaero's; [doc/ModIntegrationPlans.md](doc/ModIntegrationPlans.md)): APRS map terrain

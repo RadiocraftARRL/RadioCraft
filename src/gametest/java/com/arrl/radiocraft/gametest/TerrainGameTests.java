@@ -154,6 +154,52 @@ public class TerrainGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * NVIS (2026-11-20): a wall that blocks 40m's line of sight 60 blocks south leaves NVIS over it by day but not at
+     * night, when its sky skips long; 80m bends over the wall well enough without it.
+     */
+    @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 300, batch = "terrain_nvis")
+    public static void nvisGetsOverTheWall(GameTestHelper helper) {
+        helper.getLevel().setDayTime(6000);
+        SolarEventInstance previous = SolarEventManager.getEvent(helper.getLevel());
+        SolarEventManager.setEvent(helper.getLevel(), RadiocraftData.SOLAR_EVENTS.getValue(Radiocraft.id("average")).getInstance());
+        RadiocraftServerConfig.TERRAIN_ENABLED.set(true);
+        RadiocraftServerConfig.TERRAIN_RADIO_HORIZON.set(false);
+        helper.setBlock(BALUN, RadiocraftBlocks.BALUN_ONE_TO_ONE.get());
+        GameTestUtil.wire(helper, BALUN, BALUN.west(5));
+        GameTestUtil.wire(helper, BALUN, BALUN.east(5));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(GameTestUtil.networkObject(helper, BALUN, AntennaNetworkObject.class).getAntenna() != null, "Dipole not recognized yet"))
+                .thenExecute(() -> {
+                    TerrainPropagation.refresh(helper.getLevel(), helper.absolutePos(BALUN).offset(-64, 0, -64), helper.absolutePos(BALUN).offset(64, 0, 64));
+                    wall(helper, Blocks.STONE.defaultBlockState());
+                    BlockPos target = south(helper, BALUN, LOS_DISTANCE);
+                    RadiocraftServerConfig.NVIS_ENABLED.set(false);
+                    double eightyOff = strength(helper, BALUN, "80m", target), fortyOff = strength(helper, BALUN, "40m", target);
+                    RadiocraftServerConfig.NVIS_ENABLED.set(true);
+                    double eightyOn = strength(helper, BALUN, "80m", target), fortyOn = strength(helper, BALUN, "40m", target);
+                    helper.getLevel().setDayTime(18000);
+                    double fortyNight = strength(helper, BALUN, "40m", target), eightyNight = strength(helper, BALUN, "80m", target);
+                    RadiocraftServerConfig.NVIS_ENABLED.set(false);
+                    double fortyNightOff = strength(helper, BALUN, "40m", target);
+                    RadiocraftServerConfig.NVIS_ENABLED.set(true);
+                    String all = String.format(Locale.ROOT, "80m %.4f without NVIS, %.4f with (night %.4f); 40m %.4f without, %.4f with, night %.4f (%.4f without)",
+                            eightyOff, eightyOn, eightyNight, fortyOff, fortyOn, fortyNight, fortyNightOff);
+                    // 80m bends over a wall like this by line of sight anyway: NVIS never makes it worse.
+                    helper.assertTrue(eightyOn >= eightyOff && eightyNight >= eightyOff * 0.999D, "80m lost signal with NVIS: " + all);
+                    helper.assertTrue(fortyOn > fortyOff * 1.1D, "40m NVIS by day should get over the wall: " + all);
+                    helper.assertTrue(Math.abs(fortyNight - fortyNightOff) < 1.0E-9D, "40m should have no NVIS at night: " + all);
+                    wall(helper, Blocks.AIR.defaultBlockState());
+                })
+                .thenExecute(() -> {
+                    RadiocraftServerConfig.TERRAIN_ENABLED.set(false);
+                    RadiocraftServerConfig.TERRAIN_RADIO_HORIZON.set(true);
+                    SolarEventManager.setEvent(helper.getLevel(), previous);
+                    cleanUp(helper);
+                })
+                .thenSucceed();
+    }
+
     /** The radio horizon (2026-11-18): a station high above the terrain around it hears 2m from further away. */
     @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 300, batch = "terrain_horizon")
     public static void highGroundReachesFurther(GameTestHelper helper) {

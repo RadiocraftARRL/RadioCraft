@@ -34,4 +34,17 @@ and, wherever a station has a profile, the flat indoor loss.
 
 - The middle of a long Nether path (past 48 blocks from both ends) is not looked at: no terrain map there.
 - `/bandcalculate` and `/rcdebug terrain` paths use no profiles (no antennas).
-- NVIS: proposed separately (high-angle skip filling in close range on 80m and 40m by day, by antenna type and height).
+
+## NVIS (built the same day)
+
+Maintainer: 600 blocks, adjustable; 40m none at night as in real life; a manpack whip tilt later (todo).
+
+- `Nvis` (pure) and `NonDirectionalAntennaType#nvisStrength`: HF only, a dimension with sky, while the band's skip
+  window starts within `nvis_max_window_start` (200) blocks: 80m day and night, 40m by day. Strength
+  `nvis_strength` (0.5) x the antenna's skip efficiency and solar condition x the window's fade x coverage (full to
+  three quarters of `nvis_range`, 600, then fading) x both ends' shares, then the terrain factor of a steep skip hop
+  (sky view, the blocks round each end looking up). Each path takes the stronger of it and line of sight.
+- Shares: horizontal wires (dipole, inverted V, OCF, end-fed, random wire, horizontal loop, improvised) by height over
+  natural ground: 0.6 lying on it, 1 from 0.1 to 0.3 wavelength, 0.3 from half a wavelength; vertical loops 0.5, beams
+  0.4, verticals and whips 0.1; a handheld receiver a whip's; unknown height counts as ideal.
+- On 80m line of sight bends over most hills anyway, so NVIS matters most on 40m by day and behind big terrain.

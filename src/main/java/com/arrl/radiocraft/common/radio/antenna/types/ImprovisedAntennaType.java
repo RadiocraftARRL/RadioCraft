@@ -172,4 +172,11 @@ public class ImprovisedAntennaType extends NonDirectionalAntennaType<ImprovisedA
 	public ImprovisedAntennaData getDefaultData() {
 		return new ImprovisedAntennaData(new double[0], 0.0D, 1);
 	}
+
+    /** A horizontal wire: NVIS by its height (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.wireShare(height, wavelength);
+    }
+
 }

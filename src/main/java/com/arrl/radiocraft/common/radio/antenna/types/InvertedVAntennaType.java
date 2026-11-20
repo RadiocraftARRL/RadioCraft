@@ -107,4 +107,10 @@ public class InvertedVAntennaType extends NonDirectionalAntennaType<InvertedVAnt
 		return new InvertedVAntennaData(0, 0, 0, 0);
 	}
 
+    /** A horizontal wire: NVIS by its height (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.wireShare(height, wavelength);
+    }
+
 }

@@ -40,6 +40,11 @@
     },
     {
       "type": "patchouli:text",
+      "title": "NVIS",
+      "text": "On $(thing)80 m$(), and on $(thing)40 m$() by day, the sky sends a signal fired straight up straight back down, all round: $(thing)NVIS$(). Out to about $(thing)600 blocks$() it gets over hills and out of valleys that block line of sight. It needs a $(thing)low wire$(): a dipole, inverted V, end-fed or loop under about a quarter wavelength up (20 blocks on 80 m, 10 on 40 m). Verticals, whips and beams do little of it; at night 40 m skips long and loses it."
+    },
+    {
+      "type": "patchouli:text",
       "title": "Server settings",
       "text": "Admins can change every band's ranges in the server config, or scale them all at once with $(thing)band_range_multiplier$() (line of sight, silent zone and skip together). The radio horizon, hops and bounce height are under Terrain and Skip."
     }

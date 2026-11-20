@@ -83,7 +83,9 @@ public class LeakyFeederGameTests {
 					LeakyFeeders.Coupled near = LeakyFeeders.snapshot().coupled().get(docked(helper, NEAR_FAR_END));
 					helper.assertTrue(near != null && near.coupling() > 0.5D, "A handheld 3 blocks off the cable should couple fully, got " + near);
 					helper.assertTrue(near.run().length() == 13, "The run should be the 13 blocks laid, was " + near.run().length());
-					helper.assertTrue(LeakyFeeders.snapshot().coupled().get(docked(helper, AWAY)) == null, "A handheld 12 blocks off the cable should not couple");
+					// Not to this cable: a neighbouring test plot's may lie a few blocks past the plot's edge.
+					LeakyFeeders.Coupled away = LeakyFeeders.snapshot().coupled().get(docked(helper, AWAY));
+					helper.assertTrue(away == null || away.run() != near.run(), "A handheld 12 blocks off the cable should not couple");
 				})
 				.thenSucceed();
 	}

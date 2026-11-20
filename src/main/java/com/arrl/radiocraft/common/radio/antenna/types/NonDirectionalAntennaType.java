@@ -112,8 +112,63 @@ public abstract class NonDirectionalAntennaType<T extends AntennaData> implement
             }
             strength *= TerrainPropagation.factor(packet, destination, isSkip, hops);
         }
+        // NVIS (2026-11-20): close in, a low wire's signal straight up comes down all round, over the hills.
+        strength = Math.max(strength, nvisStrength(packet, level, band, source, destination, effectiveDistance, skip, day, skipScale, reach));
         return Math.max(strength, Math.max(Aurora.vhfStrength(level, packet.getBand(), source, destination, effectiveDistance),
                 SporadicE.vhfStrength(level, packet.getBand(), effectiveDistance)));
+    }
+
+    /**
+     * The NVIS signal ({@link com.arrl.radiocraft.common.radio.Nvis}) from {@code source} to {@code destination}
+     * {@code distance} blocks away, terrain and the blocks round each end counted as for a steep skip hop; 0 where the
+     * band is not returning straight down, out of range, in a dimension with no sky, or with NVIS off.
+     */
+    protected double nvisStrength(IAntennaPacket packet, Level level, Band band, BlockPos source, BlockPos destination, double distance,
+                                  double skip, double day, double skipScale, double reach) {
+        if(band == null || band.isVhf() || !com.arrl.radiocraft.RadiocraftServerConfig.NVIS_ENABLED.get()
+                || !level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling())
+            return 0.0D;
+        double coverage = com.arrl.radiocraft.common.radio.Nvis.coverage(distance, com.arrl.radiocraft.RadiocraftServerConfig.NVIS_RANGE.get());
+        if(coverage <= 0.0D)
+            return 0.0D;
+        double[] window = BandUtils.skipWindow(band, day, skipScale, reach);
+        if(window == null || !com.arrl.radiocraft.common.radio.Nvis.opens(window[0], com.arrl.radiocraft.RadiocraftServerConfig.NVIS_MAX_WINDOW_START.get()))
+            return 0.0D;
+        double wavelength = BandUtils.getWavelengthMetersFromFrequencyHertz(packet.getFrequency());
+        double strength = com.arrl.radiocraft.RadiocraftServerConfig.NVIS_STRENGTH.get() * skip * window[2] * coverage
+                * nvisShare(nvisHeight(level, source), wavelength) * destinationNvisShare(packet.getDestination(), level, wavelength);
+        if(!(strength > 0.0D))
+            return 0.0D; // Not NaN either: Math.max would hand it on and silence the path.
+        double through = strength * TerrainPropagation.factor(packet, destination, true, 1);
+        return through > 0.0D ? through : 0.0D;
+    }
+
+    /**
+     * Share of this antenna's signal going nearly straight up (NVIS) at {@code height} blocks above the ground on a band
+     * of {@code wavelength} blocks: a vertical's or a whip's by default; wire antennas override it.
+     */
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.VERTICAL_SHARE;
+    }
+
+    /** The receiving antenna's NVIS share: its type's at its height, a whip's for a handheld, all of it when unknown. */
+    protected static double destinationNvisShare(IAntenna destination, Level level, double wavelength) {
+        if(destination == null)
+            return 1.0D;
+        if(destination instanceof com.arrl.radiocraft.common.radio.antenna.StaticAntenna<?> antenna && antenna.type instanceof NonDirectionalAntennaType<?> type) {
+            IAntenna.AntennaPos pos = antenna.getAntennaPos();
+            return type.nvisShare(pos == null ? Double.NaN : nvisHeight(level, pos.world()), wavelength);
+        }
+        return com.arrl.radiocraft.common.radio.Nvis.VERTICAL_SHARE;
+    }
+
+    /** Blocks from the natural ground below up to an antenna at {@code pos}, from the terrain map; NaN where it is not known. */
+    protected static double nvisHeight(Level level, BlockPos pos) {
+        com.arrl.radiocraft.common.radio.terrain.TerrainAtlas atlas = TerrainPropagation.atlas(level);
+        if(atlas == null)
+            return Double.NaN;
+        int surface = atlas.surface(pos.getX(), pos.getZ());
+        return surface == com.arrl.radiocraft.common.radio.terrain.TerrainMath.UNKNOWN ? Double.NaN : pos.getY() + 1 - surface;
     }
 
     /** How far line of sight reaches on {@code band} with this antenna, as a share of the band's range. */

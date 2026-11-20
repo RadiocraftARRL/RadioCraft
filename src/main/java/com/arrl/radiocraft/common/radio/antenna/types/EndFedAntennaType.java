@@ -56,4 +56,10 @@ public class EndFedAntennaType extends  NonDirectionalAntennaType<EndFedAntennaD
 		return new EndFedAntennaData(0);
 	}
 
+    /** A horizontal wire: NVIS by its height (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.wireShare(height, wavelength);
+    }
+
 }

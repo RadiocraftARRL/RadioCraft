@@ -115,4 +115,11 @@ public class DeltaLoopAntennaType extends NonDirectionalAntennaType<DeltaLoopAnt
 	public DeltaLoopAntennaData getDefaultData() {
 		return new DeltaLoopAntennaData(0.0D, 0.0D, 0.0D, 0);
 	}
+
+    /** NVIS straight up (2026-11-20). */
+    @Override
+    public double nvisShare(double height, double wavelength) {
+        return com.arrl.radiocraft.common.radio.Nvis.LOOP_SHARE;
+    }
+
 }

@@ -230,6 +230,11 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_REFERENCE_HEIGHT;
 	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_HORIZON_MAX_SCALE;
 	public static final ModConfigSpec.ConfigValue<Integer> SKIP_MAX_HOPS;
+	/** NVIS, near vertical incidence skywave (2026-11-20, see {@code Nvis}). */
+	public static final ModConfigSpec.ConfigValue<Boolean> NVIS_ENABLED;
+	public static final ModConfigSpec.ConfigValue<Double> NVIS_RANGE;
+	public static final ModConfigSpec.ConfigValue<Double> NVIS_STRENGTH;
+	public static final ModConfigSpec.ConfigValue<Double> NVIS_MAX_WINDOW_START;
 	public static final ModConfigSpec.ConfigValue<Double> SKIP_HOP_LOSS;
 	public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SKIP_MULTI_HOP_BANDS;
 	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_SKY_FADE;
@@ -814,6 +819,13 @@ public class RadiocraftServerConfig {
 		BUILDER.pop();
 
 		BUILDER.push("Skip");
+		NVIS_ENABLED = BUILDER.comment(" NVIS (near vertical incidence skywave): a low wire antenna on 80m, or 40m by day, sends signal straight up and the",
+				" sky returns it all round, so close stations hear it over hills that block line of sight. Verticals and whips do",
+				" little of it, a wire too high less").define("nvis_enabled", true);
+		NVIS_RANGE = BUILDER.comment(" How far NVIS reaches, blocks; it fades over the last quarter").defineInRange("nvis_range", 600.0, 0.0, 10000.0);
+		NVIS_STRENGTH = BUILDER.comment(" NVIS strength between two ideal antennas, as a share of a clear skip hop's best").defineInRange("nvis_strength", 0.5, 0.0, 1.0);
+		NVIS_MAX_WINDOW_START = BUILDER.comment(" A band does NVIS only while its skip window starts this close, blocks (the sky returns it straight down:",
+				" 80m day and night, 40m by day)").defineInRange("nvis_max_window_start", 200.0, 0.0, 10000.0);
 		SKIP_MAX_HOPS = BUILDER.comment(" Most hops a skip signal takes, bouncing off the ground between, on the bands below while they are fair or",
 				" better (1 turns multi-hop off)").defineInRange("skip_max_hops", 3, 1, 8);
 		SKIP_HOP_LOSS = BUILDER.comment(" What each hop past the first leaves of the signal (a ground bounce and two more trips through the absorbing",
