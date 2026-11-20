@@ -153,6 +153,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.addBlock(RadiocraftBlocks.BALUN_TWO_TO_ONE, "Balun (2:1)");
 			provider.addBlock(RadiocraftBlocks.BALUN_NINE_TO_ONE, "Balun (9:1)");
 			provider.addBlock(RadiocraftBlocks.COAX_WIRE, "Coaxial Wire");
+			provider.addBlock(RadiocraftBlocks.RADIATING_COAX, "Radiating Coax");
 			provider.addBlock(RadiocraftBlocks.WIRE_BUNDLE, "Wire Bundle");
 			RadiocraftBlocks.COLOURED_COAX.forEach((colour, block) -> provider.addBlock(block, dyeName(colour) + " Coaxial Wire"));
 			RadiocraftBlocks.COLOURED_DATA_WIRE.forEach((colour, block) -> provider.addBlock(block, dyeName(colour) + " Data Wire"));

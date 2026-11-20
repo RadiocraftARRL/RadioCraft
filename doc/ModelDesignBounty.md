@@ -40,6 +40,14 @@ What was done for the parrot controller, as the pattern for the next one:
 
 ## Open bounties
 
+### Texture and icon: radiating coax, the leaky feeder (2026-11-20)
+
+Placeholder from `tools/radiating_coax_texture.py`: a 3 px cable (maintainer: thicker than coax, base colour teal, not
+glowing) with dark slots along the jacket, in the 3 px layout `tools/wire_assets.py` describes (7 x 3 side strips at
+rows 0, 3, 6, 9; 3 x 3 end cap at (7, 0); middle cube faces in x 10..16, y 0..9). The item icon
+`radiating_coax_icon` is the coax icon recoloured teal. Wanted: `textures/block/radiating_coax.png` and
+`textures/item/radiating_coax_icon.png` drawn properly; the models are generated and need no change.
+
 ### Models: airband radio, aircraft antenna, FM broadcast transmitter and receiver (2026-11-13)
 
 First art drawn in code from the maintainer's reference photos (`tools/airband_fm_models.py`; no maker's names):

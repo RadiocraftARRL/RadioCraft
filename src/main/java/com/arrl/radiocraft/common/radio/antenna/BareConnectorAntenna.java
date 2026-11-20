@@ -96,7 +96,7 @@ public class BareConnectorAntenna implements IAntenna {
 	public void transmitAudioPacket(de.maxhenkel.voicechat.api.ServerLevel level, short[] rawAudio, Band band, float frequencyHertz, UUID sourcePlayer, float ctcssTone) {
 		com.arrl.radiocraft.common.radio.TransmitterLog.record(this, pos, band, frequencyHertz); // On the air: direction finders can hear it.
 		for(IAntenna other : others()) {
-			double strength = strengthAt(distanceTo(other));
+			double strength = com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.toward(this, other, band, frequencyHertz, 1.0D, strengthAt(distanceTo(other)));
 			if(strength <= 0.0D)
 				continue;
 			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio, band, frequencyHertz, strength, this, sourcePlayer, ctcssTone).shareAudio();
@@ -111,6 +111,7 @@ public class BareConnectorAntenna implements IAntenna {
 		if(from == null)
 			return;
 		packet.setStrength(packet.getStrength() * strengthAt(Math.sqrt(from.world().distSqr(pos.world()))));
+		packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.from(packet.getSource(), this, packet.getBand(), packet.getFrequency(), packet.getStrength())); // Radiating coax on the radio's coax.
 		if(packet.getStrength() > 0.0D)
 			radio.receiveVoice(packet);
 	}
@@ -143,7 +144,7 @@ public class BareConnectorAntenna implements IAntenna {
 	public void transmitDataPacket(ServerLevel level, TncPacket payload, Band band, float frequencyHertz) {
 		com.arrl.radiocraft.common.radio.TransmitterLog.record(this, pos, band, frequencyHertz); // On the air: direction finders can hear it.
 		for(IAntenna other : others()) {
-			double strength = strengthAt(distanceTo(other));
+			double strength = com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.toward(this, other, band, frequencyHertz, 1.0D, strengthAt(distanceTo(other)));
 			if(strength > 0.0D) {
 				AntennaDataPacket packet = new AntennaDataPacket(level, payload, band, frequencyHertz, strength, this);
 				packet.setDestination(other);
@@ -158,6 +159,7 @@ public class BareConnectorAntenna implements IAntenna {
 		if(from == null)
 			return;
 		packet.setStrength(packet.getStrength() * strengthAt(Math.sqrt(from.world().distSqr(pos.world()))));
+		packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.from(packet.getSource(), this, packet.getBand(), packet.getFrequency(), packet.getStrength()));
 		if(packet.getStrength() > 0.0D)
 			radio.receiveData(packet);
 	}

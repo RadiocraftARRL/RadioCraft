@@ -1,0 +1,72 @@
+{
+	"credit": "Stub from the north face to the middle",
+	"parent": "block/block",
+	"textures": {
+		"0": "radiocraft:block/radiating_coax",
+		"particle": "radiocraft:block/radiating_coax"
+	},
+	"elements": [
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				0,
+				0
+			],
+			"to": [
+				9.5,
+				3,
+				6.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						3,
+						7,
+						6
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						9,
+						7,
+						12
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						7,
+						3
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						7,
+						9
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						7,
+						0,
+						10,
+						3
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

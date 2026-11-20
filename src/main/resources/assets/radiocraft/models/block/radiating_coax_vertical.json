@@ -1,0 +1,130 @@
+{
+	"credit": "Run up the middle of the block from the middle cube to the ceiling",
+	"parent": "block/block",
+	"textures": {
+		"0": "radiocraft:block/radiating_coax",
+		"particle": "radiocraft:block/radiating_coax"
+	},
+	"elements": [
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				3,
+				6.5
+			],
+			"to": [
+				9.5,
+				9,
+				9.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						3,
+						7,
+						6
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						9,
+						7,
+						12
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						0,
+						6,
+						7,
+						9
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						3
+					],
+					"rotation": 90,
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				9,
+				6.5
+			],
+			"to": [
+				9.5,
+				16,
+				9.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						3,
+						7,
+						6
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						9,
+						7,
+						12
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						0,
+						6,
+						7,
+						9
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						3
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						7,
+						0,
+						10,
+						3
+					],
+					"rotation": 180,
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

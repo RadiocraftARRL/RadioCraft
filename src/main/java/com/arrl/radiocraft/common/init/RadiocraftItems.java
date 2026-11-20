@@ -256,6 +256,7 @@ public class RadiocraftItems {
 	public static final Supplier<BlockItem> BALUN_TWO_TO_ONE = simpleBlockItem("balun_two_to_one", RadiocraftBlocks.BALUN_TWO_TO_ONE);
 	public static final Supplier<BlockItem> BALUN_NINE_TO_ONE = simpleBlockItem("balun_nine_to_one", RadiocraftBlocks.BALUN_NINE_TO_ONE);
 	public static final Supplier<BlockItem> COAX_WIRE = simpleBlockItem("coax_wire", RadiocraftBlocks.COAX_WIRE);
+	public static final Supplier<BlockItem> RADIATING_COAX = simpleBlockItem("radiating_coax", RadiocraftBlocks.RADIATING_COAX);
 	public static final java.util.Map<net.minecraft.world.item.DyeColor, Supplier<BlockItem>> COLOURED_COAX = colouredCoax();
 
 	private static java.util.Map<net.minecraft.world.item.DyeColor, Supplier<BlockItem>> colouredCoax() {

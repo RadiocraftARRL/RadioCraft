@@ -1,0 +1,130 @@
+{
+	"credit": "Wire running up the north edge of the block, from the floor stub to the ceiling",
+	"parent": "block/block",
+	"textures": {
+		"0": "radiocraft:block/radiating_coax",
+		"particle": "radiocraft:block/radiating_coax"
+	},
+	"elements": [
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				3,
+				-1.5
+			],
+			"to": [
+				9.5,
+				9.5,
+				1.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						3,
+						7,
+						6
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						9,
+						7,
+						12
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						0,
+						6,
+						7,
+						9
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						3
+					],
+					"rotation": 90,
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				9.5,
+				-1.5
+			],
+			"to": [
+				9.5,
+				16,
+				1.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						3,
+						7,
+						6
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						9,
+						7,
+						12
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						0,
+						6,
+						7,
+						9
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						3
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						7,
+						0,
+						10,
+						3
+					],
+					"rotation": 180,
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

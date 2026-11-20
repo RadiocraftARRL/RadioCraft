@@ -63,6 +63,12 @@ public class DeskChargerBlockEntity extends BlockEntity implements GeoBlockEntit
     // The handheld in the cradle as a radio (server only, while one is there) and whether it is hearing something (synced).
     @Nullable
     private DockedHandheld docked = null;
+
+    /** The docked handheld on the air, while one is in the cradle and has been ticked; null otherwise. */
+    @org.jetbrains.annotations.Nullable
+    public DockedHandheld dockedHandheld() {
+        return docked;
+    }
     private boolean receiving = false;
 
     public DeskChargerBlockEntity(BlockPos pos, BlockState state) {

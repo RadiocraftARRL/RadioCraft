@@ -237,6 +237,9 @@ public class RadiocraftBlocks {
 			out.put(colour, BLOCKS.register("coax_wire_" + colour.getSerializedName(), () -> new com.arrl.radiocraft.common.blocks.DyedWireBlock(PROPERTIES_WIRES, false, false, colour, COAX_WIRE)));
 		return out;
 	}
+	/** Radiating coax, the leaky feeder (2026-11-20): coax that couples nearby handhelds on VHF (see LeakyFeeders). */
+	public static final DeferredHolder<Block, com.arrl.radiocraft.common.blocks.RadiatingCoaxBlock> RADIATING_COAX = BLOCKS.register("radiating_coax",
+			() -> new com.arrl.radiocraft.common.blocks.RadiatingCoaxBlock(PROPERTIES_WIRES));
 	/** A wall block wire runs through; made with the passthrough item, looks like the block it replaced. */
 	public static final DeferredHolder<Block, PassthroughBlock> PASSTHROUGH = BLOCKS.register("passthrough", () -> new PassthroughBlock(Properties.ofFullCopy(Blocks.STONE)));
 	/** Several wires in one block (see WireBundleBlock); no item, made by using a wire item on a wire of another kind. */

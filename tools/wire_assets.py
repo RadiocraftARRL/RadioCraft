@@ -21,14 +21,18 @@ DYES = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "g
 
 # Model prefix -> (texture, cable width in pixels).
 VARIANTS = {"wire": ("radiocraft:block/wire", 1), "coax_wire": ("radiocraft:block/coaxial_wire", 2),
-            "data_wire": ("radiocraft:block/data_wire", 1)}
+            "data_wire": ("radiocraft:block/data_wire", 1),
+            # Radiating coax, the leaky feeder (2026-11-20, maintainer: thicker than coax, teal): 3 px, texture by
+            # tools/radiating_coax_texture.py in the 3 px layout (see strip and cube_faces).
+            "radiating_coax": ("radiocraft:block/radiating_coax", 3)}
 for dye in DYES:
     VARIANTS[f"wire_{dye}"] = (f"radiocraft:block/wire_{dye}", 1)
     VARIANTS[f"coax_wire_{dye}"] = (f"radiocraft:block/coaxial_wire_{dye}", 2)
     VARIANTS[f"data_wire_{dye}"] = (f"radiocraft:block/data_wire_{dye}", 1)
 
 # Blockstate name -> model prefix (the waterproof wire shares the plain wire's models).
-BLOCKSTATES = {"wire": "wire", "waterproof_wire": "wire", "coax_wire": "coax_wire", "data_wire": "data_wire"}
+BLOCKSTATES = {"wire": "wire", "waterproof_wire": "wire", "coax_wire": "coax_wire", "data_wire": "data_wire",
+               "radiating_coax": "radiating_coax"}
 for dye in DYES:
     BLOCKSTATES[f"wire_{dye}"] = f"wire_{dye}"
     BLOCKSTATES[f"coax_wire_{dye}"] = f"coax_wire_{dye}"
@@ -40,8 +44,20 @@ def tex(texture):
 
 
 def strip(row, w):
-    """UV of a side strip at texture row pair `row` (0, 2, 4, 6): the whole 7 x 2 for a 2 px cable, its second row for 1 px."""
-    return [0, row + (2 - w), 7, row + 2]
+    """UV of a side strip at texture row pair `row` (0, 2, 4, 6): the whole 7 x 2 for a 2 px cable, its second row for 1 px.
+    A 3 px cable has 7 x 3 strips instead, at rows 0, 3, 6 and 9."""
+    pitch = max(2, w)
+    top = row // 2 * pitch
+    return [0, top + (pitch - w), 7, top + pitch]
+
+
+def cube_faces(w):
+    """UVs of the middle cube's six faces: the texture's right-hand block (x 12..16) for 1 and 2 px, x 10..16 for 3 px."""
+    if w == 3:
+        return {"up": [10, 0, 13, 3], "down": [13, 0, 16, 3], "south": [10, 3, 13, 6], "west": [13, 3, 16, 6],
+                "north": [10, 6, 13, 9], "east": [13, 6, 16, 9]}
+    return {"north": [12, 4, 12 + w, 4 + w], "east": [14, 4, 14 + w, 4 + w], "south": [12, 2, 12 + w, 2 + w],
+            "west": [14, 2, 14 + w, 2 + w], "up": [12, 0, 12 + w, w], "down": [14, 0, 14 + w, w]}
 
 
 def cap(w):
@@ -95,10 +111,7 @@ def parts(texture, w):
     if w % 2 == 0:
         lo, hi = int(lo), int(hi)
     half = w / 2
-    cube_uv = {  # The middle cube's six faces, from the texture's right-hand block (x 12..16).
-        "north": [12, 4, 12 + w, 4 + w], "east": [14, 4, 14 + w, 4 + w], "south": [12, 2, 12 + w, 2 + w],
-        "west": [14, 2, 14 + w, 2 + w], "up": [12, 0, 12 + w, w], "down": [14, 0, 14 + w, w],
-    }
+    cube_uv = cube_faces(w)
     middle_faces = {side: {"uv": uv, "texture": "#0"} for side, uv in cube_uv.items()}
     mid = (2 + 16) / 2 if w == 2 else 9
     return {

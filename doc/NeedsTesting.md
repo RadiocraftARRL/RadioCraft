@@ -120,6 +120,7 @@ keeps the history).
 
 ## Wires, cables and bundles
 
+- [ ] Radiating coax, the leaky feeder (2026-11-20): it looks right (teal, thicker than coax, joins plain coax, climbs walls, will not go into a bundle) and drops itself. Down a mine or a Nether tunnel: a VHF base station (or a repeater) at the top with radiating coax running down; a handheld within about 12 blocks of the cable hears the base clearly and is heard by it, where without the cable it is not; around a corner it still works close to the cable; two handhelds along the run hear each other; a handheld in a desk charger by the cable does too. With only an antenna outside and the cable (no radio), a station outside is heard faintly in the tunnel and hears it. `/rcdebug feeder` lists the runs and couplings. Voice is not doubled or garbled near the radio
 - [ ] Dyed wire as data (2026-11-18, 1.14 step 2): open a 1.13 world (Demo World, or a copy of your own) and check every dyed coax, power and data wire and every bundle looks, hugs its wall and connects as before; place, dye (and sneak-dye one), break (drops its colour) and middle-click dyed wire; a dyed run beside a plain or other-coloured one stays apart; breaking particles are the colour; a structure saved with a structure block and loaded again keeps its colours
 - [x] Test coax beside a J-pole, eggbeater, 5-BTV, CB ground plane or ionosonde foot (2026-11-16): one run in to the mast, no flicker where the coax meets the antenna (Demo World -37 106 536)
 - [x] Test the upstairs coax bundles in Demo World (2026-11-16): the corner at -40 106 536 / -39 106 536 has no gap or flicker where the red strand turns east, and the bundle by the window at -40 99 545 steps into the passthrough without the strands running through each other. The 0.75 px kink in the lone red coax at -39 106 535 is still there (left as it is)
@@ -252,6 +253,7 @@ keeps the history).
 
 ## Sound and propagation
 
+- [ ] Underground loss (2026-11-20): two VHF handhelds deep in a cave (30+ blocks under the surface) a few hundred blocks apart no longer hear each other, but two in the same cave within 24 blocks do; a basement or a shallow cave works as before; in the Nether, 2m handhelds fade out at about 64 blocks; HF is unchanged
 - [ ] Radios skip audio nobody can hear (2026-11-18, 1.14): walk or fly up to a radio playing a broadcast station from 60+ blocks away; it is playing by the time you can hear it (no gap, no lasting click or garble); same for a wired siren or PA speaker far from its radio, and a radio computer playing a rig remotely (RIGCTL REMOTE)
 - [ ] Test the radio-sounding voice (band-pass, AGC, crunch, static ducking, HF skip fading)
 - [ ] Test two stations at once (SSB both heard, FM capture/garble, desense, SSB S-meter following the voice)

@@ -51,6 +51,7 @@ public class RadiocraftTabs {
         output.accept(RadiocraftItems.BALUN_NINE_TO_ONE.get());
         output.accept(RadiocraftItems.COAX_WIRE.get());
         RadiocraftItems.COLOURED_COAX.values().forEach(coax -> output.accept(coax.get()));
+        output.accept(RadiocraftItems.RADIATING_COAX.get()); // The leaky feeder (2026-11-20).
         output.accept(RadiocraftItems.PASSTHROUGH.get());
         output.accept(RadiocraftItems.PARROT_CONTROLLER.get());
         output.accept(RadiocraftItems.YAGI_ANTENNA.get());

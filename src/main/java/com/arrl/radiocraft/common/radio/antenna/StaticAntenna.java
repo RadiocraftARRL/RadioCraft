@@ -80,6 +80,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 					AntennaPos destination = antenna.getAntennaPos();
 					// Out of this world or out of reach: skipped before the frame is copied for it (50 frames a second, every antenna).
 					if(destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().world(), destination.world())) continue;
+					if(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.skipRelayTo(antenna)) continue; // A passive feeder sending a handheld out: its run hears it along the cable.
 
 					AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio, band, frequencyHertz, 1.0F, this, sourcePlayer, ctcssTone).shareAudio();
 					packet.setDestination(antenna);
@@ -90,6 +91,8 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 					packet.setStrength((float)Math.min(1.0D, type.getTransmitEfficiency(packet, data, destination.position(), false) * matchEfficiency * power));
 //						ssbSendCache.put(destination, packet.getStrength());
 //					}
+					// A handheld by radiating coax on this antenna's coax hears at least what comes along the cable (2026-11-20).
+					packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.toward(this, antenna, band, frequencyHertz, Math.min(1.0D, matchEfficiency * power), packet.getStrength()));
 
 					antenna.receiveAudioPacket(packet);
 				}
@@ -108,6 +111,9 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 				packet.setStrength(type.getReceiveEfficiency(packet, data, pos.get().position()));
 //				ssbReceiveCache.put(source, packet.getStrength());
 //			}
+			// From a handheld by radiating coax on this coax: at least what comes along the cable; a passive feeder passes it on (2026-11-20).
+			packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.from(packet.getSource(), this, packet.getBand(), packet.getFrequency(), packet.getStrength()));
+			com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.relay(this, packet);
 
 			if(packet.getStrength() > 0.0D) // Nothing arrives out of range: do not tell the radio it heard something.
 				obj.receiveAudioPacket(packet);
@@ -174,6 +180,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 				AntennaDataPacket packet = new AntennaDataPacket(level, payload, band, frequencyHertz, 1.0D, this);
 				packet.setDestination(antenna);
 				packet.setStrength(Math.min(1.0D, type.getTransmitEfficiency(packet, data, destination.position(), false) * matchEfficiency)); // Same bandwidth as voice.
+				packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.toward(this, antenna, band, frequencyHertz, Math.min(1.0D, matchEfficiency), packet.getStrength()));
 				antenna.receiveDataPacket(packet);
 			}
 		}
@@ -184,6 +191,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 		AntennaNetworkObject obj = getNetworkObj();
 		if(obj != null) {
 			packet.setStrength(type.getReceiveEfficiency(packet, data, pos.get().position()));
+			packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.from(packet.getSource(), this, packet.getBand(), packet.getFrequency(), packet.getStrength()));
 			if(packet.getStrength() > 0.0D)
 				obj.receiveDataPacket(packet);
 		}

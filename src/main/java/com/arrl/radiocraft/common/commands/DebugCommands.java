@@ -98,6 +98,7 @@ public class DebugCommands {
 							.then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3600))
 									.executes(ctx -> perfStart(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds"))))))
 			.then(Commands.literal("adsb").executes(DebugCommands::adsb)) // 1.12 step 9: the beacons on the air here.
+			.then(Commands.literal("feeder").executes(DebugCommands::feeder)) // Radiating coax (2026-11-20): runs, handhelds coupled, what each serves.
 			.then(Commands.literal("wires").then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
 					.executes(DebugCommands::wires))))
 			.then(Commands.literal("flipbundles").then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
@@ -664,6 +665,28 @@ public class DebugCommands {
 		}
 		if(out.isEmpty())
 			out.add("No ADS-B beacon on the air in " + level.dimension().location());
+		return send(ctx, out);
+	}
+
+	/** The leaky feeder: radiating coax in this level, and each active run with its handhelds and what its coax serves. */
+	private static int feeder(CommandContext<CommandSourceStack> ctx) {
+		ServerLevel level = ctx.getSource().getLevel();
+		com.arrl.radiocraft.common.radio.feeder.LeakyFeederIndex index = com.arrl.radiocraft.common.radio.feeder.LeakyFeederIndex.peek(level);
+		List<String> out = new ArrayList<>();
+		out.add("Radiating coax loaded here: " + (index == null ? 0 : index.size()) + " blocks");
+		com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.Snapshot snapshot = com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.snapshot();
+		snapshot.members().forEach((run, handhelds) -> {
+			out.add(String.format(Locale.ROOT, "Run at %s, %d blocks, %s, serving %d antenna(s)/connector(s)", run.anchor().toShortString(), run.length(),
+					run.isPassive() ? "passive" : "station", run.endpoints().size()));
+			for(com.arrl.radiocraft.api.antenna.IAntenna handheld : handhelds) {
+				com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.Coupled c = snapshot.coupled().get(handheld);
+				net.minecraft.world.entity.player.Player player = handheld.getPlayer();
+				out.add(String.format(Locale.ROOT, "  %s at %s: coupling %.2f to %s", player != null ? player.getName().getString() : "docked handheld",
+						handheld.getAntennaPos().world().toShortString(), c.coupling(), BlockPos.of(c.segment()).toShortString()));
+			}
+		});
+		if(snapshot.members().isEmpty())
+			out.add("No handheld near radiating coax");
 		return send(ctx, out);
 	}
 

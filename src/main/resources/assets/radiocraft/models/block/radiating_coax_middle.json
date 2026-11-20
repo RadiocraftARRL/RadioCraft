@@ -1,0 +1,79 @@
+{
+	"credit": "The cube in the middle of the block that the stubs meet",
+	"parent": "block/block",
+	"textures": {
+		"0": "radiocraft:block/radiating_coax",
+		"particle": "radiocraft:block/radiating_coax"
+	},
+	"elements": [
+		{
+			"name": "wire",
+			"from": [
+				6.5,
+				0,
+				6.5
+			],
+			"to": [
+				9.5,
+				3,
+				9.5
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						10,
+						0,
+						13,
+						3
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						10,
+						3,
+						13,
+						6
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						13,
+						3,
+						16,
+						6
+					],
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						10,
+						6,
+						13,
+						9
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						13,
+						6,
+						16,
+						9
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

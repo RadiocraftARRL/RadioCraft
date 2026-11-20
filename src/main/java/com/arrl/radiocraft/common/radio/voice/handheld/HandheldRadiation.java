@@ -48,6 +48,7 @@ public final class HandheldRadiation {
 			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio.clone(), band, frequencyHertz, 1.0F, self, sourcePlayer, ctcssTone);
 			packet.setDestination(antenna);
 			packet.setStrength(Math.min(1.0D, strength(packet, (ServerLevel)here.level(), band, here, there) * power));
+			packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.between(self, antenna, band, frequencyHertz, packet.getStrength())); // Both by one run of radiating coax.
 			antenna.receiveAudioPacket(packet);
 		}
 	}
@@ -79,6 +80,7 @@ public final class HandheldRadiation {
 			AntennaDataPacket packet = new AntennaDataPacket(level, payload, band, frequencyHertz, 1.0D, self);
 			packet.setDestination(antenna);
 			packet.setStrength(strength(packet, level, band, here, there));
+			packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.between(self, antenna, band, frequencyHertz, packet.getStrength()));
 			if(packet.getStrength() > 0.0D)
 				antenna.receiveDataPacket(packet);
 		}

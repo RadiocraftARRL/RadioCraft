@@ -91,6 +91,15 @@ public class RadiocraftServerConfig {
 
 	public static final ModConfigSpec.ConfigValue<Boolean> RADIO_POWER_REQUIRED;
 	public static final ModConfigSpec.ConfigValue<Double> BARE_CONNECTOR_RANGE;
+	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_RANGE;
+	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_LOSS_SCALE;
+	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_PASSIVE_LOSS_DB;
+	public static final ModConfigSpec.ConfigValue<Boolean> UNDERGROUND_LOSS;
+	public static final ModConfigSpec.ConfigValue<Integer> UNDERGROUND_SHALLOW_DEPTH;
+	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_LOSS_DB_PER_4_BLOCKS;
+	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_MAX_LOSS_DB;
+	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_SAME_CAVE_RANGE;
+	public static final ModConfigSpec.ConfigValue<Double> NETHER_VHF_RANGE;
 	/** Fire alarms and SCADA (2026-11-10): how far a built-in antenna reaches, and the fire alarm mesh's hop limit. */
 	public static final ModConfigSpec.ConfigValue<Double> MESH_INTERNAL_ANTENNA_RANGE;
 	public static final ModConfigSpec.ConfigValue<Integer> MESH_HOP_LIMIT;
@@ -525,6 +534,15 @@ public class RadiocraftServerConfig {
 				" distance in blocks at which that fades to nothing, both ways").defineInRange("bare_connector_range", 8.0D, 1.0D, 64.0D);
 		BUILDER.pop();
 
+		BUILDER.push("Leaky Feeder");
+		LEAKY_FEEDER_RANGE = BUILDER.comment(" Radiating coax (the leaky feeder) couples handhelds this many blocks from it on VHF: fully within 3 blocks,",
+				" fading to nothing here. Around a corner it still reaches 6 blocks, weakly").defineInRange("leaky_feeder_range", 12.0D, 4.0D, 32.0D);
+		LEAKY_FEEDER_LOSS_SCALE = BUILDER.comment(" Radiating coax loses this many times what plain coax does along its length (at the standard coax loss, 3 =",
+				" 6 dB per 100 blocks on VHF), so a run reaches about 200 blocks").defineInRange("leaky_feeder_loss_scale", 3.0D, 0.0D, 20.0D);
+		LEAKY_FEEDER_PASSIVE_LOSS_DB = BUILDER.comment(" Extra loss in dB when a feeder has no radio on its coax and only passes signals between an antenna and the",
+				" handhelds along it").defineInRange("leaky_feeder_passive_loss_db", 15.0D, 0.0D, 60.0D);
+		BUILDER.pop();
+
 		BUILDER.push("Fire Alarms and SCADA");
 		MESH_INTERNAL_ANTENNA_RANGE = BUILDER.comment(" A fire alarm box, controller, RTU or SCADA master with nothing on its coax uses its built-in antenna,",
 				" which reaches this share of the band's line of sight (an antenna on the coax reaches all of it). Two devices",
@@ -771,6 +789,13 @@ public class RadiocraftServerConfig {
 		TERRAIN_SKY_FADE = BUILDER.comment(" Degrees the horizon must rise above the takeoff angle to cut skip completely").defineInRange("terrain_sky_fade", 10.0, 0.1, 90.0);
 		TERRAIN_INDOOR_VHF_LOSS_DB = BUILDER.comment(" Loss in dB for a handheld with no sky above it (a roof, a cave), on VHF").defineInRange("terrain_indoor_vhf_loss_db", 10.0, 0.0, 100.0);
 		TERRAIN_INDOOR_HF_LOSS_DB = BUILDER.comment(" The same on HF line of sight; skip loses twice this").defineInRange("terrain_indoor_hf_loss_db", 3.0, 0.0, 100.0);
+		UNDERGROUND_LOSS = BUILDER.comment(" VHF and UHF through rock: a station deep underground loses more the deeper it is, and in the Nether line of",
+				" sight is short. Radiating coax (the leaky feeder) carries signals down mines and tunnels").define("underground_loss", true);
+		UNDERGROUND_SHALLOW_DEPTH = BUILDER.comment(" Blocks below the surface that cost nothing more than being indoors (a basement)").defineInRange("underground_shallow_depth", 12, 0, 256);
+		UNDERGROUND_LOSS_DB_PER_4_BLOCKS = BUILDER.comment(" Loss in dB per 4 blocks deeper than that, on VHF").defineInRange("underground_loss_db_per_4_blocks", 3.0, 0.0, 50.0);
+		UNDERGROUND_MAX_LOSS_DB = BUILDER.comment(" Most being underground can cost one end of a path, in dB").defineInRange("underground_max_loss_db", 60.0, 0.0, 200.0);
+		UNDERGROUND_SAME_CAVE_RANGE = BUILDER.comment(" Two stations underground within this many blocks of each other are taken to be in the same cave: no depth loss").defineInRange("underground_same_cave_range", 24.0, 0.0, 256.0);
+		NETHER_VHF_RANGE = BUILDER.comment(" VHF line of sight in the Nether, in blocks: no sky, and netherrack all round").defineInRange("nether_vhf_range", 64.0, 8.0, 4096.0);
 		BUILDER.pop();
 
 		BUILDER.push("Skip");

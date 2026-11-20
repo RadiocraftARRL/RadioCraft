@@ -140,11 +140,13 @@ public class RadiocraftBlockTagsProvider extends BlockTagsProvider {
         tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
                 ResourceLocation.fromNamespaceAndPath("anotherweathermod", "wind_resistant_ef5")))
                 .add(RadiocraftBlocks.COAX_WIRE.get())
+                .add(RadiocraftBlocks.RADIATING_COAX.get())
                 .add(RadiocraftBlocks.COLOURED_COAX.values().stream().map(net.neoforged.neoforge.registries.DeferredHolder::get).toArray(Block[]::new));
 
         // Define the COAX_BLOCKS tag
         tag(RadiocraftTags.Blocks.COAX_BLOCKS)
                 .add(RadiocraftBlocks.COAX_WIRE.get())
+                .add(RadiocraftBlocks.RADIATING_COAX.get())
                 .add(RadiocraftBlocks.COLOURED_COAX.values().stream().map(net.neoforged.neoforge.registries.DeferredHolder::get).toArray(Block[]::new))
                 .add(RadiocraftBlocks.DUPLEXER.get())
                 .add(RadiocraftBlocks.ANTENNA_SPLITTER.get())
@@ -194,6 +196,7 @@ public class RadiocraftBlockTagsProvider extends BlockTagsProvider {
         // Define the ANTENNA_BLOCKS tag
         tag(RadiocraftTags.Blocks.ANTENNA_BLOCKS)
                 .add(RadiocraftBlocks.COAX_WIRE.get())
+                .add(RadiocraftBlocks.RADIATING_COAX.get())
                 .add(RadiocraftBlocks.COLOURED_COAX.values().stream().map(net.neoforged.neoforge.registries.DeferredHolder::get).toArray(Block[]::new))
                 .add(RadiocraftBlocks.ANTENNA_CONNECTOR.get()) // I'm not convinced this is the feed end of the antenna - jrddunbr
                 .add(RadiocraftBlocks.VERTICAL_ANTENNA_BASE.get()) // 2026-11-18.

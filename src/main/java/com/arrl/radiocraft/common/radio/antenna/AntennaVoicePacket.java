@@ -108,6 +108,11 @@ public class AntennaVoicePacket implements IAntennaPacket {
 		return (ServerLevel)level.getServerLevel();
 	}
 
+	/** The level as the voice chat API has it, for sending the voice on (a passive leaky feeder, 2026-11-20). */
+	public de.maxhenkel.voicechat.api.ServerLevel getVoiceLevel() {
+		return level;
+	}
+
 	/** The audio, this packet's own (copied from the sender's frame on first use if it was shared). */
 	public short[] getRawAudio() {
 		if(sharedAudio) {

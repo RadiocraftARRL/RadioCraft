@@ -109,9 +109,11 @@ public class WireBundleBlock extends Block implements SimpleWaterloggedBlock, En
 	 * be one wire shorted to itself; dyed wires of different colours keep apart and may share).
 	 */
 	public static boolean canAdd(BlockGetter level, BlockPos pos, WireBlock kind) {
-		if(kind.conductsAll())
+		if(kind.conductsAll() || kind instanceof RadiatingCoaxBlock)
 			return false;
 		BlockState here = level.getBlockState(pos);
+		if(here.getBlock() instanceof RadiatingCoaxBlock) // The leaky feeder runs on its own: too fat for a bundle, and it has to stay where it radiates.
+			return false;
 		if(!(here.getBlock() instanceof WireBundleBlock) && !(here.getBlock() instanceof WireBlock wire && !wire.conductsAll()))
 			return false;
 		List<Strand> strands = Strand.at(level, pos);
