@@ -101,8 +101,25 @@ public final class TerrainPropagation {
         boolean fixed = source.getPlayer() == null && target != null && target.getPlayer() == null
                 && !Sublevels.onSublevel(packet.getLevel(), source.getAntennaPos().position())
                 && (target.getAntennaPos() == null || !Sublevels.onSublevel(packet.getLevel(), target.getAntennaPos().position()));
-        double factor = factor(packet.getLevel(), packet.getBand(), source.getAntennaPos().world(), source.isIndoors(),
-                destination, target != null && target.isIndoors(), skip, fixed, hops);
+        BlockPos from = source.getAntennaPos().world();
+        boolean fromIndoors = source.isIndoors(), toIndoors = target != null && target.isIndoors();
+        double materialDb = 0.0D;
+        if(Clutter.enabled() && packet.getBand() != null) { // The blocks round each end, by what they are (2026-11-20).
+            double elevation = skip ? takeoffRadians(from, destination, hops) : Double.NaN;
+            double hz = packet.getFrequency();
+            double here = Clutter.endDb(source, packet.getLevel(), from, destination, elevation, hz);
+            if(!Double.isNaN(here)) {
+                materialDb += here;
+                fromIndoors = false;
+            }
+            double there = target == null ? Double.NaN : Clutter.endDb(target, packet.getLevel(), destination, from, elevation, hz);
+            if(!Double.isNaN(there)) {
+                materialDb += there;
+                toIndoors = false;
+            }
+        }
+        double factor = factor(packet.getLevel(), packet.getBand(), from, fromIndoors, destination, toIndoors, skip, fixed, hops)
+                * TerrainMath.dbToFactor(materialDb);
         CALLS.increment();
         CALL_NANOS.add(System.nanoTime() - start);
         return factor;
@@ -119,36 +136,10 @@ public final class TerrainPropagation {
 
     /** As above, skip taking {@code hops} hops. */
     public static double factor(Level level, Band band, BlockPos from, boolean fromIndoors, BlockPos to, boolean toIndoors, boolean skip, boolean fixed, int hops) {
-        boolean underground = band != null && band.isVhf() && level != null && RadiocraftServerConfig.UNDERGROUND_LOSS.get();
-        if(underground && level.dimensionType().hasCeiling()) // The Nether: no sky, netherrack all round (2026-11-20).
-            return RockLoss.netherFactor(Math.sqrt(from.distSqr(to)), RadiocraftServerConfig.NETHER_VHF_RANGE.get());
         TerrainAtlas atlas = atlas(level);
         if(atlas == null || band == null)
             return 1.0D;
-        if(underground && !skip) {
-            double rock = rockDb(atlas, from, to);
-            if(rock > 0.0D)
-                return TerrainMath.dbToFactor(rock) * factor(level, band, from, fromIndoors, to, toIndoors, skip, fixed, hops, atlas);
-        }
         return factor(level, band, from, fromIndoors, to, toIndoors, skip, fixed, hops, atlas);
-    }
-
-    /**
-     * The loss in dB for being deep underground at either end of a line-of-sight path (VHF; see {@link RockLoss}). Read
-     * from the atlas's surface heights, so it is cheap on the voice thread; an end whose surface is not known yet
-     * counts as on the surface.
-     */
-    public static double rockDb(TerrainAtlas atlas, BlockPos from, BlockPos to) {
-        double shallow = RadiocraftServerConfig.UNDERGROUND_SHALLOW_DEPTH.get();
-        return RockLoss.pathDb(depth(atlas, from), depth(atlas, to), Math.sqrt(from.distSqr(to)), shallow,
-                RadiocraftServerConfig.UNDERGROUND_LOSS_DB_PER_4_BLOCKS.get(), RadiocraftServerConfig.UNDERGROUND_MAX_LOSS_DB.get(),
-                RadiocraftServerConfig.UNDERGROUND_SAME_CAVE_RANGE.get());
-    }
-
-    /** How far below the surface {@code pos} is, blocks (0 or less above it, or where the surface is not known). */
-    public static double depth(TerrainAtlas atlas, BlockPos pos) {
-        int surface = atlas.surface(pos.getX(), pos.getZ());
-        return surface == TerrainMath.UNKNOWN ? 0.0D : surface - pos.getY();
     }
 
     private static double factor(Level level, Band band, BlockPos from, boolean fromIndoors, BlockPos to, boolean toIndoors, boolean skip, boolean fixed, int hops, TerrainAtlas atlas) {
@@ -201,7 +192,9 @@ public final class TerrainPropagation {
             double wavelength = BandUtils.getWavelengthMetersFromFrequencyHertz(band.minFrequency());
             double cliffDb = band.isVhf() ? 0.0D : RadiocraftServerConfig.TERRAIN_CLIFF_LOSS_DB.get() * Math.sqrt(10.0D / wavelength);
             PATHS_WORKED_OUT.increment();
-            double db = TerrainMath.lineOfSightLossDb(atlas,
+            // Near each end the rays through the real blocks count instead (Clutter), when they are on.
+            double clearance = Clutter.enabled() ? Math.max(TerrainMath.END_CLEARANCE, Clutter.range(level)) : TerrainMath.END_CLEARANCE;
+            double db = TerrainMath.lineOfSightLossDb(atlas, clearance,
                     from.getX() + 0.5D, from.getY() + ANTENNA_HEIGHT, from.getZ() + 0.5D,
                     to.getX() + 0.5D, to.getY() + ANTENNA_HEIGHT, to.getZ() + 0.5D,
                     wavelength, RadiocraftServerConfig.TERRAIN_CLIFF_RISE.get(), cliffDb, RadiocraftServerConfig.TERRAIN_CLIFF_MAX_LOSS_DB.get());

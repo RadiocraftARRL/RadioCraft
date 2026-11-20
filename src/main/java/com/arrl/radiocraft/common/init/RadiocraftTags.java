@@ -27,6 +27,16 @@ public class RadiocraftTags {
 		public static final TagKey<Block> SIREN_SPEAKERS = TagKey.create(Registries.BLOCK, Radiocraft.id("siren_speakers"));
 		/** Blocks RF passes through: an antenna or a handheld under a roof of these is as good as outside. */
 		public static final TagKey<Block> RF_TRANSPARENT = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_transparent"));
+		/**
+		 * Blocks moved into an RF material class (2026-11-20, {@code RfMaterial}): for datapacks and other mods' blocks,
+		 * ahead of the class a block's sound gives it. Empty by default.
+		 */
+		public static final TagKey<Block> RF_WOOD = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_wood"));
+		public static final TagKey<Block> RF_EARTH = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_earth"));
+		public static final TagKey<Block> RF_ROCK = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_rock"));
+		public static final TagKey<Block> RF_METAL = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_metal"));
+		/** Extra blocks the terrain map counts as natural ground (hills), beside the vanilla stone, dirt and sand tags. */
+		public static final TagKey<Block> RF_TERRAIN = TagKey.create(Registries.BLOCK, Radiocraft.id("rf_terrain"));
 	}
 
 }

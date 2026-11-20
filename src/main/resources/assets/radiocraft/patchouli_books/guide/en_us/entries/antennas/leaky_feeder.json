@@ -6,12 +6,12 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "VHF does not go through rock: deep underground a handheld loses more the deeper it is, and in the Nether 2m fades out within about $(thing)64 blocks$(). Real mines use a $(item)leaky feeder$(): $(item)Radiating Coax$(), with slots in its shield, run down the tunnels. It leaks a little signal all along its length.$(br2)A VHF handheld within about $(thing)12 blocks$() of it, in a hand or in a desk charger, is coupled to whatever is on its coax."
+      "text": "VHF does not go through rock: a handheld deep in a cave or a Nether tunnel is shut in by the stone round it (see $(l:radiocraft:propagation/materials)Walls & Caves$(/l)). Real mines use a $(item)leaky feeder$(): $(item)Radiating Coax$(), with slots in its shield, run down the tunnels. It leaks a little signal all along its length.$(br2)A VHF handheld within about $(thing)12 blocks$() of it, in a hand or in a desk charger, is coupled to whatever is on its coax: less through a wall between, by what the wall is made of."
     },
     {
       "type": "patchouli:text",
       "title": "Laying a feeder",
-      "text": "Join radiating coax to plain coax from a $(l:radiocraft:radios/vhf_base_station)base station$(/l) or a repeater at the top, and run it where people go: handhelds along it hear the base and are heard by it, and hear each other along the cable. Around a corner it still works close by.$(br2)The signal fades along it, so a run reaches about $(thing)200 blocks$(). It is fat: it never goes into a bundle. On HF it is just coax."
+      "text": "Join radiating coax to plain coax from a $(l:radiocraft:radios/vhf_base_station)base station$(/l) or a repeater at the top, and run it where people go: handhelds along it hear the base and are heard by it, and hear each other along the cable. Around a corner of rock it still works close by.$(br2)The signal fades along it, so a run reaches about $(thing)200 blocks$(). It is fat: it never goes into a bundle. On HF it is just coax."
     },
     {
       "type": "patchouli:text",

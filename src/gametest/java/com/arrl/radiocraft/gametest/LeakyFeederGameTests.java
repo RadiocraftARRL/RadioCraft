@@ -15,7 +15,6 @@ import com.arrl.radiocraft.common.init.RadiocraftItems;
 import com.arrl.radiocraft.common.radio.Band;
 import com.arrl.radiocraft.common.radio.feeder.LeakyFeederIndex;
 import com.arrl.radiocraft.common.radio.feeder.LeakyFeeders;
-import com.arrl.radiocraft.common.radio.terrain.TerrainPropagation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -169,19 +168,6 @@ public class LeakyFeederGameTests {
 		GameTestUtil.placeWire(helper, HEAD.east(2), RadiocraftBlocks.WIRE.get());
 		helper.assertFalse(WireBundleBlock.canAdd(helper.getLevel(), helper.absolutePos(HEAD), RadiocraftBlocks.WIRE.get()), "Wire laid into radiating coax");
 		helper.assertFalse(WireBundleBlock.canAdd(helper.getLevel(), helper.absolutePos(HEAD.east(2)), RadiocraftBlocks.RADIATING_COAX.get()), "Radiating coax laid into wire");
-		helper.succeed();
-	}
-
-	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20, batch = BATCH)
-	public static void netherLineOfSightIsShortOnVhf(GameTestHelper helper) {
-		ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-		helper.assertTrue(nether != null, "No Nether");
-		BlockPos a = new BlockPos(0, 64, 0);
-		double near = TerrainPropagation.factor(nether, twoMetres(), a, true, a.east(32), true, false);
-		double far = TerrainPropagation.factor(nether, twoMetres(), a, true, a.east(100), true, false);
-		double hf = TerrainPropagation.factor(nether, Band.getBand(14_200_000.0F), a, true, a.east(100), true, false);
-		helper.assertTrue(Math.abs(near - 0.5D) < 1.0E-6D && far == 0.0D && hf == 1.0D,
-				"Nether VHF should fade to nothing at 64 blocks and leave HF alone: " + near + ", " + far + ", " + hf);
 		helper.succeed();
 	}
 }

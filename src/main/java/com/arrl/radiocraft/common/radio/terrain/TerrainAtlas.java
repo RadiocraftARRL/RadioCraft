@@ -220,13 +220,19 @@ public final class TerrainAtlas extends SavedData implements TerrainMath.HeightS
         return cells;
     }
 
-    /** The height RF sees in a column of a chunk ({@code x}, {@code z} within it): the top block that stops it, plus 1. */
+    /**
+     * The height RF sees in a column of a chunk ({@code x}, {@code z} within it): the top block that stops it, plus 1.
+     * With the block rays on ({@link Clutter}, 2026-11-20) only natural ground counts ({@link RfMaterial#isNaturalGround}):
+     * a forest or a town far along a path is not a hill, and the blocks round each station have rays of their own.
+     */
     public static int surface(LevelChunk chunk, int x, int z) {
+        boolean natural = com.arrl.radiocraft.RadiocraftServerConfig.TERRAIN_MATERIALS.get();
         int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z);
         for(; y >= chunk.getMinBuildHeight(); y--) {
             net.minecraft.world.level.block.state.BlockState state = chunk.getBlockState(pos.setY(y));
-            if(!state.is(com.arrl.radiocraft.common.init.RadiocraftTags.Blocks.RF_TRANSPARENT) && Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(state))
+            if(natural ? RfMaterial.isNaturalGround(state)
+                    : !state.is(com.arrl.radiocraft.common.init.RadiocraftTags.Blocks.RF_TRANSPARENT) && Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(state))
                 break;
         }
         return y + 1;

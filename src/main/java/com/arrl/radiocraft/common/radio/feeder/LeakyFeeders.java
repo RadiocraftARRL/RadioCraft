@@ -22,14 +22,13 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import com.arrl.radiocraft.common.radio.terrain.Clutter;
+import com.arrl.radiocraft.common.radio.terrain.MaterialMath;
+import com.arrl.radiocraft.common.radio.terrain.TerrainMath;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -229,17 +228,13 @@ public final class LeakyFeeders {
 		Vec3 to = segment.getCenter();
 		double distance = eye.distanceTo(to);
 		Vec3 from = docked && distance > 0.75D ? eye.add(to.subtract(eye).normalize().scale(0.75D)) : eye; // Out of the charger's own block.
-		boolean inSight = inSight(level, from, to, segment);
-		double coupling = FeederMath.coupling(distance, range, inSight);
+		// The blocks between cost what they are made of, on 2m (2026-11-20: was in sight or round a corner).
+		double coupling = FeederMath.coupling(distance, range)
+				* TerrainMath.dbToFactor(Clutter.lineDb(level, from, to, MaterialMath.REFERENCE_HZ, segment));
 		if(coupling <= 0.0D)
 			return null;
 		Run run = runAt(level, index, nearest);
 		return run == null ? null : new Coupled(run, nearest, coupling);
-	}
-
-	private static boolean inSight(ServerLevel level, Vec3 from, Vec3 to, BlockPos segment) {
-		BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(segment);
 	}
 
 	/** The run the radiating coax at {@code segment} belongs to, followed along the cable's own links. */
@@ -367,7 +362,7 @@ public final class LeakyFeeders {
 	 * handheld coupled to its run, the voice goes out of the antenna; from anywhere else, it goes down the cable to the
 	 * run's coupled handhelds. Both with the passive loss on top of the loss along the cable.
 	 */
-	public static void relay(StaticAntenna antenna, AntennaVoicePacket packet) {
+	public static void relay(StaticAntenna<?> antenna, AntennaVoicePacket packet) {
 		Snapshot s = snapshot;
 		if(s.isEmpty() || !feeds(packet.getBand()) || RELAYING.get() != null)
 			return;

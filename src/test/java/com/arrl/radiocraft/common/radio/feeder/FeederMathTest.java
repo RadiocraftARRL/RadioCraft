@@ -4,24 +4,16 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FeederMathTest {
 
 	@Test
 	void couplesFullyNearTheCableAndFadesToTheRange() {
-		assertEquals(FeederMath.COUPLING_MAX, FeederMath.coupling(0.0D, 12.0D, true), 1.0E-9);
-		assertEquals(FeederMath.COUPLING_MAX, FeederMath.coupling(3.0D, 12.0D, true), 1.0E-9);
-		assertEquals(FeederMath.COUPLING_MAX / 2.0D, FeederMath.coupling(7.5D, 12.0D, true), 1.0E-9);
-		assertEquals(0.0D, FeederMath.coupling(12.0D, 12.0D, true));
-		assertEquals(0.0D, FeederMath.coupling(20.0D, 12.0D, true));
-	}
-
-	@Test
-	void aroundACornerOnlyCloseAndWeakly() {
-		assertEquals(FeederMath.COUPLING_MAX * FeederMath.CORNER_SHARE, FeederMath.coupling(2.0D, 12.0D, false), 1.0E-9);
-		assertTrue(FeederMath.coupling(6.0D, 12.0D, false) > 0.0D);
-		assertEquals(0.0D, FeederMath.coupling(6.5D, 12.0D, false));
+		assertEquals(FeederMath.COUPLING_MAX, FeederMath.coupling(0.0D, 12.0D), 1.0E-9);
+		assertEquals(FeederMath.COUPLING_MAX, FeederMath.coupling(3.0D, 12.0D), 1.0E-9);
+		assertEquals(FeederMath.COUPLING_MAX / 2.0D, FeederMath.coupling(7.5D, 12.0D), 1.0E-9);
+		assertEquals(0.0D, FeederMath.coupling(12.0D, 12.0D));
+		assertEquals(0.0D, FeederMath.coupling(20.0D, 12.0D));
 	}
 
 	@Test

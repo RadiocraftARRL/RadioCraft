@@ -99,6 +99,7 @@ public class DebugCommands {
 									.executes(ctx -> perfStart(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds"))))))
 			.then(Commands.literal("adsb").executes(DebugCommands::adsb)) // 1.12 step 9: the beacons on the air here.
 			.then(Commands.literal("feeder").executes(DebugCommands::feeder)) // Radiating coax (2026-11-20): runs, handhelds coupled, what each serves.
+			.then(Commands.literal("rf").executes(DebugCommands::rf)) // RF through the blocks round you (2026-11-20), the way you look.
 			.then(Commands.literal("wires").then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
 					.executes(DebugCommands::wires))))
 			.then(Commands.literal("flipbundles").then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
@@ -669,6 +670,24 @@ public class DebugCommands {
 	}
 
 	/** The leaky feeder: radiating coax in this level, and each active run with its handhelds and what its coax serves. */
+	/** What the blocks round the caller cost a signal leaving the way they look, on 2m, 10m, 40m and 80m (2026-11-20). */
+	private static int rf(CommandContext<CommandSourceStack> ctx) {
+		ServerLevel level = ctx.getSource().getLevel();
+		net.minecraft.world.phys.Vec3 eye = ctx.getSource().getPosition().add(0.0D, 1.62D - com.arrl.radiocraft.common.radio.terrain.Clutter.ANTENNA_HEIGHT, 0.0D);
+		BlockPos at = BlockPos.containing(eye);
+		net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(ctx.getSource().getRotation()).scale(200.0D);
+		BlockPos toward = BlockPos.containing(at.getCenter().add(look));
+		StringBuilder out = new StringBuilder("Blocks round you, the way you look:");
+		for(double mhz : new double[] { 146.0D, 28.4D, 7.1D, 3.6D })
+			out.append(String.format(java.util.Locale.ROOT, " %s %.1f dB", mhz > 100 ? "2m" : mhz > 20 ? "10m" : mhz > 5 ? "40m" : "80m",
+					com.arrl.radiocraft.common.radio.terrain.Clutter.endDb(level, at, toward, Double.NaN, mhz * 1e6D)));
+		out.append(String.format(java.util.Locale.ROOT, "; straight up on 40m %.1f dB; %d station profiles kept",
+				com.arrl.radiocraft.common.radio.terrain.Clutter.endDb(level, at, at.above(200), Double.NaN, 7.1e6D),
+				com.arrl.radiocraft.common.radio.terrain.Clutter.size()));
+		ctx.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
+		return 1;
+	}
+
 	private static int feeder(CommandContext<CommandSourceStack> ctx) {
 		ServerLevel level = ctx.getSource().getLevel();
 		com.arrl.radiocraft.common.radio.feeder.LeakyFeederIndex index = com.arrl.radiocraft.common.radio.feeder.LeakyFeederIndex.peek(level);

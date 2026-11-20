@@ -253,7 +253,7 @@ keeps the history).
 
 ## Sound and propagation
 
-- [ ] Underground loss (2026-11-20): two VHF handhelds deep in a cave (30+ blocks under the surface) a few hundred blocks apart no longer hear each other, but two in the same cave within 24 blocks do; a basement or a shallow cave works as before; in the Nether, 2m handhelds fade out at about 64 blocks; HF is unchanged
+- [ ] RF through blocks (2026-11-20): 2m handhelds a couple of hundred blocks apart, one in a plank or glass house (no loss), a stone house with the door shut (weaker) and open towards the other (about as outside), an iron box (almost nothing); one deep in a cave (shut in) and two in the same cave (fine); two across a Nether cavern (fine at long range) and with a netherrack wall between (weak); HF (40m) through the same stone walls loses far less; a far forest or village no longer blocks VHF like a hill; the leaky feeder through a wall; no lag spikes walking about with a handheld (`/rcdebug perf`); `/rcdebug rf` gives the loss the way you look
 - [ ] Radios skip audio nobody can hear (2026-11-18, 1.14): walk or fly up to a radio playing a broadcast station from 60+ blocks away; it is playing by the time you can hear it (no gap, no lasting click or garble); same for a wired siren or PA speaker far from its radio, and a radio computer playing a rig remotely (RIGCTL REMOTE)
 - [ ] Test the radio-sounding voice (band-pass, AGC, crunch, static ducking, HF skip fading)
 - [ ] Test two stations at once (SSB both heard, FM capture/garble, desense, SSB S-meter following the voice)

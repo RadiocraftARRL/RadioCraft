@@ -70,9 +70,15 @@ public final class TerrainMath {
      */
     public static double lineOfSightLossDb(HeightSource heights, double ax, double ay, double az, double bx, double by, double bz,
                                            double wavelength, double cliffRise, double cliffDb, double cliffCapDb) {
+        return lineOfSightLossDb(heights, END_CLEARANCE, ax, ay, az, bx, by, bz, wavelength, cliffRise, cliffDb, cliffCapDb);
+    }
+
+    /** As above, leaving {@code clearance} blocks at each end alone (2026-11-20: the blocks round a station have their own rays). */
+    public static double lineOfSightLossDb(HeightSource heights, double clearance, double ax, double ay, double az, double bx, double by, double bz,
+                                           double wavelength, double cliffRise, double cliffDb, double cliffCapDb) {
         double dx = bx - ax, dz = bz - az;
         double distance = Math.sqrt(dx * dx + dz * dz);
-        if(distance <= 2 * END_CLEARANCE)
+        if(distance <= 2 * clearance)
             return 0.0D;
         int steps = (int)(distance / CELL);
         double worstV = Double.NEGATIVE_INFINITY;
@@ -80,7 +86,7 @@ public final class TerrainMath {
         int last = UNKNOWN;
         for(int i = 0; i <= steps; i++) {
             double d1 = distance * i / steps;
-            if(d1 < END_CLEARANCE || d1 > distance - END_CLEARANCE)
+            if(d1 < clearance || d1 > distance - clearance)
                 continue;
             double f = d1 / distance;
             int h = heights.surface((int)Math.floor(ax + dx * f), (int)Math.floor(az + dz * f));

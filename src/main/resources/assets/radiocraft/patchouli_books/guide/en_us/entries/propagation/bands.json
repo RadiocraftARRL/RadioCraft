@@ -35,7 +35,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Hills in the way weaken line of sight: badly on 2 m, less on 10 m and CB, least on 80 m, and HF also loses some at every cliff. Skip needs a clear view up at its hop's angle: a station deep in a valley loses long, low hops over the valley walls but keeps short, steep ones. A handheld indoors or underground is weaker. RF passes through wood planks, slabs, glass, wool and leaves. Build high!",
+      "text": "Hills in the way weaken line of sight: badly on 2 m, less on 10 m and CB, least on 80 m, and HF also loses some at every cliff. Skip needs a clear view up at its hop's angle: a station deep in a valley loses long, low hops over the valley walls but keeps short, steep ones. Only natural ground makes a hill: trees and buildings count by what they are made of, on the $(l:radiocraft:propagation/materials)Walls & Caves$(/l) page. Build high!",
       "title": "Hills and valleys"
     },
     {

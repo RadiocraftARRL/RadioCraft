@@ -14,7 +14,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
-/** RF passes through wood planks, stairs and slabs, glass, wool and leaves (2026-11-02), but not stone or logs. */
+/** RF passes through wood planks, stairs and slabs, glass, wool and leaves (2026-11-02), but not stone or logs; the terrain map counts only natural ground. */
 @GameTestHolder(Radiocraft.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class RfTransparentGameTests {
@@ -40,9 +40,14 @@ public class RfTransparentGameTests {
 			helper.setBlock(ROOF, roof);
 			helper.assertTrue(surface(helper) == floor, roof + " counted as terrain: " + surface(helper) + ", floor " + floor);
 		}
-		for(Block roof : List.of(Blocks.STONE, Blocks.OAK_LOG)) {
+		for(Block roof : List.of(Blocks.STONE, Blocks.DIRT)) {
 			helper.setBlock(ROOF, roof);
 			helper.assertTrue(surface(helper) == helper.absolutePos(ROOF).getY() + 1, roof + " did not count: " + surface(helper));
+		}
+		// Only natural ground is a hill (2026-11-20): trees and buildings are the block rays' (Clutter).
+		for(Block roof : List.of(Blocks.OAK_LOG, Blocks.STONE_BRICKS, Blocks.IRON_BLOCK)) {
+			helper.setBlock(ROOF, roof);
+			helper.assertTrue(surface(helper) == floor, roof + " counted as terrain: " + surface(helper) + ", floor " + floor);
 		}
 		helper.succeed();
 	}

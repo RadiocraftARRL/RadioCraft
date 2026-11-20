@@ -94,12 +94,18 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_RANGE;
 	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_LOSS_SCALE;
 	public static final ModConfigSpec.ConfigValue<Double> LEAKY_FEEDER_PASSIVE_LOSS_DB;
-	public static final ModConfigSpec.ConfigValue<Boolean> UNDERGROUND_LOSS;
-	public static final ModConfigSpec.ConfigValue<Integer> UNDERGROUND_SHALLOW_DEPTH;
-	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_LOSS_DB_PER_4_BLOCKS;
-	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_MAX_LOSS_DB;
-	public static final ModConfigSpec.ConfigValue<Double> UNDERGROUND_SAME_CAVE_RANGE;
-	public static final ModConfigSpec.ConfigValue<Double> NETHER_VHF_RANGE;
+	/** RF through the blocks around a station, by what they are made of (2026-11-20; see {@code RfMaterial}). */
+	public static final ModConfigSpec.ConfigValue<Boolean> TERRAIN_MATERIALS;
+	public static final ModConfigSpec.ConfigValue<Integer> TERRAIN_MATERIAL_RANGE;
+	public static final ModConfigSpec.ConfigValue<Integer> TERRAIN_MATERIAL_RANGE_CEILING;
+	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_MATERIAL_MAX_DB;
+	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_BEND_DB;
+	public static final ModConfigSpec.ConfigValue<Double> RF_WOOD_DB;
+	public static final ModConfigSpec.ConfigValue<Double> RF_EARTH_DB;
+	public static final ModConfigSpec.ConfigValue<Double> RF_ROCK_DB;
+	public static final ModConfigSpec.ConfigValue<Double> RF_WATER_DB;
+	public static final ModConfigSpec.ConfigValue<Double> RF_METAL_DB;
+	public static final ModConfigSpec.ConfigValue<Integer> TERRAIN_MATERIAL_PROFILES_PER_TICK;
 	/** Fire alarms and SCADA (2026-11-10): how far a built-in antenna reaches, and the fire alarm mesh's hop limit. */
 	public static final ModConfigSpec.ConfigValue<Double> MESH_INTERNAL_ANTENNA_RANGE;
 	public static final ModConfigSpec.ConfigValue<Integer> MESH_HOP_LIMIT;
@@ -789,13 +795,22 @@ public class RadiocraftServerConfig {
 		TERRAIN_SKY_FADE = BUILDER.comment(" Degrees the horizon must rise above the takeoff angle to cut skip completely").defineInRange("terrain_sky_fade", 10.0, 0.1, 90.0);
 		TERRAIN_INDOOR_VHF_LOSS_DB = BUILDER.comment(" Loss in dB for a handheld with no sky above it (a roof, a cave), on VHF").defineInRange("terrain_indoor_vhf_loss_db", 10.0, 0.0, 100.0);
 		TERRAIN_INDOOR_HF_LOSS_DB = BUILDER.comment(" The same on HF line of sight; skip loses twice this").defineInRange("terrain_indoor_hf_loss_db", 3.0, 0.0, 100.0);
-		UNDERGROUND_LOSS = BUILDER.comment(" VHF and UHF through rock: a station deep underground loses more the deeper it is, and in the Nether line of",
-				" sight is short. Radiating coax (the leaky feeder) carries signals down mines and tunnels").define("underground_loss", true);
-		UNDERGROUND_SHALLOW_DEPTH = BUILDER.comment(" Blocks below the surface that cost nothing more than being indoors (a basement)").defineInRange("underground_shallow_depth", 12, 0, 256);
-		UNDERGROUND_LOSS_DB_PER_4_BLOCKS = BUILDER.comment(" Loss in dB per 4 blocks deeper than that, on VHF").defineInRange("underground_loss_db_per_4_blocks", 3.0, 0.0, 50.0);
-		UNDERGROUND_MAX_LOSS_DB = BUILDER.comment(" Most being underground can cost one end of a path, in dB").defineInRange("underground_max_loss_db", 60.0, 0.0, 200.0);
-		UNDERGROUND_SAME_CAVE_RANGE = BUILDER.comment(" Two stations underground within this many blocks of each other are taken to be in the same cave: no depth loss").defineInRange("underground_same_cave_range", 24.0, 0.0, 256.0);
-		NETHER_VHF_RANGE = BUILDER.comment(" VHF line of sight in the Nether, in blocks: no sky, and netherrack all round").defineInRange("nether_vhf_range", 64.0, 8.0, 4096.0);
+		TERRAIN_MATERIALS = BUILDER.comment(" Blocks near a station cost signal by what they are made of: planks, glass, wool and leaves nothing, logs a",
+				" little, earth and rock more, metal most. Rays from each station through the blocks around it; the signal takes",
+				" the easiest way out, bending round corners and over hills at a cost. Replaces the flat indoor loss. Works in",
+				" the Nether too. Datapacks can move blocks between classes with the radiocraft:rf_transparent, rf_wood, rf_earth,",
+				" rf_rock and rf_metal block tags").define("terrain_materials", true);
+		TERRAIN_MATERIAL_RANGE = BUILDER.comment(" How far the rays from a station look, blocks; past it the terrain map's hills count").defineInRange("terrain_material_range", 24, 4, 64);
+		TERRAIN_MATERIAL_RANGE_CEILING = BUILDER.comment(" The same in dimensions with a ceiling (the Nether), which have no terrain map").defineInRange("terrain_material_range_ceiling", 48, 4, 96);
+		TERRAIN_MATERIAL_MAX_DB = BUILDER.comment(" Most the blocks round one end of a path can cost, dB (deep underground)").defineInRange("terrain_material_max_db", 60.0, 0.0, 200.0);
+		TERRAIN_BEND_DB = BUILDER.comment(" Cost in dB on 2m of the signal bending 15 degrees round a corner, through a doorway or over a hill; lower",
+				" bands bend more easily").defineInRange("terrain_bend_db", 3.0, 0.0, 50.0);
+		RF_WOOD_DB = BUILDER.comment(" Loss in dB per block of logs, on 2m. HF loses less: times the square root of its frequency over 2m's").defineInRange("rf_wood_db", 1.5, 0.0, 100.0);
+		RF_EARTH_DB = BUILDER.comment(" Per block of dirt, sand, gravel, clay or snow, on 2m").defineInRange("rf_earth_db", 3.0, 0.0, 100.0);
+		RF_ROCK_DB = BUILDER.comment(" Per block of stone, bricks, concrete, terracotta, netherrack or obsidian, on 2m; also blocks no class knows").defineInRange("rf_rock_db", 4.0, 0.0, 100.0);
+		RF_WATER_DB = BUILDER.comment(" Per block of water, on 2m").defineInRange("rf_water_db", 5.0, 0.0, 100.0);
+		RF_METAL_DB = BUILDER.comment(" Per block of metal (iron, gold, copper, netherite blocks, iron doors and bars, anvils), on every band").defineInRange("rf_metal_db", 25.0, 0.0, 200.0);
+		TERRAIN_MATERIAL_PROFILES_PER_TICK = BUILDER.comment(" Station ray profiles worked out per tick at most (each well under a millisecond)").defineInRange("terrain_material_profiles_per_tick", 8, 1, 1000);
 		BUILDER.pop();
 
 		BUILDER.push("Skip");

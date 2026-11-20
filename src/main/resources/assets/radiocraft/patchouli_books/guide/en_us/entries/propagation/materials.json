@@ -1,0 +1,22 @@
+{
+  "name": "Walls & Caves",
+  "icon": "minecraft:iron_block",
+  "category": "radiocraft:propagation",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The blocks round a station weaken its signal by what they are made of, on every band:$(li)$(thing)Nothing$(): air, planks, wooden stairs and slabs, doors, glass, wool, leaves, ice.$(li)$(thing)A little$(): logs.$(li)$(thing)More$(): dirt, sand, gravel, snow; then stone, bricks, concrete, netherrack; then water.$(li)$(thing)Most$(): metal: iron, gold, copper and netherite blocks, iron doors and bars."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The easy way out",
+      "text": "A signal finds the easiest way out: through the doorway, the window or up the shaft, bending round corners and over a nearby hill at a small cost. A stone room with its door open towards the other station is nearly as good as outside; sealed in iron, almost nothing gets out.$(br2)Lower bands go through and round things far more easily: 80 m loses about a sixth of what 2 m loses through stone. Metal stops them all."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Caves and the Nether",
+      "text": "Deep in a cave every way out is rock, and 2 m is shut in: run $(l:radiocraft:antennas/leaky_feeder)Radiating Coax$(/l) down to it. Two handhelds in the same open cave, or across a Nether cavern, still hear each other well; a wall of netherrack between them does not let much through.$(br2)Only the nearest couple of dozen blocks round each end count (twice that in the Nether); further out, hills of natural ground do."
+    }
+  ]
+}
