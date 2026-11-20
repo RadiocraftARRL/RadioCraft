@@ -65,9 +65,11 @@ public final class SysInfoApp extends DosApp {
 		g.box(1, 1, 39, 22, false, Dos.tr("sysinfo.computer"), DosColours.TEXT_FG, bg);
 		int r = 3;
 		g.put(3, r++, Dos.tr("sysinfo.serial", info.getString("serial")), fg, bg);
-		g.put(3, r++, Dos.tr("sysinfo.dos"), fg, bg);
-		g.put(3, r++, Dos.tr("sysinfo.cpu"), fg, bg);
-		g.put(3, r++, Dos.tr("sysinfo.memory"), fg, bg);
+		// April Fools (2026-11-20): on 1 April, by the player's own calendar, QST's wet string and friends.
+		String spec = aprilFools(java.time.LocalDate.now()) ? "sysinfo.april." : "sysinfo.";
+		g.put(3, r++, Dos.tr(spec + "dos"), fg, bg);
+		g.put(3, r++, Dos.tr(spec + "cpu"), fg, bg);
+		g.put(3, r++, Dos.tr(spec + "memory"), fg, bg);
 		r++;
 		g.put(3, r++, Dos.tr("sysinfo.disk"), head, bg);
 		long used = info.getLong("used"), capacity = info.getLong("capacity");
@@ -123,5 +125,10 @@ public final class SysInfoApp extends DosApp {
 			return true;
 		}
 		return false;
+	}
+
+	/** True on 1 April. */
+	public static boolean aprilFools(java.time.LocalDate date) {
+		return date.getMonthValue() == 4 && date.getDayOfMonth() == 1;
 	}
 }

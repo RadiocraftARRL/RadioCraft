@@ -235,6 +235,12 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Double> NVIS_RANGE;
 	public static final ModConfigSpec.ConfigValue<Double> NVIS_STRENGTH;
 	public static final ModConfigSpec.ConfigValue<Double> NVIS_MAX_WINDOW_START;
+	/** Far-away stations on the air in every world (2026-11-20, see {@code DistantStations}). */
+	public static final ModConfigSpec.ConfigValue<Boolean> BUZZER_ENABLED;
+	public static final ModConfigSpec.ConfigValue<String> BUZZER_POSITION;
+	public static final ModConfigSpec.ConfigValue<Boolean> W1AW_ENABLED;
+	public static final ModConfigSpec.ConfigValue<String> W1AW_POSITION;
+	public static final ModConfigSpec.ConfigValue<String> W1AW_PRACTICE_FILE;
 	public static final ModConfigSpec.ConfigValue<Double> SKIP_HOP_LOSS;
 	public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SKIP_MULTI_HOP_BANDS;
 	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_SKY_FADE;
@@ -816,6 +822,15 @@ public class RadiocraftServerConfig {
 		RF_WATER_DB = BUILDER.comment(" Per block of water, on 2m").defineInRange("rf_water_db", 5.0, 0.0, 100.0);
 		RF_METAL_DB = BUILDER.comment(" Per block of metal (iron, gold, copper, netherite blocks, iron doors and bars, anvils), on every band").defineInRange("rf_metal_db", 25.0, 0.0, 200.0);
 		TERRAIN_MATERIAL_PROFILES_PER_TICK = BUILDER.comment(" Station ray profiles worked out per tick at most (each well under a millisecond)").defineInRange("terrain_material_profiles_per_tick", 8, 1, 1000);
+		BUILDER.pop();
+
+		BUILDER.push("Distant Stations");
+		BUZZER_ENABLED = BUILDER.comment(" The Buzzer on 4625 kHz (AM): a buzz about 25 times a minute, day and night, and now and then a voice message").define("buzzer_enabled", true);
+		BUZZER_POSITION = BUILDER.comment(" Where the Buzzer is, \"x,z\"; empty for 3000 blocks east of the world spawn").define("buzzer_position", "");
+		W1AW_ENABLED = BUILDER.comment(" W1AW, the ARRL's station: Morse code practice on 80, 40, 20 and 10m at set times of the day (see the guide)").define("w1aw_enabled", true);
+		W1AW_POSITION = BUILDER.comment(" Where W1AW is, \"x,z\"; empty for 2500 blocks west of the world spawn").define("w1aw_position", "");
+		W1AW_PRACTICE_FILE = BUILDER.comment(" A text file in the config folder with the server's own practice texts, one line per run sent in turn",
+				" (lines starting with # are skipped); W1AW uses its own when the file is missing or empty").define("w1aw_practice_file", "radiocraft/w1aw_practice.txt");
 		BUILDER.pop();
 
 		BUILDER.push("Skip");

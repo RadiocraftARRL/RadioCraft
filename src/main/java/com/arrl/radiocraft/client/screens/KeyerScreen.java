@@ -186,6 +186,9 @@ public class KeyerScreen extends Screen {
 		keyLit = down;
 		if(down && radio != null && radio.getCWEnabled() && radio.isPowered())
 			radio.keyCW(IambicKeyerBlock.sidetone(state.getValue(IambicKeyerBlock.SIDETONE)));
+		if(down && state.getValue(IambicKeyerBlock.SPARK) && minecraft.level.random.nextInt(2) == 0) // Old Betsy's spark gap (2026-11-20).
+			minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.3D + minecraft.level.random.nextDouble() * 0.4D,
+					pos.getY() + 0.45D, pos.getZ() + 0.3D + minecraft.level.random.nextDouble() * 0.4D, 0.0D, 0.05D, 0.0D);
 	}
 
 	@Override

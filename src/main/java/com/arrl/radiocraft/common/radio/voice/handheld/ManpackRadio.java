@@ -243,7 +243,7 @@ public class ManpackRadio implements IAntenna {
 			return;
 		transmitCWPacket(serverLevel, buffers, Band.getBand(current.bandName()), current.frequency());
 		if(getPlayer() instanceof net.minecraft.server.level.ServerPlayer keyer && buffers.stream().anyMatch(CWBuffer::hasKeyDown)) // Dit Dah.
-			com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.grant(keyer, com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.DIT_DAH);
+			com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.sentMorse(keyer); // Dit Dah, and Straight Key Night.
 	}
 
 	@Override

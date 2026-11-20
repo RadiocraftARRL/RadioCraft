@@ -568,3 +568,10 @@ RadioCraft. Each is a plain JSON block model like the parrot controller, unless 
 - **Local Weather Station Display** (built 2026-11-18, placeholder from `tools/weather_display_model.py`): a desk
   weather display in a wood case with a red LCD; the renderer draws seven-segment readings on the element named
   `DISPLAY` (keep that name and its size if redrawn). Block state: facing.
+
+## Wouff Hong (item, 2026-11-20)
+
+- `textures/item/wouff_hong.png`: a placeholder (a crooked rod with an iron hook). The real Wouff Hong at ARRL
+  headquarters is a strange bent piece of iron on a board; it goes on the wall in an item frame, so its icon is what
+  players see there. Found now and then in ham shack chests.
+

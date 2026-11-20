@@ -32,14 +32,16 @@ public final class RepeaterAudio {
 			Map.entry('U', "..-"), Map.entry('V', "...-"), Map.entry('W', ".--"), Map.entry('X', "-..-"), Map.entry('Y', "-.--"),
 			Map.entry('Z', "--.."), Map.entry('0', "-----"), Map.entry('1', ".----"), Map.entry('2', "..---"), Map.entry('3', "...--"),
 			Map.entry('4', "....-"), Map.entry('5', "....."), Map.entry('6', "-...."), Map.entry('7', "--..."), Map.entry('8', "---.."),
-			Map.entry('9', "----."), Map.entry('/', "-..-.")
+			Map.entry('9', "----."), Map.entry('/', "-..-."),
+			// Punctuation for W1AW's practice and a repeater's kerchunk reply (2026-11-20): = is BT, the break.
+			Map.entry('=', "-...-"), Map.entry('?', "..--.."), Map.entry('.', ".-.-.-"), Map.entry(',', "--..--")
 	);
 
 	/** Upper case, only letters, digits and '/', at most 10 characters: what the repeater can send. */
 	public static String sanitizeCallsign(String callsign) {
 		StringBuilder out = new StringBuilder();
 		for(char c : callsign.toUpperCase(Locale.ROOT).toCharArray()) {
-			if(MORSE.containsKey(c))
+			if(MORSE.containsKey(c) && (Character.isLetterOrDigit(c) || c == '/'))
 				out.append(c);
 			if(out.length() >= 10)
 				break;

@@ -51,6 +51,14 @@ public class IambicKeyerBlock extends HorizontalDirectionalBlock {
 	/** 0 off to 3 loud. */
 	public static final IntegerProperty SIDETONE = IntegerProperty.create("sidetone", 0, 3);
 	public static final EnumProperty<Finish> FINISH = EnumProperty.create("finish", Finish.class);
+	/**
+	 * Old Betsy (2026-11-20): a keyer named after Hiram Percy Maxim's rotary spark gap throws sparks as it is keyed. Set
+	 * when one renamed "Old Betsy" is placed, and kept when it is broken.
+	 */
+	public static final net.minecraft.world.level.block.state.properties.BooleanProperty SPARK =
+			net.minecraft.world.level.block.state.properties.BooleanProperty.create("spark");
+	/** The names that do something: Maxim's spark gap, and his instrument of punishment for lids. */
+	public static final String OLD_BETSY = "Old Betsy", WOUFF_HONG = "Wouff Hong";
 
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(2.0D, 0.0D, 3.0D, 14.0D, 3.0D, 15.0D), Block.box(4.0D, 3.0D, 1.0D, 12.0D, 7.0D, 9.0D));
 
@@ -110,13 +118,14 @@ public class IambicKeyerBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, MODE, SPEED, SIDETONE, FINISH);
+		builder.add(FACING, MODE, SPEED, SIDETONE, FINISH, SPARK);
 	}
 
 	/** Its finger pieces toward the player who placed it. The finish comes from the item ({@code block_state}). */
 	@Override
 	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+		BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+		return named(context.getItemInHand(), OLD_BETSY) ? state.setValue(SPARK, true) : state;
 	}
 
 	@Override
@@ -171,5 +180,16 @@ public class IambicKeyerBlock extends HorizontalDirectionalBlock {
 		Finish finish = props == null ? null : props.get(FINISH);
 		tooltip.add(Component.translatable("tooltip.radiocraft.iambic_keyer.finish",
 				Component.translatable("finish.radiocraft." + (finish == null ? Finish.AMBER : finish).getSerializedName())).withStyle(ChatFormatting.DARK_GRAY));
+		Boolean spark = props == null ? null : props.get(SPARK);
+		if(named(stack, OLD_BETSY) || Boolean.TRUE.equals(spark))
+			tooltip.add(Component.translatable("tooltip.radiocraft.iambic_keyer.old_betsy").withStyle(ChatFormatting.GOLD));
+		if(named(stack, WOUFF_HONG))
+			tooltip.add(Component.translatable("tooltip.radiocraft.iambic_keyer.wouff_hong").withStyle(ChatFormatting.DARK_RED));
+	}
+
+	/** True if {@code stack} was renamed {@code name} (any case). */
+	public static boolean named(ItemStack stack, String name) {
+		Component custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+		return custom != null && custom.getString().strip().equalsIgnoreCase(name);
 	}
 }

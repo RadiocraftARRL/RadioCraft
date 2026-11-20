@@ -166,6 +166,12 @@ public class RadiocraftItems {
 	/** Not craftable and not in the creative tab: an operator issues it with {@code /radiocraft fcc badge}. */
 	public static final DeferredHolder<Item, FccBadgeItem> FCC_BADGE = ITEMS.register("fcc_badge",
 			() -> new FccBadgeItem(new Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
+	/**
+	 * The Wouff Hong (2026-11-20): "The Old Man"'s mysterious instrument of punishment for lids, hung at ARRL
+	 * headquarters. Found now and then in a ham shack's chest; it goes on the wall in an item frame. Not craftable.
+	 */
+	public static final DeferredHolder<Item, Item> WOUFF_HONG = ITEMS.register("wouff_hong",
+			() -> new com.arrl.radiocraft.common.items.LoreItem(new Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE), "tooltip.radiocraft.wouff_hong"));
 	public static final DeferredHolder<Item, AntennaWireItem> ANTENNA_WIRE = ITEMS.register("antenna_wire", () -> new AntennaWireItem(new Properties()));
 	public static final DeferredHolder<Item, PassthroughItem> PASSTHROUGH = ITEMS.register("passthrough", () -> new PassthroughItem(new Properties()));
 

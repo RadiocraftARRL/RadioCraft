@@ -247,6 +247,7 @@ public class RadiocraftTabs {
         output.accept(RadiocraftItems.FCC_HAT.get());
         output.accept(RadiocraftItems.FCC_JACKET.get());
         output.accept(RadiocraftItems.FCC_BANNER_PATTERN.get());
+        output.accept(RadiocraftItems.WOUFF_HONG.get());
         ItemStack fccBanner = com.arrl.radiocraft.common.fcc.FccGear.banner(itemDisplayParameters.holders());
         if(!fccBanner.isEmpty())
             output.accept(fccBanner);

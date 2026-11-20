@@ -121,7 +121,11 @@ public final class RadiocraftAdvancementProvider {
 			hidden(task(HIGH_SCORE, SHACK_UPGRADE, floppy("falling_blocks"), "High Score", "Get on PILEUP's high score table")),
 			hidden(task(SPIN_THE_DISK, SHACK_UPGRADE, floppy("music"), "Spin the Disk", "Play a tune in MUSIC")),
 			hidden(goal(NUMBERS_STATION, ROOT, RadiocraftItems.COMMERCIAL_RADIO_MODULE, "Numbers Station", "Hear a numbers station")),
-			hidden(task(FCC_IS_WATCHING, ROOT, RadiocraftItems.FCC_BADGE, "The FCC Is Watching", "Be given an FCC badge")));
+			hidden(task(FCC_IS_WATCHING, ROOT, RadiocraftItems.FCC_BADGE, "The FCC Is Watching", "Be given an FCC badge")),
+			// Ham culture (2026-11-20).
+			hidden(task(ALLIGATOR, REPEATER_OWNER, RadiocraftItems.VHF_HANDHELD, "Alligator", "All mouth, no ears: time out a repeater")),
+			hidden(goal(STRAIGHT_KEY_NIGHT, DIT_DAH, RadiocraftItems.IAMBIC_KEYER, "Straight Key Night", "Send Morse on New Year's Day (UTC), the ARRL's Straight Key Night")),
+			hidden(task(CERTIFIED_LID, ROOT, RadiocraftItems.HF_RADIO_40M, "Certified Lid", "Key up SSB on 7.200 or 14.313")));
 
 	public static AdvancementProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper files) {
 		return new AdvancementProvider(output, registries, files, List.of(RadiocraftAdvancementProvider::generate));

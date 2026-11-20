@@ -1,0 +1,9 @@
+Off-air recordings of UVB-76 ("The Buzzer", 4625 kHz), from Wikimedia Commons, both released into the public
+domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+
+message_2013_01_24.ogg  "Buzzer 2013 01 24.ogg" by Cqeme
+                        https://commons.wikimedia.org/wiki/File:Buzzer_2013_01_24.ogg
+message_2023_11_20.ogg  "UVB-76 20.11.2023.wav" by Kolorowefest (Commons' Ogg transcode)
+                        https://commons.wikimedia.org/wiki/File:UVB-76_20.11.2023.wav
+
+The buzz itself is synthesised by RadioCraft (BuzzerProgram).

@@ -19,7 +19,8 @@ class BandEdgesTest {
 		assertEquals(13_912_500.0F, BandEdges.tuneMin(TWENTY), 1.0F);
 		assertEquals(14_437_500.0F, BandEdges.tuneMax(TWENTY, 174_000_000.0F), 1.0F);
 		assertEquals(3_375_000.0F, BandEdges.tuneMin(EIGHTY), 1.0F);
-		assertEquals(4_125_000.0F, BandEdges.tuneMax(EIGHTY, 174_000_000.0F), 1.0F);
+		// 80m's dial goes on up past 4625 kHz, to the Buzzer (2026-11-20).
+		assertEquals(BandEdges.EIGHTY_TOP_HZ, BandEdges.tuneMax(EIGHTY, 174_000_000.0F), 1.0F);
 	}
 
 	@Test

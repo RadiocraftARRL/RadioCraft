@@ -1,0 +1,22 @@
+{
+  "name": "Distant Stations",
+  "icon": "radiocraft:iambic_keyer",
+  "category": "radiocraft:propagation",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Some stations are always out there, far away, heard by skip when the band is open.$(br2)$(thing)W1AW$(), the ARRL's station in Newington, named for founder Hiram Percy Maxim, sends $(thing)Morse code practice$() on $(thing)3.5815, 7.0475, 14.0475$() and $(thing)28.0675 MHz$(): \"QST QST QST DE W1AW\", then a text at each speed, then SK."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "W1AW's schedule",
+      "text": "By the Minecraft clock:$(li)$(thing)07:00$() slow: 5, 10 and 15 WPM$(li)$(thing)15:00$() fast: 35, 25 and 18 WPM$(li)$(thing)19:00$() slow$(li)$(thing)03:00$() fast$(br2)Copy it by ear, or with a CW decoder. Server admins can give it their own practice texts: one per line in $(thing)config/radiocraft/w1aw_practice.txt$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Buzzer",
+      "text": "Shortwave listeners have a favourite just above 80 m. Tune an 80 m dial up past the band, to $(thing)4625 kHz$() in AM, at night: a harsh buzz, 25 times a minute, that has gone on for decades. Now and then a voice cuts in with a call-up and a word, and nobody outside knows why."
+    }
+  ]
+}

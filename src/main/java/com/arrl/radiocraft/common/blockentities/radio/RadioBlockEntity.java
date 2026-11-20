@@ -2351,7 +2351,10 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
                 scaled[i] = (short)Mth.clamp(Math.round(rawAudio[i] * gain), Short.MIN_VALUE, Short.MAX_VALUE);
             rawAudio = scaled;
         }
-        transmitVoice(level, rawAudio, (float)(getTransmitFrequency() + getDriftHz()), sourcePlayer, getTransmitTone());
+        float txHz = (float)(getTransmitFrequency() + getDriftHz());
+        if(getModulation() == com.arrl.radiocraft.common.radio.voice.Modulation.SSB && this.level != null) // 7.200 and 14.313 (2026-11-20).
+            com.arrl.radiocraft.common.radio.eggs.LidFrequencies.keyed(this.level.getServer(), sourcePlayer, txHz);
+        transmitVoice(level, rawAudio, txHz, sourcePlayer, getTransmitTone());
     }
 
     /**

@@ -732,6 +732,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			// Computer apps 2 (2026-11-06): each program's words in its own class under datagen/lang.
 			com.arrl.radiocraft.datagen.lang.RttyLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.SetupLang.add(provider); // Launcher views, SETUP and ABOUT (2026-11-06).
+			com.arrl.radiocraft.datagen.lang.EggsLang.add(provider); // Ham culture easter eggs (2026-11-20).
 			com.arrl.radiocraft.datagen.lang.BbsLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.PropagationLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.RepeaterLang.add(provider);
@@ -1133,6 +1134,9 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		s.accept("sysinfo.dos", "Operating system: RC-DOS 6.22");
 		s.accept("sysinfo.cpu", "Processor: 80486DX2, 66 MHz");
 		s.accept("sysinfo.memory", "Memory: 640K base, 7552K extended");
+		s.accept("sysinfo.april.dos", "Feed line: 300 ohm wet string, SWR 1.0:1");
+		s.accept("sysinfo.april.cpu", "Processor: 8088, 4.77 MHz (overclocked by a 5-BTV)");
+		s.accept("sysinfo.april.memory", "Memory: 640K. Enough for anybody. Except FT8.");
 		s.accept("sysinfo.disk", "Hard disk C:");
 		s.accept("sysinfo.disk_used", "%s used of %s");
 		s.accept("sysinfo.disk_files", "%s files (at most %s)");

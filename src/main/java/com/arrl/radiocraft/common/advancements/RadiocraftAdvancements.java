@@ -78,6 +78,10 @@ public final class RadiocraftAdvancements {
 	public static final String SPIN_THE_DISK = "spin_the_disk";
 	public static final String NUMBERS_STATION = "numbers_station";
 	public static final String FCC_IS_WATCHING = "the_fcc_is_watching";
+	// Ham culture (2026-11-20).
+	public static final String ALLIGATOR = "alligator";
+	public static final String STRAIGHT_KEY_NIGHT = "straight_key_night";
+	public static final String CERTIFIED_LID = "certified_lid";
 
 	/** Contest Station: this many verified contacts. */
 	public static final int CONTEST_CONTACTS = 100;
@@ -102,6 +106,21 @@ public final class RadiocraftAdvancements {
 	private RadiocraftAdvancements() {}
 
 	// -------------------- GRANTING --------------------
+
+	/** The clock Straight Key Night is judged by (UTC; GameTests set their own). */
+	public static java.time.Clock clock = java.time.Clock.systemUTC();
+
+	/** True on New Year's Day, UTC: ARRL Straight Key Night, when hams send Morse by hand. */
+	public static boolean straightKeyNight(java.time.LocalDate date) {
+		return date.getMonthValue() == 1 && date.getDayOfMonth() == 1;
+	}
+
+	/** {@code keyer} sent Morse: Dit Dah, and on New Year's Day Straight Key Night (2026-11-20). */
+	public static void sentMorse(@Nullable ServerPlayer keyer) {
+		grant(keyer, DIT_DAH);
+		if(straightKeyNight(java.time.LocalDate.now(clock)))
+			grant(keyer, STRAIGHT_KEY_NIGHT);
+	}
 
 	/** Gives {@code player} the advancement {@code event} (a no-op if they have it). */
 	public static void grant(@Nullable ServerPlayer player, String event) {

@@ -552,6 +552,11 @@ public class VHFRepeaterBlockEntity extends VHFRadioBlockEntity {
 		if(!txEnabled)
 			return;
 		if(timeoutTicks > 0 && now - inputStartGameTime > timeoutTicks) {
+			if(!timedOut && level instanceof ServerLevel server && packet.getSourcePlayer() != null) { // All mouth, no ears (2026-11-20).
+				java.util.UUID talker = packet.getSourcePlayer();
+				server.getServer().execute(() -> com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.grant(server.getServer(), talker,
+						com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.ALLIGATOR));
+			}
 			timedOut = true; // Talked too long: the transmitter drops until they let go.
 			return;
 		}
@@ -718,6 +723,30 @@ public class VHFRepeaterBlockEntity extends VHFRadioBlockEntity {
 			updateIsReceiving(); // Transmit draw while keyed.
 	}
 
+	/** An over this short or shorter is a kerchunk: keyed up to hear the repeater, nothing said. */
+	public static final int KERCHUNK_TICKS = 10;
+	/** Kerchunks in a row that earn the "?". */
+	public static final int KERCHUNKS = 3;
+	/** Kerchunks further apart than this do not count as in a row. */
+	public static final int KERCHUNK_GAP_TICKS = 60 * 20;
+	private int kerchunks;
+	private long lastKerchunk = Long.MIN_VALUE;
+
+	/** Counts an over of {@code length} ticks ending at {@code now}; true when it is the {@link #KERCHUNKS}th kerchunk running. */
+	public boolean kerchunked(long length, long now) {
+		if(length < 0 || length > KERCHUNK_TICKS) {
+			kerchunks = 0;
+			return false;
+		}
+		if(lastKerchunk == Long.MIN_VALUE || now - lastKerchunk > KERCHUNK_GAP_TICKS)
+			kerchunks = 0;
+		lastKerchunk = now;
+		if(++kerchunks < KERCHUNKS)
+			return false;
+		kerchunks = 0;
+		return true;
+	}
+
 	private void tickRepeat(ServerLevel serverLevel, long now) {
 		kerchunkTicks = 0;
 		boolean input = isInputActive() && !timedOut;
@@ -744,7 +773,11 @@ public class VHFRepeaterBlockEntity extends VHFRadioBlockEntity {
 		}
 		if(beepPending) {
 			beepPending = false;
-			generated.addAll(RepeaterAudio.courtesyBeep());
+			// Kerchunkers (2026-11-20): the third bare key-up in a row gets a Morse "?" instead of the courtesy beep.
+			if(kerchunked(lastInputGameTime - inputStartGameTime, now))
+				generated.addAll(RepeaterAudio.morse("?"));
+			else
+				generated.addAll(RepeaterAudio.courtesyBeep());
 			if(isIdDue(now)) {
 				generated.addAll(RepeaterAudio.morse(callsign));
 				lastIdGameTime = now;

@@ -19,6 +19,8 @@ public final class BandEdges {
 
     /** Share of an HF band's width a MARS mod (and the receiver) reaches past each edge. */
     public static final double EXTENSION = 0.25D;
+    /** How far up 80m's dial reaches: past 4625 kHz, where the Buzzer is ({@code DistantStations}). */
+    public static final float EIGHTY_TOP_HZ = 4_700_000.0F;
     /** How much further out-of-band splatter reaches into neighbouring frequencies. */
     public static final double OUT_OF_BAND_SPLATTER = 2.0D;
     /** The top of commercial VHF when the config is not loaded (unit tests). */
@@ -50,7 +52,10 @@ public final class BandEdges {
             return band.maxFrequency();
         if(band.isVhf())
             return Math.max(band.maxFrequency(), vhfTopHz);
-        return (float)(band.maxFrequency() + band.width() * EXTENSION);
+        float max = (float)(band.maxFrequency() + band.width() * EXTENSION);
+        if("80m".equals(band.name())) // Up to the shortwave listeners' favourite, the Buzzer on 4625 kHz (2026-11-20).
+            max = Math.max(max, EIGHTY_TOP_HZ);
+        return max;
     }
 
     /** True if a radio on {@code band} can tune to {@code hz}. */

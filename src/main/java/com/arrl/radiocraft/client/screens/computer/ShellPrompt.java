@@ -250,8 +250,22 @@ final class ShellPrompt {
 					drive = DrivePath.FLOPPY;
 			}
 			case "LABEL" -> label(line);
+			// Ham shorthand typed at the prompt (2026-11-20): RC-DOS knows its Q-codes.
+			case "73", "88", "CQ", "QRZ", "QRZ?", "QTH", "QTH?", "HI", "QSL", "QSL?" -> hamReply(command.replace("?", ""));
 			default -> program(line);
 		}
+	}
+
+	/** A dry reply to ham shorthand: 73, 88, CQ, QRZ, QTH (the player's grid square), HI, QSL. */
+	private void hamReply(String word) {
+		blank();
+		if(word.equals("QTH")) {
+			net.minecraft.world.entity.player.Player player = Minecraft.getInstance().player;
+			print(Dos.tr("prompt.egg.qth", player == null ? "?" : com.arrl.radiocraft.common.radio.ft8.Ft8.grid(player.blockPosition())));
+		}
+		else
+			print(Dos.tr("prompt.egg." + word.toLowerCase(Locale.ROOT)));
+		blank();
 	}
 
 	private void help() {

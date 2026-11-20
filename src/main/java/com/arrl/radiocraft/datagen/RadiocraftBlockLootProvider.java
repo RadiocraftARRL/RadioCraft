@@ -80,7 +80,7 @@ public class RadiocraftBlockLootProvider extends BlockLootSubProvider {
             else if(block == RadiocraftBlocks.IAMBIC_KEYER.get()) // Keeps its finger pieces' finish (2026-11-12).
                 add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(block).apply(net.minecraft.world.level.storage.loot.functions.CopyBlockState.copyState(block)
-                                .copy(com.arrl.radiocraft.common.blocks.IambicKeyerBlock.FINISH))))));
+                                .copy(com.arrl.radiocraft.common.blocks.IambicKeyerBlock.FINISH).copy(com.arrl.radiocraft.common.blocks.IambicKeyerBlock.SPARK))))));
             else if(block == RadiocraftBlocks.STABLE_CHEMICAL_BATTERY.get()) // Keeps its charge and whether its seal is broken.
                 add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(block).apply(net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction

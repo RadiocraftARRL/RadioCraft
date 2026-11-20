@@ -50,6 +50,14 @@ public final class SetupLang {
 		s.accept("prompt.dir_total", "%s file(s) %s bytes");
 		s.accept("prompt.dir_free", "             %s bytes free");
 		s.accept("prompt.help_title", "RC-DOS commands:");
+		// Ham shorthand at the prompt (2026-11-20), never listed in HELP.
+		s.accept("prompt.egg.73", "73 DE RC-DOS. Best regards, and good DX.");
+		s.accept("prompt.egg.88", "88: love and kisses refused by the kernel.");
+		s.accept("prompt.egg.cq", "CQ CQ CQ DE RC-DOS... No reply. Try a radio.");
+		s.accept("prompt.egg.qrz", "QRZ? Nobody is calling you. Call CQ.");
+		s.accept("prompt.egg.qth", "QTH: grid square %s.");
+		s.accept("prompt.egg.hi", ".... ..   .... ..");
+		s.accept("prompt.egg.qsl", "QSL. Card in the mail. Allow six to eight years.");
 		s.accept("prompt.help.dir", "DIR [pattern] [/W]   List the programs and files (*.TXT, A:; /W wide)");
 		s.accept("prompt.help.copy", "COPY from to [/Y]    Copy files: COPY LOG.LOG A:, COPY A:*.IMG C: (/Y overwrites)");
 		s.accept("prompt.help.del", "DEL or ERASE name    Delete files (wildcards too)");
