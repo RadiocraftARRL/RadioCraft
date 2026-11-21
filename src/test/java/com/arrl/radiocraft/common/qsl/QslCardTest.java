@@ -70,6 +70,19 @@ class QslCardTest {
 				"a picture of the wrong size is dropped");
 	}
 
+	/** A card filled from a log entry keeps that QSO's date when it is signed later (2026-11-21). */
+	@Test
+	void signingKeepsTheContactsDate() {
+		QslCard fromLog = new QslCard(design("W1BTR"), new QslCard.Fill("", "K2XYZ", "20M", "14.225", "USB", "59", "", 5000L, "D2 0800", "", false), false);
+		QslCard.Fill written = new QslCard.Fill("", "K2XYZ", "20M", "14.225", "USB", "59", "TNX", 0L, "", "", false);
+		QslCard signed = fromLog.filled(written, 9000L, "D4 1500", "Ana", true);
+		assertNotNull(signed);
+		assertEquals(5000L, signed.fill().utc());
+		assertEquals("D2 0800", signed.fill().game());
+		assertEquals(9000L, new QslCard(design("W1BTR"), QslCard.Fill.EMPTY, false).filled(written, 9000L, "D4 1500", "Ana", true).fill().utc(),
+				"a blank card is dated when it is filled in");
+	}
+
 	@Test
 	void signingLocksTheCard() {
 		QslCard blank = new QslCard(design("W1BTR"), QslCard.Fill.EMPTY, false);
@@ -85,7 +98,9 @@ class QslCardTest {
 		assertNotNull(signed);
 		assertTrue(signed.signed());
 		assertEquals("Ana", signed.fill().signer());
-		assertEquals(2000L, signed.fill().utc(), "the time is the game's, not the player's");
+		assertEquals(1000L, draft.fill().utc(), "the time is the server's, not the player's (written says 0)");
+		assertEquals(1000L, signed.fill().utc(), "signing later keeps the date the card was first filled with (2026-11-21)");
+		assertEquals("D3 1200", signed.fill().game());
 		assertEquals("signed", signed.problem(written, false));
 		assertNull(signed.filled(written, 3000L, "", "Bob", true), "a signed card cannot be written on again");
 	}

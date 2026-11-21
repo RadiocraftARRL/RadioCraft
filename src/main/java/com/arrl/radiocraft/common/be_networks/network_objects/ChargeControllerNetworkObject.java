@@ -24,11 +24,9 @@ public class ChargeControllerNetworkObject extends PowerNetworkObject {
 
     public ChargeControllerNetworkObject(Level level, BlockPos pos, boolean isEnabled) {
         super(level, pos,
-                CommonConfig.CHARGE_CONTROLLER_TICK.get() + CommonConfig.CHARGE_CONTROLLER_BATTERY_CHARGE.get(),
                 CommonConfig.CHARGE_CONTROLLER_TICK.get(),
-                CommonConfig.CHARGE_CONTROLLER_TICK.get());
-        // The max capacity can both supply power to batteries for a tick AND charge a small battery, leaves excess to
-        // allow battery charging to be handled by the BE.
+                CommonConfig.CHARGE_CONTROLLER_TICK.get(),
+                CommonConfig.CHARGE_CONTROLLER_TICK.get()); // A tick's worth for the batteries (the battery slot went 2026-11-21).
         this.isEnabled = isEnabled;
     }
 

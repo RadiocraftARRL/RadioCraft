@@ -77,6 +77,8 @@ public class ManpackRadio implements IAntenna {
 	private final com.arrl.radiocraft.common.radio.voice.VoiceMix.Renderer renderer = new com.arrl.radiocraft.common.radio.voice.VoiceMix.Renderer();
 	private de.maxhenkel.voicechat.api.opus.OpusEncoder encoder; // The manpack's own, not the talker's.
 	private LocationalAudioChannel channel = null;
+	/** The level {@link #channel} plays in: a new channel after a portal (2026-11-21), else it stays in the first world. */
+	private net.minecraft.world.level.Level channelLevel = null;
 
 	// The S-meter, and power use, between ticks.
 	private volatile double lastSignal = 0.0D;
@@ -226,7 +228,7 @@ public class ManpackRadio implements IAntenna {
 			AntennaPos there = antenna.getAntennaPos();
 			if(there == null || there.level() != here.level())
 				continue;
-			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio.clone(), band, frequencyHertz, 1.0F, this, sourcePlayer, 0.0F);
+			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio, band, frequencyHertz, 1.0F, this, sourcePlayer, 0.0F).shareAudio(); // Copied only by a receiver that changes it (2026-11-21).
 			packet.setDestination(antenna);
 			packet.setStrength(ManpackWhipAntennaType.INSTANCE.getTransmitEfficiency(packet, new EmptyAntennaData(), there.position(), false));
 			if(packet.getStrength() > 0.0D)
@@ -307,15 +309,20 @@ public class ManpackRadio implements IAntenna {
 		if(sentFrom == null)
 			return;
 		double blocks = Math.sqrt(com.arrl.radiocraft.compat.sable.Sublevels.distSqr(here.level(), sentFrom.position(), here.position()));
-		boolean skip = packet.getBand() != null && blocks > packet.getBand().losRange();
+		boolean skip = !com.arrl.radiocraft.common.radio.BandUtils.everywhere(packet.getLevel()) && packet.getBand() != null && blocks > packet.getBand().losRange();
 		double multipath = skip ? RadiocraftServerConfig.SKIP_MULTIPATH_DEPTH.get() : 0.0D;
 		double level = ReceiverMix.voiceLevel(strength, noiseFloor(here.level(), here.position(), skip)) * current.gain();
 		synchronized(this) {
+			if(channel != null && channelLevel != player.level()) {
+				channel.flush();
+				channel = null;
+			}
 			if(channel == null) {
-				channel = RadiocraftVoicePlugin.API.createLocationalAudioChannel(UUID.randomUUID(), RadiocraftVoicePlugin.API.fromServerLevel(packet.getLevel()),
+				channel = RadiocraftVoicePlugin.API.createLocationalAudioChannel(UUID.randomUUID(), RadiocraftVoicePlugin.API.fromServerLevel(player.level()),
 						RadiocraftVoicePlugin.API.createPosition(player.getX(), player.getEyeY(), player.getZ()));
 				if(channel == null)
 					return;
+				channelLevel = player.level();
 				channel.setDistance(12.0F);
 			}
 			channel.updateLocation(RadiocraftVoicePlugin.API.createPosition(player.getX(), player.getEyeY(), player.getZ()));

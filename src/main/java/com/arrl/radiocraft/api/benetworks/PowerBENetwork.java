@@ -106,14 +106,7 @@ public class PowerBENetwork extends BENetwork {
     public int pushPower(int amount, boolean direct, boolean forBatteries, boolean simulate) {
         if(amount <= 0)
             return 0;
-        List<PowerMember> takers = new ArrayList<>();
-        for(BENetworkObject o : networkObjects) {
-            PowerMember obj = (PowerMember)o;
-            if((forBatteries && obj instanceof BatteryNetworkObject) || (!forBatteries && !(obj instanceof BatteryNetworkObject))) {
-                if((!direct && obj.isIndirectConsumer()) || (direct && obj.isDirectConsumer()))
-                    takers.add(obj);
-            }
-        }
+        List<PowerMember> takers = takers(direct, forBatteries);
         // Every taker gets an even share (batteries charging in parallel each charge slower, together), not first come.
         int[] room = new int[takers.size()];
         for(int i = 0; i < room.length; i++)
@@ -127,15 +120,51 @@ public class PowerBENetwork extends BENetwork {
     }
 
     /**
+     * Who {@link #pushPower} shares among, for each of its four kinds, kept until a member joins or leaves (2026-11-21):
+     * every solar panel pushes every tick, and walking the whole network each time made a farm cost the square of its
+     * size. Whether a member takes power directly or indirectly never changes, so the lists stay right.
+     */
+    private final List<List<PowerMember>> takers = new ArrayList<>(java.util.Collections.nCopies(4, null));
+
+    private List<PowerMember> takers(boolean direct, boolean forBatteries) {
+        int kind = (direct ? 2 : 0) + (forBatteries ? 1 : 0);
+        List<PowerMember> known = takers.get(kind);
+        if(known != null)
+            return known;
+        List<PowerMember> found = new ArrayList<>();
+        for(BENetworkObject o : networkObjects) {
+            PowerMember obj = (PowerMember)o;
+            if((forBatteries && obj instanceof BatteryNetworkObject) || (!forBatteries && !(obj instanceof BatteryNetworkObject))) {
+                if((!direct && obj.isIndirectConsumer()) || (direct && obj.isDirectConsumer()))
+                    found.add(obj);
+            }
+        }
+        takers.set(kind, found);
+        return found;
+    }
+
+    private void forgetTakers() {
+        java.util.Collections.fill(takers, null);
+    }
+
+    /**
      * Adds a {@link BENetworkObject} to this {@link BENetwork}.
      * @param networkObject The {@link BENetworkObject} to add.
      */
     @Override
     public void add(BENetworkObject networkObject) {
-        if(networkObject instanceof PowerMember)
+        if(networkObject instanceof PowerMember) {
             super.add(networkObject);
+            forgetTakers();
+        }
         else
             Radiocraft.LOGGER.warn("Tried to add a non PowerMember to a PowerBENetwork.");
+    }
+
+    @Override
+    public void remove(BENetworkObject networkObject, boolean updateSelf) {
+        forgetTakers();
+        super.remove(networkObject, updateSelf);
     }
 
     /**

@@ -33,11 +33,22 @@ public class AntennaWireEntityRenderer extends EntityRenderer<AntennaWire> {
     public boolean shouldRender(@NotNull AntennaWire wire, @NotNull Frustum camera, double camX, double camY, double camZ) {
         Entity wireHolder = wire.getWireHolder();
 
-        if(!wire.blockPosition().equals(wire.getEndPos())) // If wire is fully connected, render.
-            return true;
+        if(!wire.blockPosition().equals(wire.getEndPos())) { // Strung between two holders.
+            // On screen and within 160 blocks (2026-11-21: drawn always, at any distance and behind the camera). As far
+            // as the client is sent the wire at all, and further than a lead (64).
+            net.minecraft.world.phys.AABB span = new net.minecraft.world.phys.AABB(wire.position(), wire.getEndPart().position()).inflate(1.0D);
+            double range = MAX_DISTANCE * net.minecraft.client.Minecraft.getInstance().options.entityDistanceScaling().get();
+            double dx = Math.max(0.0D, Math.max(span.minX - camX, camX - span.maxX));
+            double dy = Math.max(0.0D, Math.max(span.minY - camY, camY - span.maxY));
+            double dz = Math.max(0.0D, Math.max(span.minZ - camZ, camZ - span.maxZ));
+            return dx * dx + dy * dy + dz * dz < range * range && camera.isVisible(span);
+        }
         else // Also render if the wire holder is within the culling frustum.
             return wireHolder != null && camera.isVisible(wireHolder.getBoundingBoxForCulling());
     }
+
+    /** How far away a strung wire is still drawn, in blocks, at 100% entity distance. */
+    private static final double MAX_DISTANCE = 160.0D;
 
     @Override
     public void render(@NotNull AntennaWire wire, float yaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
@@ -63,11 +74,7 @@ public class AntennaWireEntityRenderer extends EntityRenderer<AntennaWire> {
      * @return the BlockPos
      */
     private static BlockPos blockPosFromVec3(Vec3 vec3) {
-        int x = (int) vec3.x;
-        int y = (int) vec3.y;
-        int z = (int) vec3.z;
-
-        return new BlockPos(x, y, z);
+        return BlockPos.containing(vec3); // Floored: (int) cast lit a wire from the wrong block at negative coordinates.
     }
 
 

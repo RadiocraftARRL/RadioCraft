@@ -12,7 +12,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -147,11 +146,37 @@ public class AntennaWire extends Entity implements IAntennaWire, IEntityWithComp
             }
     }
 
+    /** Whether taking it down gives its wire back: not when a creative player strung it, or broke it. Not saved. */
+    private boolean drops = true;
+
+    /** Taking it down gives nothing back (strung or broken in creative). */
+    public void setNoDrops() {
+        drops = false;
+    }
+
+    /**
+     * How many antenna wire items a wire {@code length} blocks long takes (2026-11-21): one per
+     * {@code antenna_wire_blocks_per_item} blocks or part of them, at least one.
+     */
+    public static int itemsFor(double length) {
+        int per = com.arrl.radiocraft.RadiocraftServerConfig.ANTENNA_WIRE_BLOCKS_PER_ITEM.get();
+        return per <= 0 ? 1 : Math.max(1, (int)Math.ceil(length / per - 1.0E-6D));
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         boolean takenDown = !level().isClientSide && reason.shouldDestroy() && !isRemoved();
         BlockPos end = getEndPos();
+        boolean strung = getWireHolder() == null; // A wire still in a player's hand was not paid for yet.
+        double length = getLength();
         super.remove(reason);
+        if(takenDown && strung && drops && level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+            // Its wire comes back where it hung from (2026-11-21).
+            net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level(), getX(), getY(), getZ(),
+                    new ItemStack(com.arrl.radiocraft.common.init.RadiocraftItems.ANTENNA_WIRE.get(), itemsFor(length)));
+            item.setDefaultPickUpDelay();
+            level().addFreshEntity(item);
+        }
         if(takenDown) { // Broken by hand or fallen: what it was part of is gone.
             if(!endPart.isRemoved())
                 endPart.discard();
@@ -207,7 +232,10 @@ public class AntennaWire extends Entity implements IAntennaWire, IEntityWithComp
             if(holder != null)
                 return !holder.isRemoved(); // Survives if has holder and holder is not removed.
 
-            return level().getBlockState(getEndPos()).is(RadiocraftTags.Blocks.ANTENNA_WIRE_HOLDERS); // Also survives if has no holder and end pos is in a valid block.
+            BlockPos end = getEndPos();
+            if(!level().isLoaded(end))
+                return true; // Its far end is in an unloaded chunk (2026-11-21): reading it would load that chunk every 3 s.
+            return level().getBlockState(end).is(RadiocraftTags.Blocks.ANTENNA_WIRE_HOLDERS); // Also survives if has no holder and end pos is in a valid block.
         }
         return false;
     }
@@ -235,7 +263,8 @@ public class AntennaWire extends Entity implements IAntennaWire, IEntityWithComp
     public void setEndPos(BlockPos endPos) {
         endPart.setPos(new Vec3(endPos.getX() + 0.5D, endPos.getY() + 0.5D, endPos.getZ() + 0.5D));
         if(!level().isClientSide) {
-            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel)level(), level().getChunkAt(endPart.getEndPos()).getPos(), new CWireEndPosUpdatePacket(getId(), endPos.asLong()));
+            // To whoever sees the wire: going by the far end's chunk loaded that chunk (2026-11-21).
+            PacketDistributor.sendToPlayersTrackingEntity(this, new CWireEndPosUpdatePacket(getId(), endPos.asLong()));
         }
     }
 
@@ -264,6 +293,7 @@ public class AntennaWire extends Entity implements IAntennaWire, IEntityWithComp
      * Set the holder player for this wire entity, used for rendering a wire while the player is still connecting two points.
      */
     public void setHolder(Player player) {
+        holder = player; // Known at once, without finding them in the level's players.
         if(player != null)
             entityData.set(DATA_HOLDER_UUID, Optional.of(player.getUUID()));
         else
@@ -327,6 +357,8 @@ public class AntennaWire extends Entity implements IAntennaWire, IEntityWithComp
             return false;
         } else {
             if (!isRemoved() && !level().isClientSide) {
+                if(source.getEntity() instanceof Player player && player.getAbilities().instabuild)
+                    setNoDrops();
                 kill();
                 markHurt();
                 playBreakSound();

@@ -39,7 +39,9 @@ public class RadioBlockEntityClientHandler {
 
 	private static void play(RadioBlockEntity radio, SoundInstance sound) {
 		SOUNDS.computeIfAbsent(radio, r -> new ArrayList<>()).add(sound);
-		Minecraft.getInstance().getSoundManager().play(sound);
+		Minecraft mc = Minecraft.getInstance();
+		if(mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(sound.getX(), sound.getY(), sound.getZ()) < HEARING_RANGE * HEARING_RANGE)
+			mc.getSoundManager().play(sound); // Else started when the player comes near (keepSoundsPlaying).
 	}
 
 	/**
@@ -59,6 +61,11 @@ public class RadioBlockEntityClientHandler {
 				}
 	}
 
+	/** Leaving the server or world (2026-11-21): the sounds hold their radios, and through them the old level. */
+	public static void clearAll() {
+		SOUNDS.clear();
+	}
+
 	/** Restarts any of the radio's sounds the engine dropped, and forgets radios that are gone. */
 	public static void keepSoundsPlaying(RadioBlockEntity radio) {
 		Minecraft mc = Minecraft.getInstance();
@@ -71,10 +78,20 @@ public class RadioBlockEntityClientHandler {
 		// A redstone hum ends after each burst; its replacement picks a recording again.
 		sounds.replaceAll(sound -> sound instanceof RadioInterferenceHumSoundInstance hum && hum.isStopped() ? new RadioInterferenceHumSoundInstance(radio) : sound);
 		SoundManager soundManager = mc.getSoundManager();
+		net.minecraft.world.phys.Vec3 ear = mc.gameRenderer.getMainCamera().getPosition();
 		for(SoundInstance sound : sounds) {
-			if(!soundManager.isActive(sound))
+			// Only within earshot (2026-11-21): each loop holds one of OpenAL's ~250 channels even while silent, and a
+			// town of radios and speakers in loaded chunks took enough that other sounds stopped playing.
+			boolean near = ear.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()) < HEARING_RANGE * HEARING_RANGE;
+			boolean active = soundManager.isActive(sound);
+			if(near && !active)
 				soundManager.play(sound);
+			else if(!near && active)
+				soundManager.stop(sound);
 		}
 	}
+
+	/** Blocks from the player within which a radio's loops are kept playing: a loudspeaker's 64 and some. */
+	private static final double HEARING_RANGE = 80.0D;
 
 }

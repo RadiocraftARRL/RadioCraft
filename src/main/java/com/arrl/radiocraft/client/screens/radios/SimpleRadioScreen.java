@@ -99,12 +99,12 @@ public class SimpleRadioScreen extends net.minecraft.client.gui.screens.inventor
 	}
 
 	@Override
-	public void onClose() {
-		if(RadiocraftClientValues.SCREEN_PTT_PRESSED)
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+		if((RadiocraftClientValues.SCREEN_PTT_PRESSED) && RadiocraftClientValues.connected())
 			send(SBlockRadioControlPacket.Action.SET_PTT, 0, false);
 		RadiocraftClientValues.SCREEN_PTT_PRESSED = false;
 		RadiocraftClientValues.SCREEN_VOICE_ENABLED = false;
-		super.onClose();
+		super.removed();
 	}
 
 	// -------------------- DRAWING --------------------

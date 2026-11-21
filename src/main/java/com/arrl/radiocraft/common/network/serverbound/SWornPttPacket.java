@@ -30,6 +30,8 @@ public record SWornPttPacket(boolean held) implements CustomPacketPayload {
     }
 
     public static void send(boolean held) {
+        if(net.minecraft.client.Minecraft.getInstance().getConnection() == null)
+            return; // Between worlds, or just disconnected: releasing the key as the screen changes (2026-11-21).
         PacketDistributor.sendToServer(new SWornPttPacket(held));
     }
 }

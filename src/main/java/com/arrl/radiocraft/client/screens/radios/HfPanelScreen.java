@@ -1,5 +1,6 @@
 package com.arrl.radiocraft.client.screens.radios;
 
+import com.arrl.radiocraft.client.RadiocraftClientValues;
 import com.arrl.radiocraft.client.screens.widgets.ToggleButton;
 import com.arrl.radiocraft.common.be_networks.network_objects.RadioNetworkObject;
 import com.arrl.radiocraft.common.blockentities.radio.HFRadioAllBandBlockEntity;
@@ -888,10 +889,10 @@ public class HfPanelScreen<T extends RadioMenu<?>> extends HFRadioScreen<T> {
 	}
 
 	@Override
-	public void onClose() {
-		if("ptt".equals(held))
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+		if(("ptt".equals(held)) && RadiocraftClientValues.connected())
 			onReleasePTT(null);
 		held = null;
-		super.onClose();
+		super.removed();
 	}
 }

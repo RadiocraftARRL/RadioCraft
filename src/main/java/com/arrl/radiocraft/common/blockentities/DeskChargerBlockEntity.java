@@ -217,23 +217,21 @@ public class DeskChargerBlockEntity extends BlockEntity implements GeoBlockEntit
         // Transfer rate per tick
         int desiredTransfer = 1; // FE per tick: a flat small battery's worth in about 50 minutes (maintainer, 2026-11-04: an eighth of the old 8)
 
+        // Infinite mode (/rcenergy) charges without taking from the store, so before the store is looked at: an unwired
+        // charger did nothing in infinite mode (2026-11-21).
+        if (be.infinite) {
+            int accepted = radioEnergy.receiveEnergy(desiredTransfer, true);
+            if (accepted <= 0) return;
+            radioEnergy.receiveEnergy(accepted, false);
+            be.chargeChanged(level, pos, state, radioEnergy);
+            return;
+        }
+
         // Don't extract before knowing how much radio can accept. Simulate receive first.
         int available = blockEnergy.getEnergyStored();
         if (available <= 0) return;
 
         int toAttempt = Math.min(desiredTransfer, available);
-        // If infinite mode is enabled, simulate acceptance up to desiredTransfer but don't extract from buffer
-            if (be.infinite) {
-            int accepted = radioEnergy.receiveEnergy(desiredTransfer, true);
-            if (accepted <= 0) return;
-            int received = radioEnergy.receiveEnergy(accepted, false);
-            // log what was delivered
-            Radiocraft.LOGGER.debug("DeskCharger tick (infinite) @ {}: delivered={} to radio", pos, received);
-                be.setChanged();
-                // notify clients so render layer updates without opening GUI
-                level.sendBlockUpdated(pos, state, state, 3);
-            return;
-        }
 
         int accepted = radioEnergy.receiveEnergy(toAttempt, true); // simulate
         if (accepted <= 0) return;
@@ -247,13 +245,28 @@ public class DeskChargerBlockEntity extends BlockEntity implements GeoBlockEntit
             blockEnergy.receiveEnergy(extracted - received, false);
         }
 
-        // Debug logging to help trace transfer behavior
-        int radioStoredAfter = radioEnergy.getEnergyStored();
-        Radiocraft.LOGGER.debug("DeskCharger tick @ {}: available={}, toAttempt={}, accepted(sim)={}, extracted={}, received={}, radioStoredAfter={}", pos, available, toAttempt, accepted, extracted, received, radioStoredAfter);
+        be.chargeChanged(level, pos, state, radioEnergy);
+    }
 
-        be.setChanged();
-        // notify clients so render layer updates without opening GUI
-        level.sendBlockUpdated(pos, state, state, 3);
+    /** What the clients were last sent of the docked radio's charge: its 5% step, or -1 for full; MIN_VALUE for nothing yet. */
+    private int shownCharge = Integer.MIN_VALUE;
+    private long shownChargeTick;
+
+    /**
+     * The docked radio took some charge: saved, and sent to the clients when what they show could change (2026-11-21).
+     * It was sent every tick, the whole stack with it, for as long as a switched-on handheld sat in the cradle.
+     */
+    private void chargeChanged(Level level, BlockPos pos, BlockState state, net.neoforged.neoforge.energy.IEnergyStorage radioEnergy) {
+        int max = Math.max(1, radioEnergy.getMaxEnergyStored());
+        int stored = radioEnergy.getEnergyStored();
+        int shown = stored >= max ? -1 : (int)((long)stored * 20L / max);
+        long now = level.getGameTime();
+        if(shown == shownCharge && now - shownChargeTick < 200L)
+            return;
+        shownCharge = shown;
+        shownChargeTick = now;
+        setChanged();
+        level.sendBlockUpdated(pos, state, state, 3); // The cradle's CHG and the handheld's own battery display.
     }
 
     public void drops() {

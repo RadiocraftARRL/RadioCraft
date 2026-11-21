@@ -28,7 +28,6 @@ public class SolarPanelNetworkObject extends PowerNetworkObject implements IPass
 
     public static final ResourceLocation TYPE = Radiocraft.id("solar_panel");
 
-    private boolean canSeeSky = false;
     /** Severe weather over the panel, checked every {@link #SEVERE_CHECK_TICKS} (a full weather report is not cheap). */
     private boolean severe = false;
     private static final int SEVERE_CHECK_TICKS = 40;
@@ -46,10 +45,6 @@ public class SolarPanelNetworkObject extends PowerNetworkObject implements IPass
     @Override
     public boolean isDirectConsumer() {
         return false;
-    }
-
-    public void setCanSeeSky(boolean value) {
-        this.canSeeSky = value;
     }
 
     public int getLastPowerTick() {
@@ -83,13 +78,11 @@ public class SolarPanelNetworkObject extends PowerNetworkObject implements IPass
     @Override
     public void save(CompoundTag nbt) {
         super.save(nbt);
-        nbt.putBoolean("canSeeSky", canSeeSky);
     }
 
     @Override
     public void load(IBENetworks cap, CompoundTag nbt) {
         super.load(cap, nbt);
-        canSeeSky = nbt.getBoolean("canSeeSky");
     }
 
     @Override

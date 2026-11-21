@@ -164,4 +164,27 @@ public class DeskChargerGameTests {
 		}
 		sequence.thenSucceed();
 	}
+
+	/**
+	 * Breaking a charger takes its object off the power network (2026-11-21): it stayed at the spot, and a radio put
+	 * there next found it as its own and crashed every tick casting it to a radio's object.
+	 */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 200, batch = "desk_charger")
+	public static void radioWhereAChargerWasBroken(GameTestHelper helper) {
+		helper.setBlock(CHARGER, RadiocraftBlocks.DESK_CHARGER.get());
+		BlockPos at = helper.absolutePos(CHARGER);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(com.arrl.radiocraft.common.capabilities.BENetworksCapability.get(helper.getLevel()).getObject(at) instanceof DeskChargerNetworkObject,
+						"The charger has no network object yet"))
+				.thenExecute(() -> {
+					helper.destroyBlock(CHARGER);
+					helper.assertTrue(com.arrl.radiocraft.common.capabilities.BENetworksCapability.get(helper.getLevel()).getObject(at) == null,
+							"The broken charger's object is still on the network");
+					helper.setBlock(CHARGER, RadiocraftBlocks.VHF_BASE_STATION.get());
+				})
+				.thenIdle(5)
+				.thenExecute(() -> helper.assertTrue(com.arrl.radiocraft.common.capabilities.BENetworksCapability.get(helper.getLevel()).getObject(at) instanceof RadioNetworkObject,
+						"The radio put where the charger was has no radio object"))
+				.thenSucceed();
+	}
 }

@@ -41,15 +41,15 @@ public class PlayerRadioManager {
 
     @SubscribeEvent
     public static void onPlayerCloned(PlayerEvent.Clone event) {
-        if(event.isWasDeath()) {
-            get(event.getOriginal().getUUID()).ifPresentOrElse(
-                    r -> r.setPlayer(event.getEntity()),
-                    () -> {
-                        playerRadios.put(event.getEntity().getUUID(), new PlayerRadio(event.getEntity()));
-                        Radiocraft.LOGGER.error("Player radio was null on death, onPlayerJoined not called? Player: {}", event.getEntity().getName());
-                    }
-            ); // Ensure to update the player object when cloned (e.g. dimension change)
-        }
+        // Every clone, not only a death (2026-11-21): leaving the End clones the player too, and the radio kept the old
+        // entity, sending from where it was and hearing nothing until a relog.
+        get(event.getOriginal().getUUID()).ifPresentOrElse(
+                r -> r.setPlayer(event.getEntity()),
+                () -> {
+                    playerRadios.put(event.getEntity().getUUID(), new PlayerRadio(event.getEntity()));
+                    Radiocraft.LOGGER.error("Player radio was null on clone, onPlayerJoined not called? Player: {}", event.getEntity().getName());
+                }
+        );
     }
 
     @SubscribeEvent

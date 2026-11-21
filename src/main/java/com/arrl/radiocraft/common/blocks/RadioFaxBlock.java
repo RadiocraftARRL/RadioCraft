@@ -86,8 +86,11 @@ public final class RadioFaxBlock extends BaseEntityBlock {
 
 	@Override
 	public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-		if(!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RadioFaxBlockEntity fax)
-			fax.dropContents();
+		if(!state.is(newState.getBlock())) {
+			if(level.getBlockEntity(pos) instanceof RadioFaxBlockEntity fax)
+				fax.dropContents();
+			AbstractNetworkBlock.leaveNetworks(level, pos); // Off the power network (2026-11-21): see DeskChargerBlock#onRemove.
+		}
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
 

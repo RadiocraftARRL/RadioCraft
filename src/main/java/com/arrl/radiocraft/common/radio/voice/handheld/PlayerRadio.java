@@ -774,8 +774,9 @@ public class PlayerRadio implements IVoiceTransmitter, IVoiceReceiver, IAntenna 
                     else
                         qrm = Math.max(qrm, effect.qrm());
                 }
-                gain = state.gain;
             }
+            if(best != null)
+                gain = best.gain; // The handheld that hears it plays it, at its own volume (2026-11-21: was the last one carried).
 
             if(shouldRecieve && heardPriority)
                 priorityWatch.heardPriority(receivedNanos);
@@ -802,7 +803,7 @@ public class PlayerRadio implements IVoiceTransmitter, IVoiceReceiver, IAntenna 
             // FM receiver: AGC against the receiver's own noise, voice band, overdrive; aurora rasp beyond line of sight.
             AntennaPos source = antennaPacket.getSource() == null ? null : antennaPacket.getSource().getAntennaPos();
             AntennaPos here = getAntennaPos();
-            boolean beyondLos = source != null && here != null && antennaPacket.getBand() != null
+            boolean beyondLos = source != null && here != null && !com.arrl.radiocraft.common.radio.BandUtils.everywhere(here.level()) && antennaPacket.getBand() != null
                     && source.world().distSqr(here.world()) > (double)antennaPacket.getBand().losRange() * antennaPacket.getBand().losRange();
             // FM: full volume however weak the signal; it fades into hiss and dropouts instead (RadioVoiceProcessor#fmFade).
             double level = (isHeld ? 1.0D : 0.5D) * speakerLevel(gain);

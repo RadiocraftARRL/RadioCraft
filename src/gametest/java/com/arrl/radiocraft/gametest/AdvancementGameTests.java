@@ -286,16 +286,38 @@ public class AdvancementGameTests {
 		RadioComputerBlockEntity cb = computer(helper, new BlockPos(8, 2, 4), ComputerApps.FT8);
 		ca.files().setOwner(a.getUUID());
 		cb.files().setOwner(b.getUUID());
-		Ft8Handler.contactMade(helper.getLevel(), ca, new Ft8Sequencer.Qso("ZZ1FTB", "JJ00", -10, -12), 14_075_200.0F);
+		Ft8Handler.contactMade(helper.getLevel(), ca, Ft8Handler.operator(ca, Ft8Handler.state(ca)), new Ft8Sequencer.Qso("ZZ1FTB", "JJ00", -10, -12), 14_075_200.0F);
 		assertHas(helper, a, RadiocraftAdvancements.WEAK_SIGNAL_WIZARD);
 		assertHasNot(helper, a, RadiocraftAdvancements.FIRST_CONTACT);
-		Ft8Handler.contactMade(helper.getLevel(), cb, new Ft8Sequencer.Qso("ZZ1FTA", "JJ00", -12, -10), 14_075_400.0F);
+		Ft8Handler.contactMade(helper.getLevel(), cb, Ft8Handler.operator(cb, Ft8Handler.state(cb)), new Ft8Sequencer.Qso("ZZ1FTA", "JJ00", -12, -10), 14_075_400.0F);
 		assertHas(helper, b, RadiocraftAdvancements.WEAK_SIGNAL_WIZARD);
 		assertHas(helper, a, RadiocraftAdvancements.FIRST_CONTACT);
 		assertHas(helper, b, RadiocraftAdvancements.FIRST_CONTACT);
 		calls.resetCallsign(a.getUUID());
 		calls.resetCallsign(b.getUUID());
 		done(helper, a, b);
+	}
+
+	/**
+	 * FT8 at someone else's computer (2026-11-21): the player who turns TX on is the operator, and the station's
+	 * contacts are theirs; before anyone has, the owner's.
+	 */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
+	public static void ft8LogsForTheOperatorNotTheOwner(GameTestHelper helper) {
+		FakePlayer owner = player(helper, "advft8own", new BlockPos(2, 2, 8));
+		FakePlayer guest = player(helper, "advft8op", new BlockPos(4, 2, 8));
+		RadioComputerBlockEntity computer = computer(helper, new BlockPos(2, 2, 4), ComputerApps.FT8);
+		computer.files().setOwner(owner.getUUID());
+		helper.assertTrue(owner.getUUID().equals(Ft8Handler.operator(computer, Ft8Handler.state(computer))), "Nobody has worked it: not the owner's");
+		CompoundTag wrapped = new CompoundTag();
+		wrapped.putString("app", ComputerApps.FT8.id());
+		wrapped.putString("action", "tx");
+		CompoundTag on = new CompoundTag();
+		on.putBoolean("on", true);
+		wrapped.put("data", on);
+		ComputerServer.handle(computer, guest, "app", wrapped, new ComputerReply(guest, 9, tag -> {}));
+		helper.assertTrue(guest.getUUID().equals(Ft8Handler.operator(computer, Ft8Handler.state(computer))), "The guest turned TX on: not their station");
+		done(helper, owner, guest);
 	}
 
 	// -------------------- THE COMPUTER --------------------

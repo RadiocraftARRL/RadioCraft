@@ -225,12 +225,12 @@ public class CbRadioScreen extends AbstractContainerScreen<CbRadioMenu> {
 	}
 
 	@Override
-	public void onClose() {
-		if(pttHeld)
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+		if((pttHeld) && RadiocraftClientValues.connected())
 			setPtt(false);
 		RadiocraftClientValues.SCREEN_PTT_PRESSED = false;
 		RadiocraftClientValues.SCREEN_VOICE_ENABLED = false;
-		super.onClose();
+		super.removed();
 	}
 
 	// -------------------- DRAWING --------------------

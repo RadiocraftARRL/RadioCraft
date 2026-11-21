@@ -43,9 +43,9 @@ public final class HandheldRadiation {
 		com.arrl.radiocraft.common.moderation.ModerationHooks.voice(self, self, here.level(), sourcePlayer, rawAudio, frequencyHertz, band, ctcssTone); // Logged once, at the source.
 		for(IAntenna antenna : others(network)) {
 			IAntenna.AntennaPos there = antenna.getAntennaPos();
-			if(antenna == self || there == null || there.level() != here.level() || BandUtils.outOfReach(band, here.world(), there.world()))
+			if(antenna == self || there == null || there.level() != here.level() || BandUtils.outOfReach(band, here.level(), here.world(), there.world()))
 				continue;
-			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio.clone(), band, frequencyHertz, 1.0F, self, sourcePlayer, ctcssTone);
+			AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio, band, frequencyHertz, 1.0F, self, sourcePlayer, ctcssTone).shareAudio(); // Copied only by a receiver that changes it (2026-11-21).
 			packet.setDestination(antenna);
 			packet.setStrength(Math.min(1.0D, strength(packet, (ServerLevel)here.level(), band, here, there) * power));
 			packet.setStrength(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.between(self, antenna, band, frequencyHertz, packet.getStrength())); // Both by one run of radiating coax.
@@ -75,7 +75,7 @@ public final class HandheldRadiation {
 		}
 		for(IAntenna antenna : others(network)) {
 			IAntenna.AntennaPos there = antenna.getAntennaPos();
-			if(antenna == self || there == null || there.level() != here.level() || BandUtils.outOfReach(band, here.world(), there.world()))
+			if(antenna == self || there == null || there.level() != here.level() || BandUtils.outOfReach(band, here.level(), here.world(), there.world()))
 				continue;
 			AntennaDataPacket packet = new AntennaDataPacket(level, payload, band, frequencyHertz, 1.0D, self);
 			packet.setDestination(antenna);

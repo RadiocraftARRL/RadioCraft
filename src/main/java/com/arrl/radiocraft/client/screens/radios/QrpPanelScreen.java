@@ -308,12 +308,12 @@ public class QrpPanelScreen<T extends RadioMenu<?>> extends HFRadioScreen<T> {
 	}
 
 	@Override
-	public void onClose() {
-		if(keyHeld || transmitPtt)
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+		if((keyHeld || transmitPtt) && RadiocraftClientValues.connected())
 			onReleasePTT(null);
 		keyHeld = false;
 		transmit = transmitPtt = false;
-		super.onClose();
+		super.removed();
 	}
 
 	// -------------------- DRAWING --------------------

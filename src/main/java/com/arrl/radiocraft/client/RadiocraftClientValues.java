@@ -13,4 +13,16 @@ public class RadiocraftClientValues {
 
 	public static boolean SCREEN_CW_ENABLED = false; // Used for recording morse input buffers
 
+	/** Whether there is a server to send to: not between worlds or just after a disconnect (2026-11-21). */
+	public static boolean connected() {
+		return net.minecraft.client.Minecraft.getInstance().getConnection() != null;
+	}
+
+	/** Everything a screen or key holds down, let go (2026-11-21): on logout, so a held PTT can't carry to the next server. */
+	public static void reset() {
+		SCREEN_PTT_PRESSED = false;
+		SCREEN_VOICE_ENABLED = false;
+		SCREEN_CW_ENABLED = false;
+	}
+
 }

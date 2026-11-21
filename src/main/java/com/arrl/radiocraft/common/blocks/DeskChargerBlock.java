@@ -263,6 +263,9 @@ public class DeskChargerBlock extends BaseEntityBlock {
                 // Drop inventory contents (radio if present)
                 desk.drops();
             }
+            // Off the power network: else the charger's object stays at pos, and a radio or panel put there next would
+            // find it as its own and crash casting it (2026-11-21).
+            AbstractNetworkBlock.leaveNetworks(level, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

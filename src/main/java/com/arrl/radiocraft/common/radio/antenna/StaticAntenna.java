@@ -79,7 +79,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 				if(antenna != this) {
 					AntennaPos destination = antenna.getAntennaPos();
 					// Out of this world or out of reach: skipped before the frame is copied for it (50 frames a second, every antenna).
-					if(destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().world(), destination.world())) continue;
+					if(destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().level(), pos.get().world(), destination.world())) continue;
 					if(com.arrl.radiocraft.common.radio.feeder.LeakyFeeders.skipRelayTo(antenna)) continue; // A passive feeder sending a handheld out: its run hears it along the cable.
 
 					AntennaVoicePacket packet = new AntennaVoicePacket(level, rawAudio, band, frequencyHertz, 1.0F, this, sourcePlayer, ctcssTone).shareAudio();
@@ -134,7 +134,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 					// Calculate the strength this packet should be sent at.
 					AntennaPos destination = antenna.getAntennaPos();
 
-					if(destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().world(), destination.world())) continue;
+					if(destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().level(), pos.get().world(), destination.world())) continue;
 
 //					if(cwSendCache.containsKey(destination))
 //						packet.setStrength(cwSendCache.get(destination));
@@ -175,7 +175,7 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 			double matchEfficiency = getMatchEfficiency(frequencyHertz);
 			for(IAntenna antenna : snapshot(network.allAntennas())) {
 				AntennaPos destination = antenna.getAntennaPos();
-				if(antenna == this || destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().world(), destination.world()))
+				if(antenna == this || destination == null || destination.level() != pos.get().level() || BandUtils.outOfReach(band, pos.get().level(), pos.get().world(), destination.world()))
 					continue;
 				AntennaDataPacket packet = new AntennaDataPacket(level, payload, band, frequencyHertz, 1.0D, this);
 				packet.setDestination(antenna);
@@ -197,8 +197,24 @@ public class StaticAntenna<T extends AntennaData> implements IAntenna, INBTSeria
 		}
 	}
 
+	/**
+	 * The network object this antenna is on the air for, set by it ({@link AntennaNetworkObject#setAntenna}) and
+	 * cleared when it lets go (2026-11-21): read on Simple Voice Chat's thread for every frame, where looking it up by
+	 * position waited on the server thread.
+	 */
+	private volatile AntennaNetworkObject owner;
+
+	public void setOwner(@org.jetbrains.annotations.Nullable AntennaNetworkObject owner) {
+		this.owner = owner;
+	}
+
 	public AntennaNetworkObject getNetworkObj() {
+		AntennaNetworkObject known = owner;
+		if(known != null)
+			return known;
 		AntennaPos p = this.getAntennaPos();
+		if(p.level().getServer() != null && !p.level().getServer().isSameThread())
+			return null; // Not on any object's coax: off the server thread, no lookup (it would wait on the server thread).
 		return IBENetworks.getObject(p.level(), p.position()) instanceof AntennaNetworkObject obj ? obj : null;
 	}
 

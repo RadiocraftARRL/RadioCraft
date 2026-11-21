@@ -170,9 +170,9 @@ public class FmBroadcastReceiverScreen extends AbstractContainerScreen<SimpleRad
 	}
 
 	@Override
-	public void onClose() {
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
 		RadiocraftClientValues.SCREEN_VOICE_ENABLED = false;
-		super.onClose();
+		super.removed();
 	}
 
 	// -------------------- DRAWING --------------------

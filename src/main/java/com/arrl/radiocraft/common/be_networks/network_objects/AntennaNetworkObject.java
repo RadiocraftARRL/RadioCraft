@@ -74,6 +74,28 @@ public class AntennaNetworkObject extends BENetworkObject implements ICoaxNetwor
 
     public void receiveAudioPacket(AntennaVoicePacket packet) {
         packet.setStrength(packet.getStrength() * receivePass(packet.getFrequency()) * splitShare() * coaxFactor(packet.getFrequency()));
+        if(level.getServer() != null && !level.getServer().isSameThread()) {
+            // Simple Voice Chat's thread (2026-11-21): the radios found on the server thread, not looked up here, as
+            // level.isLoaded and getChunkAt off the server thread each wait for the server thread to answer, twice
+            // per radio per 20 ms frame, and voice stuttered on a busy server.
+            if(isOverdrawn()) {
+                long now = System.nanoTime();
+                if(now - overdrawQueuedNanos > 250_000_000L) { // On the server thread, where it touches the radios; not every frame.
+                    overdrawQueuedNanos = now;
+                    level.getServer().execute(() -> overdraw(level));
+                }
+                return;
+            }
+            for(BlockEntity be : voiceReceivers) {
+                if(be.isRemoved())
+                    continue;
+                if(be instanceof com.arrl.radiocraft.api.blockentities.radio.IAntennaReceiver receiver)
+                    receiver.receiveVoice(packet);
+                else if(be instanceof DirectionFinderModuleBlockEntity module)
+                    module.hear(packet);
+            }
+            return;
+        }
         for(BlockPos checkPos : receivers()) {
             if(level.isLoaded(checkPos)) {
                 BlockEntity be = level.getChunkAt(checkPos).getBlockEntity(checkPos, LevelChunk.EntityCreationType.IMMEDIATE);
@@ -202,6 +224,7 @@ public class AntennaNetworkObject extends BENetworkObject implements ICoaxNetwor
     private void track(BENetworkObject object, boolean add) {
         if(object instanceof RadioNetworkObject radio) {
             if(add) radios.add(radio); else radios.remove(radio);
+            radiosVersion++;
         }
         else if(object instanceof ITuner tuner) {
             if(add) tuners.add(tuner); else tuners.remove(tuner);
@@ -346,8 +369,40 @@ public class AntennaNetworkObject extends BENetworkObject implements ICoaxNetwor
      * that network's set, or nothing transmitted reaches it and its radio goes deaf without a word. Puts it right if
      * not; cheap, every couple of seconds.
      */
+    /**
+     * The block entities of the radios (and direction finder modules) on this antenna's coax, for voice arriving on
+     * Simple Voice Chat's thread (2026-11-21). Found on the server thread: the tick after a radio joins or leaves the
+     * coax, and once a second for chunks loading and unloading. A removed one is skipped when the voice arrives.
+     */
+    private volatile List<BlockEntity> voiceReceivers = List.of();
+    private volatile long overdrawQueuedNanos = Long.MIN_VALUE / 2;
+    private volatile int radiosVersion;
+    private int voiceReceiversVersion = -1;
+    private static final int VOICE_RECEIVERS_REFRESH_TICKS = 20;
+
+    private void refreshVoiceReceivers(Level level, BlockPos pos) {
+        int version = radiosVersion;
+        if(version == voiceReceiversVersion && (level.getGameTime() + pos.asLong()) % VOICE_RECEIVERS_REFRESH_TICKS != 0L)
+            return;
+        voiceReceiversVersion = version;
+        List<BlockPos> positions;
+        synchronized(radios) {
+            positions = radios.stream().map(BENetworkObject::getPos).toList();
+        }
+        List<BlockEntity> found = new java.util.ArrayList<>(positions.size());
+        for(BlockPos at : positions) {
+            if(!level.isLoaded(at))
+                continue;
+            BlockEntity be = level.getBlockEntity(at);
+            if(be instanceof com.arrl.radiocraft.api.blockentities.radio.IAntennaReceiver || be instanceof DirectionFinderModuleBlockEntity)
+                found.add(be);
+        }
+        voiceReceivers = List.copyOf(found);
+    }
+
     @Override
     public void tick(Level level, BlockPos pos) {
+        refreshVoiceReceivers(level, pos);
         if((level.getGameTime() + pos.asLong()) % CHECK_TICKS != 0L)
             return;
         if(level.getBlockEntity(pos) instanceof com.arrl.radiocraft.common.blockentities.AntennaBlockEntity be
@@ -401,12 +456,15 @@ public class AntennaNetworkObject extends BENetworkObject implements ICoaxNetwor
     public void setAntenna(StaticAntenna<?> antenna) {
         AntennaNetwork network = AntennaNetworkManager.getNetwork(networkId);
 
-        if(this.antenna != null)
+        if(this.antenna != null) {
             network.removeAntenna(this.antenna);
+            this.antenna.setOwner(null);
+        }
 
         this.antenna = antenna;
         network.addAntenna(this.antenna);
         antenna.setNetwork(network);
+        antenna.setOwner(this);
     }
 
     /** No antenna is recognized at the balun any more: take the old one off the air. */
@@ -415,6 +473,7 @@ public class AntennaNetworkObject extends BENetworkObject implements ICoaxNetwor
             AntennaNetwork network = AntennaNetworkManager.getNetwork(networkId);
             if(network != null)
                 network.removeAntenna(antenna);
+            antenna.setOwner(null);
             antenna = null;
         }
     }

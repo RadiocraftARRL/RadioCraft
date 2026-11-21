@@ -183,6 +183,16 @@ public final class ComputerSession {
 		}
 	}
 
+	/** Leaving the server or world (2026-11-21): every session goes, with its framebuffer. */
+	public static void clearAll() {
+		for(ComputerSession session : SESSIONS.values())
+			session.release();
+		SESSIONS.clear();
+		active = null;
+		DosImage.releaseAll();
+		DosIcons.releaseAll();
+	}
+
 	private void release() {
 		if(pos.equals(com.arrl.radiocraft.common.computer.apps.HandProgramming.clientComputer))
 			com.arrl.radiocraft.common.computer.apps.HandProgramming.clientComputer = null; // Its CPS is gone: no more programming by hand here.

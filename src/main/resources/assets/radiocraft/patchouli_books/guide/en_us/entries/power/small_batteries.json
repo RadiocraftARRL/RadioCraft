@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Two cells run the portable radios: the $(l:radiocraft:radios/vhf_handheld)VHF handhelds$(/l), the $(l:radiocraft:radios/cb_radios)CB portable$(/l) and the $(l:radiocraft:radios/qrp_and_receivers)VHF receiver$(/l). The weather alert receiver runs on either.$(li)The $(item)Small NiCd Battery$() is rechargeable, in a desk charger or a charge controller.$(li)The $(item)Small Alkaline Battery$() comes full, cannot be charged, and is thrown away when flat."
+      "text": "Two cells run the portable radios: the $(l:radiocraft:radios/vhf_handheld)VHF handhelds$(/l), the $(l:radiocraft:radios/cb_radios)CB portable$(/l) and the $(l:radiocraft:radios/qrp_and_receivers)VHF receiver$(/l). The weather alert receiver runs on either.$(li)The $(item)Small NiCd Battery$() is rechargeable, in a desk charger.$(li)The $(item)Small Alkaline Battery$() comes full, cannot be charged, and is thrown away when flat."
     },
     {
       "type": "patchouli:text",

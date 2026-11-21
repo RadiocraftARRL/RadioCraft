@@ -149,6 +149,13 @@ public final class ModerationDesk {
 		}
 	}
 
+	/** Leaving the server or world (2026-11-21): every desk goes, with its framebuffer. */
+	public static void clearAll() {
+		for(ModerationDesk desk : DESKS.values())
+			desk.release();
+		DESKS.clear();
+	}
+
 	private void release() {
 		if(monitorId != null)
 			Minecraft.getInstance().getTextureManager().release(monitorId);

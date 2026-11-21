@@ -303,12 +303,18 @@ public final class Logbook {
 	 * found verified again and again, and FT8 logs it as well, but it is one line in the log. Else it is added.
 	 */
 	public Logged log(Entry entry) {
+		String key = liveKey(entry);
+		long[] live = heard.get(key); // A QSO still going on with this call: its first line, and when it was last heard.
+		if(live != null && entry.utcMillis() - live[1] > SAME_CONTACT_MILLIS)
+			live = null;
 		for(int i = entries.size() - 1; i >= 0; i--) {
 			Entry old = entries.get(i);
-			if(old.utcMillis() < entry.utcMillis() - SAME_CONTACT_MILLIS - SAME_CONTACT_MILLIS)
+			if(old.utcMillis() < entry.utcMillis() - SAME_CONTACT_MILLIS - SAME_CONTACT_MILLIS && (live == null || old.utcMillis() < live[0]))
 				break; // Time order: nothing older can match.
-			if(!sameContact(old, entry))
+			boolean ongoing = live != null && old.utcMillis() == live[0] && sameStation(old, entry);
+			if(!ongoing && !sameContact(old, entry))
 				continue;
+			hear(key, old.utcMillis(), entry.utcMillis());
 			Entry merged = new Entry(old.utcMillis(), old.gameTime(), old.call(), old.frequencyMhz() > 0.0D ? old.frequencyMhz() : entry.frequencyMhz(),
 					old.mode().isEmpty() ? entry.mode() : old.mode(), old.rstSent().isEmpty() ? entry.rstSent() : old.rstSent(),
 					old.rstReceived().isEmpty() ? entry.rstReceived() : old.rstReceived(), old.notes().isEmpty() ? entry.notes() : old.notes(),
@@ -319,7 +325,37 @@ public final class Logbook {
 			entries.set(i, merged);
 			return Logged.MERGED;
 		}
-		return add(entry) ? Logged.ADDED : Logged.FULL;
+		if(!add(entry))
+			return Logged.FULL;
+		hear(key, entry.utcMillis(), entry.utcMillis());
+		return Logged.ADDED;
+	}
+
+	/**
+	 * Contacts still going on (2026-11-21), by {@link #liveKey}: when the line was started and when it was last logged
+	 * again. A ragchew or a net is found verified every few seconds for an hour; matching only the line's start time
+	 * split it into a new line every {@link #SAME_CONTACT_MILLIS}. Not saved: after a restart a QSO starts a new line.
+	 */
+	private final java.util.Map<String, long[]> heard = new java.util.HashMap<>();
+
+	private void hear(String key, long start, long now) {
+		long[] live = heard.get(key);
+		heard.put(key, new long[] { start, live != null && live[0] == start ? Math.max(live[1], now) : Math.max(start, now) });
+		if(heard.size() > 256)
+			heard.values().removeIf(times -> now - times[1] > SAME_CONTACT_MILLIS);
+	}
+
+	private static String liveKey(Entry entry) {
+		return entry.call() + "|" + entry.band();
+	}
+
+	/** {@link #sameContact} without the time: the same call on the same band (or frequency off the bands). */
+	private static boolean sameStation(Entry a, Entry b) {
+		if(!a.call().equals(b.call()))
+			return false;
+		if(!a.band().isEmpty() || !b.band().isEmpty())
+			return a.band().equals(b.band());
+		return a.frequencyMhz() == 0.0D || b.frequencyMhz() == 0.0D || Math.abs(a.frequencyMhz() - b.frequencyMhz()) < 0.01D;
 	}
 
 	/** The same call on the same band (or within 10 kHz off the bands) within {@link #SAME_CONTACT_MILLIS}. */

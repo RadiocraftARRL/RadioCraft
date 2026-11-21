@@ -32,6 +32,12 @@ public interface INetworkObjectProvider {
      * @return The {@link BENetworkObject} for level, pos, or the created one if there wasn't one present.
      */
     default BENetworkObject getNetworkObject(Level level, BlockPos pos) {
+        if(level != null && level.getServer() != null && !level.getServer().isSameThread()) {
+            // Simple Voice Chat's thread (2026-11-21): the block capability reads the block state, which off the server
+            // thread waits for the server thread to answer, for every radio and every voice frame. The object as the
+            // server thread left it, and none made here.
+            return com.arrl.radiocraft.common.capabilities.BENetworksCapability.get(level).getObjectFromAnyThread(pos);
+        }
 
         IBENetworks cap = RadiocraftCapabilities.BE_NETWORKS.getCapability(level, pos, null, null, null);
 

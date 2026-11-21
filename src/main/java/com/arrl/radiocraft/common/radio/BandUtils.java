@@ -139,6 +139,19 @@ public class BandUtils {
         return reach * REACH_MARGIN;
     }
 
+    /**
+     * The End (2026-11-21): every radio there hears every other one there, at any distance, as if next door. Nothing
+     * crosses between the End and another dimension (that is checked before this).
+     */
+    public static boolean everywhere(@org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level) {
+        return level != null && level.dimension() == net.minecraft.world.level.Level.END;
+    }
+
+    /** {@link #outOfReach(Band, net.minecraft.core.BlockPos, net.minecraft.core.BlockPos)}, but never in the End ({@link #everywhere}). */
+    public static boolean outOfReach(Band band, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos a, net.minecraft.core.BlockPos b) {
+        return !everywhere(level) && outOfReach(band, a, b);
+    }
+
     /** True if two antennas are too far apart for anything on {@code band} to reach (see {@link #maxReach}). */
     public static boolean outOfReach(Band band, net.minecraft.core.BlockPos a, net.minecraft.core.BlockPos b) {
         double reach = maxReach(band);

@@ -26,6 +26,8 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Integer> HF_FREQUENCY_STEP;
 	public static final ModConfigSpec.ConfigValue<Integer> VHF_FREQUENCY_STEP;
 	public static final ModConfigSpec.ConfigValue<Integer> ANTENNA_UPDATE_DELAY;
+	public static final ModConfigSpec.IntValue ANTENNA_WIRE_MAX_LENGTH;
+	public static final ModConfigSpec.IntValue ANTENNA_WIRE_BLOCKS_PER_ITEM;
 
 	public static final ModConfigSpec.ConfigValue<Double> HANDHELD_MAX_GAIN;
 	public static final ModConfigSpec.ConfigValue<Double> HANDHELD_MAX_MIC_GAIN;
@@ -326,12 +328,16 @@ public class RadiocraftServerConfig {
 
 	static {
 		BUILDER.push("Antenna Options ( * = Restart game to take effect)");
-		ANTENNA_UPDATE_DELAY = BUILDER.comment(" Delay in seconds of an antenna to recalculate it's state after being changed #default 5").define("antenna_update_delay", 5);
+		ANTENNA_UPDATE_DELAY = BUILDER.comment(" Delay in seconds of an antenna to recalculate it's state after being changed #default 5").defineInRange("antenna_update_delay", 5, 0, 600);
+		ANTENNA_WIRE_MAX_LENGTH = BUILDER.comment(" Longest antenna wire that can be strung between two holders, in blocks (an 80m half wave is 40) #default 64")
+				.defineInRange("antenna_wire_max_length", 64, 2, 512);
+		ANTENNA_WIRE_BLOCKS_PER_ITEM = BUILDER.comment(" Stringing a wire uses one antenna wire item per this many blocks of it (or part), given back when it is",
+				" taken down; 0 for one item per wire whatever its length #default 16").defineInRange("antenna_wire_blocks_per_item", 16, 0, 512);
 		BUILDER.pop();
 
 		BUILDER.push("Band Options ( * = Restart game to take effect)");
-		HF_FREQUENCY_STEP = BUILDER.comment(" The minimum step size for a HF frequency, in Hz #default 1000").define("hf_frequency_step", 1_000);
-		VHF_FREQUENCY_STEP = BUILDER.comment(" The channel step of VHF radios (handhelds, base stations, receivers), in Hz #default 20000").define("vhf_frequency_step", 20_000);
+		HF_FREQUENCY_STEP = BUILDER.comment(" The minimum step size for a HF frequency, in Hz #default 1000").defineInRange("hf_frequency_step", 1_000, 1, 1_000_000);
+		VHF_FREQUENCY_STEP = BUILDER.comment(" The channel step of VHF radios (handhelds, base stations, receivers), in Hz #default 20000").defineInRange("vhf_frequency_step", 20_000, 1, 1_000_000);
 		BUILDER.pop();
 
 		BUILDER.comment(" While name and frequency are to measures of the same principle, when we refer to a band like say 10m, we mean a range of actual frequencies that aren't exactly 10m in name");

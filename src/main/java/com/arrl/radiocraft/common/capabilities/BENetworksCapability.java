@@ -24,6 +24,11 @@ public class BENetworksCapability implements IBENetworks {
     private static final Map<Level, BENetworksCapability> LEVEL_CAPABILITIES = new WeakHashMap<>();
 
     private final Map<BlockPos, BENetworkObject> networkObjects = new HashMap<>();
+    /**
+     * The same objects, safe to read from any thread (2026-11-21): Simple Voice Chat's thread finds a radio's object
+     * here. The server thread keeps using {@link #networkObjects}, whose order the objects tick in.
+     */
+    private final Map<BlockPos, BENetworkObject> anyThread = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<UUID, BENetwork> networks = new HashMap<>();
 
     public BENetworksCapability() {}
@@ -37,13 +42,21 @@ public class BENetworksCapability implements IBENetworks {
         return networkObjects.get(pos);
     }
 
+    /** {@link #getObject}, from any thread: what the server thread last put at {@code pos}. */
+    @Nullable
+    public BENetworkObject getObjectFromAnyThread(@NotNull BlockPos pos) {
+        return anyThread.get(pos);
+    }
+
     @Override
     public void setObject(@NotNull BlockPos pos, @Nullable BENetworkObject object) {
         if(object == null) { // Providers without an object yet (the VHF repeater) hand back null: store nothing.
             networkObjects.remove(pos);
+            anyThread.remove(pos);
             return;
         }
         networkObjects.put(pos, object);
+        anyThread.put(pos.immutable(), object);
     }
 
     @Override
@@ -52,6 +65,7 @@ public class BENetworksCapability implements IBENetworks {
         if(obj != null)
             obj.discard();
         networkObjects.remove(pos);
+        anyThread.remove(pos);
     }
 
     @Override

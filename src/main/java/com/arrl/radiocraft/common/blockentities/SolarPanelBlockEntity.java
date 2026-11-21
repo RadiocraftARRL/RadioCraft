@@ -35,12 +35,10 @@ public class SolarPanelBlockEntity extends PowerBlockEntity {
 	}
 
 	public static <T extends BlockEntity> void tick(Level level, BlockPos pos, BlockState state, T t) {
-		if(t instanceof SolarPanelBlockEntity be) {
-			SolarPanelNetworkObject spno = ((SolarPanelNetworkObject)be.getNetworkObject(level, pos));
-			if (spno != null) {
-				spno.setCanSeeSky(level.canSeeSky(pos)); // Just update the power gen value in tick.
-			}
-		}
+		// Nothing (2026-11-21): the panel's object checks the sky itself when it makes power. This looked the object up
+		// and stored canSeeSky every tick, which nothing read.
+		if(!level.isClientSide && t instanceof SolarPanelBlockEntity be && level.getGameTime() % 100L == (pos.asLong() & 63L))
+			be.getNetworkObject(level, pos); // Now and then, so a panel whose object went is put back on its network.
 	}
 
 	@Override

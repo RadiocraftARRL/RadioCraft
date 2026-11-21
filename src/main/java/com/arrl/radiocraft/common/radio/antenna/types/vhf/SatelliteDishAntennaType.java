@@ -12,6 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import com.arrl.radiocraft.common.blocks.antennas.SatelliteDishBlock;
 import net.minecraft.world.phys.Vec2;
 
 /**
@@ -27,9 +29,11 @@ public class SatelliteDishAntennaType extends DirectionalAntennaType<SatelliteDi
 
     @Override
     public StaticAntenna<SatelliteDishAntennaData> match(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(RadiocraftBlocks.SATELLITE_DISH.get()) 
-            ? new StaticAntenna<>(this, pos, level) 
-            : null;
+        BlockState state = level.getBlockState(pos);
+        if(!state.is(RadiocraftBlocks.SATELLITE_DISH.get()))
+            return null;
+        // Aimed as placed (2026-11-21): the data was never set from the block, so every dish beamed north.
+        return new StaticAntenna<>(this, pos, level, new SatelliteDishAntennaData(state.getValue(SatelliteDishBlock.FACING)));
     }
 
     @Override

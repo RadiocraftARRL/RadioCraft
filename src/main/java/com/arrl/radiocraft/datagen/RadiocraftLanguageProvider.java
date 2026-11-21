@@ -113,6 +113,11 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.addBlock(RadiocraftBlocks.ANTENNA_SWITCH, "Antenna Switch");
 			provider.add("tooltip.radiocraft.antenna_switch", "One radio, three antennas: the brass input turns to the radio's coax by itself. Right click to switch between outputs 1, 2 and 3. A redstone signal turns it once to the next output with coax on it.");
 			provider.add("message.radiocraft.antenna_switch", "Antenna %s");
+			provider.add("message.radiocraft.antenna_wire.started", "Antenna wire started at %s");
+			provider.add("message.radiocraft.antenna_wire.ended", "Antenna wire ended at %s: %s blocks, %s antenna wire used");
+			provider.add("message.radiocraft.antenna_wire.too_long", "Too long: %s blocks (at most %s)");
+			provider.add("message.radiocraft.antenna_wire.not_enough", "You need %s antenna wire for %s blocks");
+			provider.add("message.radiocraft.antenna_wire.same_place", "An antenna wire cannot start and end at the same place");
 			provider.add("tooltip.radiocraft.antenna_splitter", "Receive only: coax from one antenna to several radios on its other sides. Each hears the antenna, a little weaker; none can transmit through it.");
 			provider.addBlock(RadiocraftBlocks.WIRE_JUNCTION, "Wire Junction");
 			provider.add("tooltip.radiocraft.wire_junction", "Joins power wire of any colour run into it. Not coax.");
@@ -332,7 +337,12 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.add(Radiocraft.translationKey("commands", "callsign.generate.online.empty"), "No players are currently online.");
 			provider.add(Radiocraft.translationKey("commands", "callsign.generate.online.none"), "All online players already have callsigns.");
 
-			provider.add(Radiocraft.translationKey("screen", "chargecontroller.power"), "%s FE/s");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.power"), "%s FE a tick going out");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.bank"), "Batteries on the wire: %s%% charged");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.no_bank"), "No batteries on the wire");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.no_output"), "Nothing going out");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.charging"), "Charging the batteries");
+			provider.add(Radiocraft.translationKey("screen", "chargecontroller.output"), "Power going out");
 			provider.add(Radiocraft.translationKey("screen", "radio.tx"), "Transmitting");
 			provider.add(Radiocraft.translationKey("screen", "radio.rx"), "Receiving");
 

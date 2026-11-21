@@ -214,7 +214,7 @@ public class CallsignCommands {
 			source.sendFailure(Component.translatable(Radiocraft.translationKey("commands", "callsign.reset.failure.multiple")));
 			return 0;
 		}
-        if (RadiocraftServerConfig.CALLSIGN_PERMISSIONS_ENABLED.get() && !isPrivileged(source.getPlayerOrException())) {
+        if (RadiocraftServerConfig.CALLSIGN_PERMISSIONS_ENABLED.get() && !isPrivileged(source)) {
             source.sendFailure(Component.translatable(Radiocraft.translationKey("commands", "callsign.reset.failure.permission")));
             return 0;
         }
@@ -232,7 +232,7 @@ public class CallsignCommands {
 			source.sendFailure(Component.translatable(Radiocraft.translationKey("commands", "callsign.set.failure.multiple")));
 			return 0;
 		}
-        if (RadiocraftServerConfig.CALLSIGN_PERMISSIONS_ENABLED.get() && !isPrivileged(source.getPlayerOrException())) {
+        if (RadiocraftServerConfig.CALLSIGN_PERMISSIONS_ENABLED.get() && !isPrivileged(source)) {
             source.sendFailure(Component.translatable(Radiocraft.translationKey("commands", "callsign.set.failure.permission")));
             return 0;
         }
@@ -379,11 +379,14 @@ public class CallsignCommands {
         }
     }
 
-    private static boolean isPrivileged(@NotNull ServerPlayer player) {
-        if (player.serverLevel().getServer().isSingleplayer()) {
+    /**
+     * Op level 3 (the console and command blocks have it), or the host of a single player world, cheats or not. Not
+     * every player of a single player world (2026-11-21): opened to LAN, any guest could set or reset anyone's callsign.
+     */
+    private static boolean isPrivileged(@NotNull CommandSourceStack source) {
+        if(source.hasPermission(3))
             return true;
-        }
-        // https://minecraft.fandom.com/wiki/Permission_level
-        return player.hasPermissions(3);
+        ServerPlayer player = source.getPlayer();
+        return player != null && source.getServer().isSingleplayerOwner(player.getGameProfile());
     }
 }

@@ -253,15 +253,19 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 
 	/**
 	 * The card filled in by hand with {@code written} (its {@code from}, {@code to}, band, frequency, mode, report and
-	 * notes; nothing else of it is read) at {@code utc} and game time {@code game}, and signed by {@code signer} if
+	 * notes; nothing else of it is read) at {@code utc} and game time {@code game} if the card has no date yet (one
+	 * filled from a log entry keeps that contact's), and signed by {@code signer} if
 	 * {@code sign}. Null when that is not allowed ({@link #problem}).
 	 */
 	@Nullable
 	public QslCard filled(Fill written, long utc, String game, String signer, boolean sign) {
 		if(problem(written, sign) != null)
 			return null;
+		// A card filled from a log entry keeps that contact's date and time; only a card with none yet is dated now
+		// (2026-11-21: signing put the signing time over the QSO's).
+		boolean dated = fill.utc() != 0L;
 		Fill made = new Fill(design.call().isEmpty() ? written.from() : "", written.to(), written.band(), written.frequency(), written.mode(),
-				written.report(), written.notes(), utc, game, sign ? signer : "", sign);
+				written.report(), written.notes(), dated ? fill.utc() : utc, dated ? fill.game() : game, sign ? signer : "", sign);
 		return new QslCard(design, made, copy);
 	}
 

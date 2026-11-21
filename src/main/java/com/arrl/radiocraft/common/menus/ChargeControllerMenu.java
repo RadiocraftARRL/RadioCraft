@@ -2,15 +2,12 @@ package com.arrl.radiocraft.common.menus;
 
 import com.arrl.radiocraft.common.blockentities.ChargeControllerBlockEntity;
 import com.arrl.radiocraft.common.init.RadiocraftBlocks;
-import com.arrl.radiocraft.common.init.RadiocraftItems;
 import com.arrl.radiocraft.common.init.RadiocraftMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class ChargeControllerMenu extends AbstractContainerMenu {
@@ -27,25 +24,25 @@ public class ChargeControllerMenu extends AbstractContainerMenu {
 		this.data = data;
 		addDataSlots(this.data);
 
-		addSlot(new BatterySlot(be.inventory, 0, 66, 41));
-
-		for (int y = 0; y < 3; y++) { // Main Inventory
-			for (int x = 0; x < 9; x++) {
-				addSlot(new Slot(playerInventory, x + (y * 9) + 9, 8 + (x * 18), 131 + (y * 18)));
-			}
-		}
-		for (int x = 0; x < 9; x++) { // Hotbar
-			addSlot(new Slot(playerInventory, x, 8 + (18 * x), 189));
-		}
-
+		// No slots (2026-11-21): the battery slot never charged anything, and the screen is the controller's panel only.
 	}
 
 	public ChargeControllerMenu(int id, Inventory playerInventory, FriendlyByteBuf data) {
-		this(id, playerInventory, MenuUtils.getBlockEntity(playerInventory, data, ChargeControllerBlockEntity.class), new SimpleContainerData(1));
+		this(id, playerInventory, MenuUtils.getBlockEntity(playerInventory, data, ChargeControllerBlockEntity.class), new SimpleContainerData(2));
 	}
 
 	public int getPowerTick() {
 		return data.get(0);
+	}
+
+	/** How many of the panel's four LEDs a bank at {@code percent} lights: a quarter each, any charge lighting the first. */
+	public static int litLeds(int percent) {
+		return percent <= 0 ? 0 : Math.min(4, (percent + 24) / 25);
+	}
+
+	/** The battery bank's charge, 0..100; -1 when the controller has no batteries on its wire. */
+	public int getBankPercent() {
+		return data.get(1);
 	}
 
 	@Override
@@ -56,19 +53,6 @@ public class ChargeControllerMenu extends AbstractContainerMenu {
 	@Override
 	public @NotNull ItemStack quickMoveStack(@NotNull Player player, int index) {
 		return ItemStack.EMPTY;
-	}
-
-	public static class BatterySlot extends SlotItemHandler {
-
-		public BatterySlot(ItemStackHandler inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
-		}
-
-		@Override
-		public boolean mayPlace(ItemStack stack) {
-			return stack.getItem() == RadiocraftItems.SMALL_BATTERY.get();
-		}
-
 	}
 
 }

@@ -121,6 +121,14 @@ public final class AdsbScopes {
 		return (rgb & 0xFF) << 16 | (rgb & 0xFF00) | (rgb >> 16) & 0xFF;
 	}
 
+	/** Leaving the server or world (2026-11-21). */
+	public static void clearAll() {
+		for(Scope scope : SCOPES.values())
+			scope.release();
+		SCOPES.clear();
+		level = null;
+	}
+
 	/** A new level (dimension, server): every scope forgotten. */
 	private static void checkLevel() {
 		ClientLevel now = Minecraft.getInstance().level;

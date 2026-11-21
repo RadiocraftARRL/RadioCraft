@@ -5,7 +5,6 @@ import com.arrl.radiocraft.api.benetworks.INetworkObjectProvider;
 import com.arrl.radiocraft.common.be_networks.network_objects.ChargeControllerNetworkObject;
 import com.arrl.radiocraft.common.blocks.power.ChargeControllerBlock;
 import com.arrl.radiocraft.common.init.RadiocraftBlockEntities;
-import com.arrl.radiocraft.common.init.RadiocraftItems;
 import com.arrl.radiocraft.common.menus.ChargeControllerMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -26,15 +25,23 @@ import org.jetbrains.annotations.Nullable;
 
 public class ChargeControllerBlockEntity extends BlockEntity implements ITogglableBE, INetworkObjectProvider, MenuProvider {
 
-	public final ItemStackHandler inventory = new ItemStackHandler(1);
+	/**
+	 * A small battery left in the old battery slot (removed 2026-11-21: it never charged anything), dropped on top of
+	 * the controller the first time it ticks, so no one loses it.
+	 */
+	private ItemStack oldBattery = ItemStack.EMPTY;
 
-	// Using a ContainerData for one value is awkward, but it changes constantly and needs to be synchronised.
+	/** What the screen shows, changing constantly: 0 the power through it this tick, 1 the battery bank's charge. */
 	private final ContainerData fields = new ContainerData() {
 		@Override
 		public int get(int index) {
-			if(index == 0)
-				return ((ChargeControllerNetworkObject)getNetworkObject(level, worldPosition)).getLastPowerTick();
-			return 0;
+			if(!(getNetworkObject(level, worldPosition) instanceof ChargeControllerNetworkObject networkObject))
+				return index == 1 ? -1 : 0;
+			return switch(index) {
+				case 0 -> networkObject.getLastPowerTick();
+				case 1 -> bankPercent(networkObject);
+				default -> 0;
+			};
 		}
 
 		@Override
@@ -44,36 +51,36 @@ public class ChargeControllerBlockEntity extends BlockEntity implements ITogglab
 
 		@Override
 		public int getCount() {
-			return 1;
+			return 2;
 		}
 	};
+
+	/** How full the batteries on the controller's power wire are, 0..100 of what they hold together; -1 with none. */
+	public static int bankPercent(ChargeControllerNetworkObject controller) {
+		long stored = 0L, capacity = 0L;
+		java.util.Set<BENetworkObject> seen = new java.util.HashSet<>();
+		for(com.arrl.radiocraft.api.benetworks.BENetwork network : controller.getNetworks().values()) {
+			if(!(network instanceof com.arrl.radiocraft.api.benetworks.PowerBENetwork))
+				continue;
+			for(BENetworkObject object : network.getNetworkObjects()) {
+				if(object instanceof com.arrl.radiocraft.common.be_networks.network_objects.BatteryNetworkObject battery && seen.add(battery)) {
+					stored += battery.getStorage().getEnergyStored();
+					capacity += battery.getStorage().getMaxEnergyStored();
+				}
+			}
+		}
+		return capacity <= 0L ? -1 : (int)Math.min(100L, stored * 100L / capacity);
+	}
 
 	public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
 		super(RadiocraftBlockEntities.CHARGE_CONTROLLER.get(), pos, state);
 	}
 
 	public static <T extends BlockEntity> void tick(Level level, BlockPos pos, BlockState state, T t) {
-		if(t instanceof ChargeControllerBlockEntity be) {
-			if(!level.isClientSide && be.getPoweredOn()) { // Serverside only
-				if(be.inventory.getStackInSlot(0).getItem() == RadiocraftItems.SMALL_BATTERY.get()) {
-					ItemStack battery = be.inventory.getStackInSlot(0);
-
-					/*
-
-					TODO: Fix battery mechanics
-
-					CompoundTag nbt = battery.getOrCreateTag();
-
-					if(!nbt.contains("charge"))
-						nbt.putInt("charge", 0);
-
-					int charge = nbt.getInt("charge");
-					if(charge < CommonConfig.SMALL_BATTERY_CAPACITY.get() && be.getNetworkObject(level, pos) instanceof ChargeControllerNetworkObject networkObject) {
-						int toPush = Math.min(CommonConfig.CHARGE_CONTROLLER_BATTERY_CHARGE.get(), Math.min(networkObject.getStorage().getEnergyStored(), CommonConfig.SMALL_BATTERY_CAPACITY.get() - charge));
-						nbt.putInt("charge", charge + toPush);
-					}*/
-				} // Battery charging is handled here as the ItemStack doesn't exist when the BE isn't loaded.
-			}
+		if(!level.isClientSide && t instanceof ChargeControllerBlockEntity be && !be.oldBattery.isEmpty()) {
+			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, be.oldBattery);
+			be.oldBattery = ItemStack.EMPTY;
+			be.setChanged();
 		}
 	}
 
@@ -111,31 +118,22 @@ public class ChargeControllerBlockEntity extends BlockEntity implements ITogglab
 	@Override
 	protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
 		super.loadAdditional(pTag, pRegistries);
-		inventory.deserializeNBT(pRegistries, pTag.getCompound("inventory"));
+		if(pTag.contains("inventory")) { // Saved before 2026-11-21, with the battery slot.
+			ItemStackHandler old = new ItemStackHandler(1);
+			old.deserializeNBT(pRegistries, pTag.getCompound("inventory"));
+			oldBattery = old.getStackInSlot(0);
+		}
 	}
 
 	@Override
 	protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
 		super.saveAdditional(pTag, pRegistries);
-		pTag.put("inventory", inventory.serializeNBT(pRegistries));
+		if(!oldBattery.isEmpty()) { // Not dropped yet: kept the old way until it is.
+			ItemStackHandler old = new ItemStackHandler(1);
+			old.setStackInSlot(0, oldBattery);
+			pTag.put("inventory", old.serializeNBT(pRegistries));
+		}
 	}
-
-	/*
-	TODO: IDK what this ever did. Review and fix or remove.
-
-	@Override
-	public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap) {
-		return cap == ForgeCapabilities.ITEM_HANDLER ? inventoryHandler.cast() : super.getCapability(cap);
-	}
-
-	@Override
-	public void setRemoved() {
-		if(inventoryHandler != null)
-			inventoryHandler.invalidate();
-		super.setRemoved();
-	}
-
-	 */
 
 	@Override
 	public BENetworkObject createNetworkObject() {

@@ -29,6 +29,7 @@ public class SatelliteDishAntennaData extends AntennaData {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        facing = Direction.values()[nbt.getInt("facing")];
+        // Nothing: the facing comes from the block (SatelliteDishAntennaType#match), as a yagi's does. Older saves hold
+        // the NORTH every dish had before 2026-11-21.
     }
 }

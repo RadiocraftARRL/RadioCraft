@@ -48,6 +48,10 @@ keeps the history).
 - [x] Test the desk charger (handheld in the cradle as its 3D model, charges, power wire joins, sneak-use to dock)
 - [x] Test alkaline cells in the handheld and CB portable (swap either way, flat one comes back)
 - [x] Test the handheld direction finder (set frequency, beeps toward the station, lamp on top)
+- [ ] Hot mic (2026-11-21): hold the on-screen PTT on a radio screen, then have the radio broken, die, or disconnect: voice chat stops sending at once and the next server starts with PTT up (radio screens, VHF/marine handheld screens, HF/QRP panels)
+- [ ] Belt radio PTT (2026-11-21): hold B and get kicked or have the server stop: no crash on the way out
+- [ ] Handhelds after the End (2026-11-21): leave the End through the exit portal with a VHF handheld, then talk and listen: it works without a relog; a manpack and a CB portable still play after a Nether portal
+- [ ] The End (2026-11-21): two radios anywhere in the End hear each other full strength whatever the distance (handhelds and block radios); nothing crosses to or from the Overworld
 
 ## CB radios
 
@@ -117,6 +121,9 @@ keeps the history).
 - [x] Test COAX SHARED (one antenna on two radios shows it)
 - [ ] Test the baluns (4:1 and 9:1 textures, right-click names the antenna)
 - [x] Test radios with no antenna (faint hiss, bare radios hear each other a few blocks)
+- [ ] Yagi and dish receive (2026-11-21): aimed at a station, a yagi now hears it loud and hears little from behind (it was the other way round); the beam is the end with the short elements, also on turned (22.5 degree) yagis
+- [ ] Antenna wire cost (2026-11-21): stringing a wire uses one antenna wire per 16 blocks (the message says how many), refuses past 64 blocks or with too few in the inventory (the wire stays in hand), and breaking it drops them back; creative uses and drops none
+- [ ] Antenna wires drawn further (2026-11-21): strung wires show out to about 160 blocks (further than a lead) and are not drawn when behind you; no flicker at the edges of the screen; lighting right at negative coordinates
 
 ## Wires, cables and bundles
 
@@ -154,6 +161,8 @@ keeps the history).
 - [ ] Test the Stable Chemical Battery (inert until redstone, won't charge)
 - [ ] Test electrical hazards (2x2 short, wire in water, open end in rain, battery fires, lightning)
 - [ ] Test grounding (ground rod quiets noise, ground fault drains a battery)
+- [ ] Charge controller panel (2026-11-21): no battery slot or inventory any more; four LEDs show the wired batteries' charge a quarter each (red, amber, green, green), the top one blinking while they charge; the screen reads FE a tick and the bank %, NO BATT with none; tooltips on the lights, LEDs and readout. Does it look right? (texture drawn from the old panel, worth a look)
+- [ ] An old charge controller with a battery in its slot drops the battery on top of itself when the world loads
 
 ## Towers and microwave
 
@@ -276,6 +285,7 @@ keeps the history).
 - [ ] Test redstone interference (receive pops and hum, transmit lights dust, RFI recordings, config switches)
 - [x] Test lightning static (crash by band, `lightning_static_enabled`)
 - [x] Test the new sounds (H19 whirr, bell and typing, power buttons, DSC alarm, buzzer, computer welcome chime)
+- [ ] Radio sounds by distance (2026-11-21): static and CW from a radio or wired speaker stop past 80 blocks and come back when you walk near; a loudspeaker 60 blocks away still plays; many radios in loaded chunks no longer starve other sounds
 
 ## World and structures
 
@@ -320,3 +330,4 @@ keeps the history).
 - [x] Check JEI stays clear of every station and computer screen
 - [x] Check tooltips (no "Not Implemented" on working items, explanations on crystals/beams/tuners)
 - [x] Check the Jade readouts (radios, controllers, solar weather station, coax, panels)
+- [ ] Handbook pages that grew (2026-11-21): Wire Antennas (first page, wire cost) and RF Through Materials (Caves and the Nether, the End) still fit on their pages

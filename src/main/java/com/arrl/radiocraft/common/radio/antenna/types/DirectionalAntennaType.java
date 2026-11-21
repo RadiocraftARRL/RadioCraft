@@ -30,15 +30,17 @@ public abstract class DirectionalAntennaType<T extends AntennaData> extends NonD
         if(at == null)
             return 0.0D; // The sender went away mid-broadcast.
         BlockPos from = Sublevels.inFrameOf(packet.getLevel(), pos, at.position());
-        return base * getDirectionalEfficiency(data, from, pos);
+        // This antenna first, then the far end, as on transmit: the pattern is the same both ways. (Before 2026-11-21
+        // the two were swapped here, so a yagi or dish heard best from behind.)
+        return base * getDirectionalEfficiency(data, pos, from);
     }
 
     /**
-     * Get the efficiency of a packet being sent from or arriving to pos, from/to otherpos.
+     * How well this antenna works towards the far end, sending or receiving (an antenna's pattern is the same both ways).
      *
-     * @param data Data object belonging to the sending/receiving antenna.
-     * @param from The position of the sending antenna.
-     * @param to The position of the receiving antenna.
+     * @param data Data object belonging to this antenna.
+     * @param from This antenna's position.
+     * @param to The far end's position.
      */
     public abstract double getDirectionalEfficiency(T data, BlockPos from, BlockPos to);
 

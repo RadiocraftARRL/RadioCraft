@@ -14,6 +14,7 @@ public final class LogbookLang {
 		p.add("tooltip.radiocraft.logbook.owner", "Log of %s");
 		p.add("item.radiocraft.qsl_card.handwritten", "Hand-written QSL Card");
 		p.add("message.radiocraft.logbook.logged", "Logged %s (%s %s)");
+		p.add("message.radiocraft.logbook.full", "Your log is full (%s contacts): new contacts are not being logged. Remove some in the LOGBOOK program.");
 
 		String k = "screen.radiocraft.logbook.";
 		p.add(k + "title", "Logbook");

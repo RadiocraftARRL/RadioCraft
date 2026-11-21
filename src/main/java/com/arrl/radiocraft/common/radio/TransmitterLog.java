@@ -81,6 +81,12 @@ public final class TransmitterLog {
 		double left = 1.0D;
 		for(Map.Entry<Object, Entry> slot : ENTRIES.entrySet()) {
 			Entry entry = slot.getValue();
+			if(now - entry.gameTime() > KEEP_TICKS || entry.gameTime() > now + KEEP_TICKS) {
+				// Forgotten here too (2026-11-21): only the direction finder and FCC program pruned, so the log kept every
+				// antenna that ever sent (and through it, removed block entities and their level), walked every frame.
+				ENTRIES.remove(slot.getKey(), entry);
+				continue;
+			}
 			if(slot.getKey() == wanted || slot.getKey() == own || Math.abs(now - entry.gameTime()) > DESENSE_TICKS || !entry.dimension().equals(level.dimension()))
 				continue;
 			double blocks = Math.sqrt(entry.pos().distSqr(here));

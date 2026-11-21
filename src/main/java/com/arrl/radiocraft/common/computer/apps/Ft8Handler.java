@@ -75,6 +75,12 @@ public final class Ft8Handler implements ComputerAppHandler {
 		long lastTxSlot = Long.MIN_VALUE;
 		long cqUntil;
 		String lastProblem = "";
+		/**
+		 * Who is working the station (2026-11-21): the player who last called CQ, answered or turned TX on. Its contacts
+		 * go in their log and count for them; with nobody yet (a scheduled CQ), the computer's owner.
+		 */
+		@Nullable
+		java.util.UUID operator;
 
 		public Ft8Sequencer sequencer() {
 			return sequencer;
@@ -109,6 +115,8 @@ public final class Ft8Handler implements ComputerAppHandler {
 			tag.put("qsos", list);
 			tag.putInt("qsoCount", qsoCount);
 			tag.putLong("cqUntil", cqUntil);
+			if(operator != null)
+				tag.putUUID("operator", operator);
 		}
 
 		@Override
@@ -124,6 +132,7 @@ public final class Ft8Handler implements ComputerAppHandler {
 				qsos.add(list.getString(i));
 			qsoCount = tag.getInt("qsoCount");
 			cqUntil = tag.getLong("cqUntil");
+			operator = tag.hasUUID("operator") ? tag.getUUID("operator") : null;
 		}
 	}
 
@@ -162,6 +171,7 @@ public final class Ft8Handler implements ComputerAppHandler {
 					return;
 				}
 				callCq(state, now);
+				state.operator = context.player().getUUID();
 			}
 			case "answer" -> {
 				String problem = RadioStation.cannotSend(bus);
@@ -179,13 +189,18 @@ public final class Ft8Handler implements ComputerAppHandler {
 				state.txEnabled = true;
 				state.txEven = !Ft8.isEven(decode.slot()); // We answer in the other half.
 				state.cqUntil = 0L;
+				state.operator = context.player().getUUID();
 			}
 			case "halt" -> {
 				state.sequencer.halt();
 				state.txEnabled = false;
 				state.cqUntil = 0L;
 			}
-			case "tx" -> state.txEnabled = data.getBoolean("on");
+			case "tx" -> {
+				state.txEnabled = data.getBoolean("on");
+				if(state.txEnabled)
+					state.operator = context.player().getUUID();
+			}
 			case "offset" -> state.offset = Ft8.clampOffset(data.getInt("hz"));
 			case "parity" -> state.txEven = data.getBoolean("even");
 			case "clear" -> state.decodes.clear();
@@ -376,8 +391,9 @@ public final class Ft8Handler implements ComputerAppHandler {
 		RadioBlockEntity radio = RadioStation.firstOn(RadioStation.radios(bus));
 		double mhz = radio == null ? 0.0D : (radio.getFrequency() + state.offset) / 1_000_000.0D;
 		Logbook.Entry entry = entry(System.currentTimeMillis(), WeatherReports.timestamp(level.getDayTime()), qso, mhz);
-		String problem = appendToLog(computer, entry);
-		contactMade(level, computer, qso, radio == null ? 0.0F : radio.getFrequency() + state.offset);
+		java.util.UUID operator = operator(computer, state);
+		String problem = appendToLog(computer, operator, entry);
+		contactMade(level, computer, operator, qso, radio == null ? 0.0F : radio.getFrequency() + state.offset);
 		String line = String.format(java.util.Locale.ROOT, "%s %-10s %-4s %3s %3s", entry.time(), qso.call(), qso.grid(),
 				Ft8Message.report(qso.reportSent()), Ft8Message.report(qso.reportReceived()));
 		state.qsos.add(line);
@@ -394,12 +410,17 @@ public final class Ft8Handler implements ComputerAppHandler {
 		computer.push(ComputerApps.LOGBOOK, "reload", reload);
 	}
 
+	/** Who works the station: its {@link State#operator}, else the computer's owner (null with neither). */
+	@Nullable
+	public static java.util.UUID operator(RadioComputerBlockEntity computer, State state) {
+		return state.operator != null ? state.operator : computer.files().owner();
+	}
+
 	/**
-	 * Weak Signal Wizard for the computer's owner, and the FT8 contact as one way of a verified two-way contact (the
+	 * Weak Signal Wizard for {@code owner} (the station's operator), and the FT8 contact as one way of a verified two-way contact (the
 	 * other station's computer logs the other way): this station heard the player whose callsign {@code qso} names.
 	 */
-	public static void contactMade(ServerLevel level, RadioComputerBlockEntity computer, Ft8Sequencer.Qso qso, float hz) {
-		java.util.UUID owner = computer.files().owner();
+	public static void contactMade(ServerLevel level, RadioComputerBlockEntity computer, @Nullable java.util.UUID owner, Ft8Sequencer.Qso qso, float hz) {
 		if(owner == null)
 			return;
 		com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.grant(level.getServer(), owner, com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.WEAK_SIGNAL_WIZARD);
@@ -416,9 +437,9 @@ public final class Ft8Handler implements ComputerAppHandler {
 
 	/** Adds {@code entry} to {@link #LOG_FILE}; null if done, else the error key. */
 	@Nullable
-	public static String appendToLog(RadioComputerBlockEntity computer, Logbook.Entry entry) {
-		if(computer.files().owner() != null) { // The owner's own log (2026-11-21), where the Logbook item and the LOGBOOK program look.
-			String problem = LogbookHandler.appendFor(computer, computer.files().owner(), java.util.List.of(entry));
+	public static String appendToLog(RadioComputerBlockEntity computer, @Nullable java.util.UUID operator, Logbook.Entry entry) {
+		if(operator != null) { // The operator's own log (2026-11-21), where the Logbook item and the LOGBOOK program look.
+			String problem = LogbookHandler.appendFor(computer, operator, java.util.List.of(entry));
 			return "log_full".equals(problem) ? "ft8_log_full" : problem;
 		}
 		CompoundTag tag = computer.files().readNbt(LOG_FILE);

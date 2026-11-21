@@ -116,10 +116,23 @@ class LogbookTest {
 		assertEquals(Logbook.Logged.MERGED, log.log(typed), "the notes were empty");
 		assertEquals("FT8", log.get(0).notes());
 		assertTrue(log.get(0).verified());
-		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430 + Logbook.SAME_CONTACT_MILLIS + 60_000L, "K7ABC", 14.2D)), "later: another contact");
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430 + 120_000L + Logbook.SAME_CONTACT_MILLIS + 60_000L, "K7ABC", 14.2D)),
+				"more than 15 minutes after it was last heard: another contact");
 		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430, "K7ABC", 7.1D)), "another band: another contact");
 		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430, "W1AW", 14.2D)), "another call");
 		assertEquals(4, log.size());
+	}
+
+	/** A ragchew or net found verified every few minutes for an hour is still one line (2026-11-21). */
+	@Test
+	void anHourLongQsoIsOneLine() {
+		Logbook log = new Logbook(Logbook.PLAYER_MAX_ENTRIES);
+		for(long t = 0L; t <= 60L * 60_000L; t += 5L * 60_000L)
+			log.log(verified(NOV_4_1430 + t, "K7ABC", 14.2D));
+		assertEquals(1, log.size(), "one QSO, one line");
+		assertEquals(NOV_4_1430, log.get(0).utcMillis(), "the line keeps the time the QSO started");
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430 + 60L * 60_000L + Logbook.SAME_CONTACT_MILLIS + 1L, "K7ABC", 14.2D)),
+				"after a quiet quarter hour: a new contact");
 	}
 
 	@Test

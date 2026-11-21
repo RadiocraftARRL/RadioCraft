@@ -83,6 +83,8 @@ public abstract class NonDirectionalAntennaType<T extends AntennaData> implement
         IAntenna.AntennaPos from = sourcePos(packet);
         if(from == null || Double.isInfinite(distance))
             return 0.0D; // The sender went away mid-broadcast.
+        if(BandUtils.everywhere(level))
+            return packet.getBand() == null ? 0.0D : getLosEfficiency(); // The End (2026-11-21): as strong as next door, any distance, no terrain or weather.
         // Where both ends really are (either may be on a Sable ship), for solar weather, aurora and terrain.
         BlockPos source = from.world();
         destination = Sublevels.world(level, destination);

@@ -16,7 +16,7 @@
     {
       "type": "patchouli:text",
       "title": "Caves and the Nether",
-      "text": "Deep in a cave every way out is rock, and 2 m is shut in: run $(l:radiocraft:antennas/leaky_feeder)Radiating Coax$(/l) down to it. Two handhelds in the same open cave, or across a Nether cavern, still hear each other well; a wall of netherrack between them does not let much through.$(br2)Only the nearest couple of dozen blocks round each end count (twice that in the Nether); further out, hills of natural ground do."
+      "text": "Deep in a cave every way out is rock, and 2 m is shut in: run $(l:radiocraft:antennas/leaky_feeder)Radiating Coax$(/l) down to it. Two handhelds in the same open cave, or across a Nether cavern, still hear each other well; a wall of netherrack between them does not let much through.$(br2)Only the nearest couple of dozen blocks round each end count (twice that in the Nether); further out, hills of natural ground do.$(br2)$(thing)The End$() is different: every radio there hears every other one there at full strength, however far, with nothing in the way. Nothing crosses between the End and the other worlds."
     }
   ]
 }

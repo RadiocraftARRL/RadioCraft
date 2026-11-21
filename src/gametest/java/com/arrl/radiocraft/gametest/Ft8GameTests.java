@@ -96,10 +96,19 @@ public class Ft8GameTests {
 	/** {@code computer}'s logbook entry with {@code call}, or null. */
 	@Nullable
 	private static Logbook.Entry logged(RadioComputerBlockEntity computer, String call) {
-		CompoundTag tag = computer.files().readNbt(Ft8Handler.LOG_FILE);
-		if(tag == null)
-			return null;
-		for(Logbook.Entry entry : Logbook.fromTag(tag).entries())
+		// The station's operator's own log (2026-11-21: the player working FT8, else the owner); the computer's log file
+		// with neither.
+		java.util.UUID operator = Ft8Handler.operator(computer, Ft8Handler.state(computer));
+		Logbook book;
+		if(operator != null && computer.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+			book = com.arrl.radiocraft.common.logbook.PlayerLogs.of(level.getServer(), operator).log();
+		else {
+			CompoundTag tag = computer.files().readNbt(Ft8Handler.LOG_FILE);
+			if(tag == null)
+				return null;
+			book = Logbook.fromTag(tag);
+		}
+		for(Logbook.Entry entry : book.entries())
 			if(entry.call().equals(call))
 				return entry;
 		return null;
@@ -135,7 +144,8 @@ public class Ft8GameTests {
 					helper.assertFalse(reply.contains("error"), "B could not answer: " + reply);
 					helper.assertTrue(Ft8Handler.state(b).sequencer().step() == Ft8Sequencer.Step.REPLIED, "B is " + Ft8Handler.state(b).sequencer().step());
 				})
-				.thenWaitUntil(() -> helper.assertTrue(logged(a, "K2FTB") != null && logged(b, "W1FTA") != null,
+				.thenWaitUntil(() -> helper.assertTrue(logged(a, "K2FTB") != null && logged(b, "W1FTA") != null
+								&& Ft8Handler.state(a).qsoCount() >= 1 && Ft8Handler.state(b).qsoCount() >= 1, // One operator's log holds both sides now.
 						"not logged yet: A " + Ft8Handler.state(a).sequencer().step() + " " + Ft8Handler.state(a).lastTx()
 								+ " / B " + Ft8Handler.state(b).sequencer().step() + " " + Ft8Handler.state(b).lastTx()))
 				.thenExecute(() -> {

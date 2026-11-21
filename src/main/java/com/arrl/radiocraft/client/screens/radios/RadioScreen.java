@@ -52,13 +52,13 @@ public abstract class RadioScreen<T extends RadioMenu<?>> extends AbstractContai
 	}
 
 	@Override
-	public void onClose() {
-		if(RadiocraftClientValues.SCREEN_PTT_PRESSED)
+	public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+		if((RadiocraftClientValues.SCREEN_PTT_PRESSED) && RadiocraftClientValues.connected())
 			SBlockRadioControlPacket.updateServer(menu.blockEntity.getBlockPos(), SBlockRadioControlPacket.Action.SET_PTT, false);
 		RadiocraftClientValues.SCREEN_PTT_PRESSED = false; // Make sure to stop recording player's mic when the UI is closed, in case they didn't let go of PTT
 		RadiocraftClientValues.SCREEN_VOICE_ENABLED = false;
 		RadiocraftClientValues.SCREEN_CW_ENABLED = false;
-		super.onClose();
+		super.removed();
 	}
 
 	@Override

@@ -94,10 +94,7 @@ public class VHFHandheldScreen extends Screen {
     public VHFHandheldScreen(int index) {
         super(Component.translatable(Radiocraft.translationKey("screen", "vhf_handheld")));
         this.index = index;
-        updateCap();
-
-        if(this.cap == null) // IntelliJ is lying, this is not always true.
-            onClose();
+        updateCap(); // No handheld in that slot: closed on the first frame (render), as minecraft is not set yet here.
 
         RadiocraftClientValues.SCREEN_VOICE_ENABLED = true;
     }
@@ -112,7 +109,7 @@ public class VHFHandheldScreen extends Screen {
         this.texture = Radiocraft.id("textures/gui/vhf_handheld" + crystal + ".png");
         this.widgetsTexture = Radiocraft.id("textures/gui/vhf_handheld" + crystal + "_widgets.png");
 
-        if(cap == null) onClose();
+        if(cap == null && minecraft != null) onClose();
     }
 
     @Override
@@ -985,12 +982,12 @@ public class VHFHandheldScreen extends Screen {
     }
 
     @Override
-    public void onClose() {
-        super.onClose();
+    public void removed() { // Not onClose: the server closing the menu, death or a disconnect only call removed (2026-11-21).
+        super.removed();
         RadiocraftClientValues.SCREEN_PTT_PRESSED = false; // Make sure to stop recording player's mic when the UI is closed, in case they didn't let go of PTT
         RadiocraftClientValues.SCREEN_VOICE_ENABLED = false;
         RadiocraftClientValues.SCREEN_CW_ENABLED = false;
-        if(cap.isPTTDown()) {
+        if(cap != null && cap.isPTTDown() && RadiocraftClientValues.connected()) {
             cap.setPTTDown(false);
             updateServer();
         }

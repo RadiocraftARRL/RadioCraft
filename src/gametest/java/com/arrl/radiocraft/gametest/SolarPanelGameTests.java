@@ -68,6 +68,38 @@ public class SolarPanelGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * The controller's LEDs read the charge of the batteries on its wire (2026-11-21): half full is half, none is -1,
+     * and the battery merely touching it is not counted.
+     */
+    @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 200, batch = "solar")
+    public static void chargeControllerReadsItsBatteries(GameTestHelper helper) {
+        helper.getLevel().setDayTime(6000); // Noon, as the other solar tests leave it (the time carries over to the tests after); no panels here.
+        helper.setBlock(CONTROLLER, RadiocraftBlocks.CHARGE_CONTROLLER.get());
+        helper.setBlock(LOOSE_BATTERY, RadiocraftBlocks.LARGE_BATTERY.get());
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> helper.assertTrue(ChargeControllerBlockEntity.bankPercent(GameTestUtil.networkObject(helper, CONTROLLER, ChargeControllerNetworkObject.class)) == -1,
+                        "With no battery wired, the controller reads a bank"))
+                .thenExecute(() -> {
+                    helper.setBlock(BATTERY, RadiocraftBlocks.LARGE_BATTERY.get());
+                    GameTestUtil.placeWire(helper, WIRE, RadiocraftBlocks.WIRE.get());
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    BatteryNetworkObject wired = battery(helper);
+                    wired.getStorage().setEnergy(wired.getStorage().getMaxEnergyStored() / 2);
+                    GameTestUtil.networkObject(helper, LOOSE_BATTERY, BatteryNetworkObject.class).getStorage().setEnergy(0);
+                    int read = ChargeControllerBlockEntity.bankPercent(GameTestUtil.networkObject(helper, CONTROLLER, ChargeControllerNetworkObject.class));
+                    helper.assertTrue(read == 50, "Half a battery wired reads " + read + "%");
+                    helper.assertTrue(com.arrl.radiocraft.common.menus.ChargeControllerMenu.litLeds(50) == 2
+                            && com.arrl.radiocraft.common.menus.ChargeControllerMenu.litLeds(1) == 1
+                            && com.arrl.radiocraft.common.menus.ChargeControllerMenu.litLeds(100) == 4
+                            && com.arrl.radiocraft.common.menus.ChargeControllerMenu.litLeds(0) == 0, "LEDs lit by quarters");
+                })
+                .thenSucceed();
+    }
+
     private static BatteryNetworkObject battery(GameTestHelper helper) {
         return GameTestUtil.networkObject(helper, BATTERY, BatteryNetworkObject.class);
     }

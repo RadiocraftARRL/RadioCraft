@@ -113,6 +113,19 @@ public final class AutoLog {
 					? com.arrl.radiocraft.common.computer.FrequencyList.mhz(entry.frequencyMhz()) : entry.band(), entry.mode()), true);
 			online.serverLevel().playSound(null, online.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.5F, 1.2F);
 		}
+		if(done == Logbook.Logged.FULL && online != null && warnFull(player, online.serverLevel().getGameTime()))
+			online.displayClientMessage(Component.translatable("message.radiocraft.logbook.full", Logbook.PLAYER_MAX_ENTRIES), false);
 		return done;
+	}
+
+	/** When each player was last told their log is full (2026-11-21): once in 10 minutes, not at every contact. */
+	private static final java.util.Map<UUID, Long> WARNED_FULL = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static boolean warnFull(UUID player, long now) {
+		Long last = WARNED_FULL.get(player);
+		if(last != null && now - last < 12_000L && now >= last)
+			return false;
+		WARNED_FULL.put(player, now);
+		return true;
 	}
 }

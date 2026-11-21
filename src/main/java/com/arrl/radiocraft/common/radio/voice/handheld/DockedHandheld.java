@@ -139,7 +139,7 @@ public class DockedHandheld implements IAntenna, HandheldTnc.Host {
 			return;
 		com.arrl.radiocraft.common.moderation.ModerationHooks.heard(packet, this, level, pos, null, strength); // Its speaker: players near it are found by the log.
 		AntennaPos source = packet.getSource() == null ? null : packet.getSource().getAntennaPos();
-		boolean beyondLos = source != null && packet.getBand() != null
+		boolean beyondLos = source != null && !com.arrl.radiocraft.common.radio.BandUtils.everywhere(packet.getLevel()) && packet.getBand() != null
 				&& source.world().distSqr(pos) > (double)packet.getBand().losRange() * packet.getBand().losRange();
 		synchronized(this) {
 			if(!openChannel())

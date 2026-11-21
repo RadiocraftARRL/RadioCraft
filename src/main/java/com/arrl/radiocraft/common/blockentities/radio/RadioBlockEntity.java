@@ -1774,8 +1774,8 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
     /** True if the packet came from further away than line of sight on this band: by skip (or, on VHF, the aurora). */
     protected boolean isSkipPath(IAntennaPacket packet) {
         com.arrl.radiocraft.api.antenna.IAntenna.AntennaPos from = packet.getSource() == null ? null : packet.getSource().getAntennaPos();
-        if(band == null || from == null)
-            return false;
+        if(band == null || from == null || com.arrl.radiocraft.common.radio.BandUtils.everywhere(level))
+            return false; // The End (2026-11-21): every station there is as if next door.
         return Sublevels.distSqr(level, from.position(), worldPosition) > (double)band.losRange() * band.losRange();
     }
 
