@@ -232,6 +232,8 @@ public class RadiocraftTabs {
         RadiocraftItems.FLOPPIES.values().forEach(floppy -> output.accept(floppy.get()));
         output.accept(RadiocraftItems.ALL_APPS_FLOPPY.get()); // Creative only: no recipe.
         output.accept(RadiocraftItems.QSL_CARD.get()); // Computer batch 3C: a blank card of the plain design, and the album.
+        output.accept(com.arrl.radiocraft.common.qsl.QslCards.stack(com.arrl.radiocraft.common.qsl.QslCard.HANDWRITTEN, 1)); // 2026-11-21.
+        output.accept(RadiocraftItems.LOGBOOK.get());
         output.accept(RadiocraftItems.QSL_ALBUM.get());
         // ADS-B (1.12 step 9): the beacon for craft, the receiver and its antenna.
         output.accept(RadiocraftItems.ADSB_BEACON.get());

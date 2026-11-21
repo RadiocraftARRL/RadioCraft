@@ -152,4 +152,48 @@ class QslCardTest {
 		assertEquals("navy", QslArt.colourName(QslArt.colour("navy")));
 		assertArrayEquals(QslArt.front(QslCard.BLANK), QslArt.front(QslCard.fromTag(QslCard.BLANK.toTag())));
 	}
+
+	// -------------------- 2026-11-21 --------------------
+
+	@Test
+	void opacityAndHandwrittenRoundTripAndOldCardsReadAsBefore() {
+		QslCard.Design d = QslCard.Design.DEFAULT.withPicture(new byte[QslCard.PICTURE_W * QslCard.PICTURE_H]).withOpacity(70);
+		QslCard.Design back = QslCard.Design.fromTag(d.toTag());
+		assertEquals(70, back.opacity());
+		assertEquals(d, back);
+		assertEquals(QslCard.DEFAULT_OPACITY, QslCard.Design.fromTag(QslCard.Design.DEFAULT.toTag()).opacity());
+		assertFalse(QslCard.Design.fromTag(QslCard.Design.DEFAULT.toTag()).handwritten());
+		assertEquals(QslCard.HANDWRITTEN, QslCard.fromTag(QslCard.HANDWRITTEN.toTag()));
+		assertEquals(40, QslCard.Design.DEFAULT.withOpacity(43).opacity(), "steps of ten");
+	}
+
+	@Test
+	void aPictureBehindTheCardShowsAsMuchAsItsOpacity() {
+		byte[] picture = new byte[QslCard.PICTURE_W * QslCard.PICTURE_H];
+		java.util.Arrays.fill(picture, PixelCanvas.RED);
+		byte bg = PixelCanvas.WHITE;
+		for(int opacity : new int[] { 0, 30, 50, 100 }) {
+			byte[] out = QslArt.behind(picture, bg, opacity);
+			int red = 0;
+			for(byte b : out)
+				if(b == PixelCanvas.RED)
+					red++;
+			assertEquals(opacity / 100.0D, red / (double)out.length, 0.04D, "opacity " + opacity);
+		}
+		QslCard.Design full = new QslCard.Design("W1AW", List.of(), bg, PixelCanvas.BLACK, QslCard.BORDER_NONE, PixelCanvas.BLACK, PixelCanvas.BLACK, picture,
+				QslCard.PICTURE_FULL, "", QslCard.BACK_TABLE, List.of(), 100, false);
+		assertEquals(PixelCanvas.RED, QslArt.front(new QslCard(full, QslCard.Fill.EMPTY, false))[QslArt.WIDTH * 70 + 64], "the picture fills the front");
+	}
+
+	@Test
+	void aHandWrittenCardIsPencilOnWhite() {
+		byte[] back = QslArt.back(QslCard.HANDWRITTEN);
+		assertEquals(PixelCanvas.WHITE, back[QslArt.WIDTH * 40 + 120]);
+		QslCard filled = QslCard.HANDWRITTEN.filled(new QslCard.Fill("K7ABC", "W1AW", "20M", "14.200", "USB", "59", "", 0L, "", "", false), 1L, "", "Al", false);
+		boolean blue = false;
+		for(byte b : QslArt.back(filled))
+			blue |= b == QslArt.INK;
+		assertFalse(blue, "no blue ink on a hand-written card");
+		assertEquals("K7ABC", filled.from());
+	}
 }

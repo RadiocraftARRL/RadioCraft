@@ -264,9 +264,9 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 		return Result.OK;
 	}
 
-	/** What a QSL card prints on: paper, photo paper or color photo paper. */
+	/** What a QSL card prints on: paper, an empty map (2026-11-21), photo paper or color photo paper. */
 	public static boolean isCardStock(ItemStack stack) {
-		return stack.is(Items.PAPER) || stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
+		return stack.is(Items.PAPER) || stack.is(Items.MAP) || stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
 	}
 
 	/** How many of the tray's sheets {@code item} there are (0 if the tray holds something else). */

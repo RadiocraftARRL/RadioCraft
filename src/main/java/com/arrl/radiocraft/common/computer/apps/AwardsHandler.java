@@ -50,13 +50,19 @@ public final class AwardsHandler implements ComputerAppHandler {
 
 	@Override
 	public void handle(ComputerContext context, String action, CompoundTag data, ComputerReply reply) {
-		String file = data.getString("file").isBlank() ? LogbookHandler.LOG_FILE : ComputerStorage.normalise(data.getString("file"));
-		if(file == null || !ComputerFileFormats.LOG.equals(ComputerStorage.extension(file))) {
+		boolean mine = data.getString("file").isBlank(); // The player's own log (2026-11-21), else a log file.
+		String file = mine ? "" : ComputerStorage.normalise(data.getString("file"));
+		if(file == null || !mine && !ComputerFileFormats.LOG.equals(ComputerStorage.extension(file))) {
 			reply.error("awards_not_a_log");
 			return;
 		}
-		CompoundTag tag = context.files().readNbt(file);
-		Logbook log = tag == null ? new Logbook() : Logbook.fromTag(tag);
+		Logbook log;
+		if(mine)
+			log = com.arrl.radiocraft.common.logbook.PlayerLogs.of(context.server(), context.player().getUUID()).log();
+		else {
+			CompoundTag tag = context.files().readNbt(file);
+			log = tag == null ? new Logbook() : Logbook.fromTag(tag);
+		}
 		List<Awards.Contact> contacts = contacts(log, context.server(), context.level(), context.pos());
 		List<Awards.Progress> awards = Awards.compute(contacts, universe(context.server()));
 		grantEarned(context.player(), awards);

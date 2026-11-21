@@ -48,7 +48,7 @@ public final class QslDesignerApp extends DosApp {
 
 	private static final int PREVIEW_X = 217, PREVIEW_Y = 40, PREVIEW_SCALE = 2;
 	private static final String[] PROPERTIES = { "call", "line1", "line2", "line3", "line4", "background", "border", "border_style", "call_colour",
-			"text_colour", "picture", "picture_side", "back_header", "back_layout", "back_line1", "back_line2" };
+			"text_colour", "picture", "picture_side", "picture_opacity", "back_header", "back_layout", "back_line1", "back_line2" };
 
 	private final DosList files = new DosList();
 	private final DosList properties = new DosList();
@@ -311,6 +311,12 @@ public final class QslDesignerApp extends DosApp {
 		return i < lines.size() ? lines.get(i) : "";
 	}
 
+	/** "<####------> 40%": the opacity as a slider (Left and Right move it). */
+	private static String slider(int opacity) {
+		int filled = opacity / QslCard.OPACITY_STEP;
+		return "<" + "#".repeat(filled) + "-".repeat(10 - filled) + "> " + opacity + "%";
+	}
+
 	private static String colour(byte c) {
 		return Dos.tr("qsl.colour." + QslArt.colourName(c));
 	}
@@ -328,7 +334,8 @@ public final class QslDesignerApp extends DosApp {
 			case "call_colour" -> colour(d.callColour());
 			case "text_colour" -> colour(d.textColour());
 			case "picture" -> d.hasPicture() ? Dos.tr("qsl.picture_yes") : Dos.tr("qsl.picture_none");
-			case "picture_side" -> Dos.tr(d.picturePlace() == QslCard.PICTURE_RIGHT ? "qsl.side_right" : "qsl.side_left");
+			case "picture_side" -> Dos.tr(d.picturePlace() == QslCard.PICTURE_RIGHT ? "qsl.side_right" : d.picturePlace() == QslCard.PICTURE_FULL ? "qsl.side_full" : "qsl.side_left");
+			case "picture_opacity" -> d.picturePlace() == QslCard.PICTURE_FULL ? slider(d.opacity()) : Dos.tr("qsl.opacity_side");
 			case "back_header" -> d.backHeader();
 			case "back_layout" -> Dos.tr(d.backLayout() == QslCard.BACK_TABLE ? "qsl.layout_table" : "qsl.layout_lines");
 			case "back_line1" -> line(d.backLines(), 0);
@@ -343,7 +350,7 @@ public final class QslDesignerApp extends DosApp {
 		List<String> backLines = new ArrayList<>(d.backLines());
 		String call = d.call(), header = d.backHeader();
 		byte bg = d.background(), border = d.border(), callColour = d.callColour(), textColour = d.textColour();
-		int style = d.borderStyle(), place = d.picturePlace(), layout = d.backLayout();
+		int style = d.borderStyle(), place = d.picturePlace(), layout = d.backLayout(), opacity = d.opacity();
 		byte[] picture = d.picture();
 		switch(PROPERTIES[i]) {
 			case "call" -> call = (String)v;
@@ -355,13 +362,14 @@ public final class QslDesignerApp extends DosApp {
 			case "text_colour" -> textColour = (Byte)v;
 			case "picture" -> picture = (byte[])v;
 			case "picture_side" -> place = (Integer)v;
+			case "picture_opacity" -> opacity = (Integer)v;
 			case "back_header" -> header = (String)v;
 			case "back_layout" -> layout = (Integer)v;
 			case "back_line1" -> set(backLines, 0, (String)v);
 			case "back_line2" -> set(backLines, 1, (String)v);
 			default -> {}
 		}
-		return new QslCard.Design(call, lines, bg, border, style, callColour, textColour, picture, place, header, layout, backLines);
+		return new QslCard.Design(call, lines, bg, border, style, callColour, textColour, picture, place, header, layout, backLines, opacity, d.handwritten());
 	}
 
 	private static void set(List<String> lines, int index, String value) {
@@ -397,7 +405,21 @@ public final class QslDesignerApp extends DosApp {
 				List<String> styles = List.of(Dos.tr("qsl.border.0"), Dos.tr("qsl.border.1"), Dos.tr("qsl.border.2"), Dos.tr("qsl.border.3"));
 				showDialog(new DosPickDialog(Dos.tr("qsl.p." + name), "", styles, index -> change(i, index)));
 			}
-			case "picture_side" -> change(i, d.picturePlace() == QslCard.PICTURE_RIGHT ? QslCard.PICTURE_LEFT : QslCard.PICTURE_RIGHT);
+			case "picture_side" -> change(i, switch(d.picturePlace()) { // Left, right, behind the whole front (2026-11-21).
+				case QslCard.PICTURE_LEFT -> QslCard.PICTURE_RIGHT;
+				case QslCard.PICTURE_RIGHT -> QslCard.PICTURE_FULL;
+				default -> QslCard.PICTURE_LEFT;
+			});
+			case "picture_opacity" -> {
+				if(d.picturePlace() != QslCard.PICTURE_FULL) {
+					session.message(Dos.tr("qsl.opacity_needs_full"), true);
+					return;
+				}
+				List<String> levels = new ArrayList<>();
+				for(int level = 0; level <= 100; level += QslCard.OPACITY_STEP)
+					levels.add(level + "%");
+				showDialog(new DosPickDialog(Dos.tr("qsl.p." + name), Dos.tr("qsl.opacity_hint"), levels, index -> change(i, index * QslCard.OPACITY_STEP)));
+			}
 			case "back_layout" -> change(i, d.backLayout() == QslCard.BACK_TABLE ? QslCard.BACK_LINES_LAYOUT : QslCard.BACK_TABLE);
 			case "picture" -> showDialog(new DosFilePicker(session, Dos.tr("qsl.pick_picture"), ComputerFileFormats.IMAGE, file -> session.files().read(file, response -> {
 				if(!response.ok()) {
@@ -478,6 +500,14 @@ public final class QslDesignerApp extends DosApp {
 		if(page == Page.EDIT) {
 			if(key == GLFW.GLFW_KEY_DELETE && properties.selected() == 10 && editable()) {
 				change(10, new byte[0]);
+				return true;
+			}
+			int opacity = java.util.Arrays.asList(PROPERTIES).indexOf("picture_opacity");
+			if((key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) && properties.selected() == opacity && editable()
+					&& card.design().picturePlace() == QslCard.PICTURE_FULL) { // The slider: Left and Right, a step at a time.
+				int to = card.design().opacity() + (key == GLFW.GLFW_KEY_RIGHT ? QslCard.OPACITY_STEP : -QslCard.OPACITY_STEP);
+				if(to >= 0 && to <= 100)
+					change(opacity, to);
 				return true;
 			}
 			return properties.keyPressed(key);

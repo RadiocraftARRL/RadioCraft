@@ -98,4 +98,71 @@ class LogbookTest {
 		assertEquals(where, Logbook.Entry.fromTag(entry.toTag()).where());
 		assertEquals(Logbook.Where.UNKNOWN, Logbook.Entry.fromTag(new Logbook.Entry(0L, "", "W1AW", 14.2D, "USB", "59", "59", "").toTag()).where());
 	}
+
+	// -------------------- 2026-11-21: THE PLAYER'S OWN LOG --------------------
+
+	private static Logbook.Entry verified(long utc, String call, double mhz) {
+		return new Logbook.Entry(utc, "", call, mhz, "USB", "57", "", "", Logbook.Where.grid("JJ00"), Logbook.VERIFIED, "VOTA-0001", "");
+	}
+
+	@Test
+	void aQsoFoundVerifiedAgainIsOneLine() {
+		Logbook log = new Logbook(Logbook.PLAYER_MAX_ENTRIES);
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430, "K7ABC", 14.2D)));
+		assertEquals(Logbook.Logged.UNCHANGED, log.log(verified(NOV_4_1430 + 60_000L, "K7ABC", 14.21D)), "a minute later, the same QSO");
+		assertEquals(1, log.size());
+		// FT8 logs it too, with its reports: the line keeps what it had and gains nothing it already has.
+		Logbook.Entry typed = new Logbook.Entry(NOV_4_1430 + 120_000L, "", "K7ABC", 14.074D, "FT8", "-10", "-12", "FT8");
+		assertEquals(Logbook.Logged.MERGED, log.log(typed), "the notes were empty");
+		assertEquals("FT8", log.get(0).notes());
+		assertTrue(log.get(0).verified());
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430 + Logbook.SAME_CONTACT_MILLIS + 60_000L, "K7ABC", 14.2D)), "later: another contact");
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430, "K7ABC", 7.1D)), "another band: another contact");
+		assertEquals(Logbook.Logged.ADDED, log.log(verified(NOV_4_1430, "W1AW", 14.2D)), "another call");
+		assertEquals(4, log.size());
+	}
+
+	@Test
+	void theNewFieldsRoundTripAndOldFilesReadAsBefore() {
+		Logbook.Entry entry = verified(NOV_4_1430, "K7ABC", 14.2D).withFlags(Logbook.VERIFIED | Logbook.QSL_SENT);
+		Logbook.Entry back = Logbook.Entry.fromTag(entry.toTag());
+		assertEquals(entry, back);
+		assertTrue(back.verified() && back.qslSent());
+		assertEquals("VOTA-0001", back.myRef());
+		Logbook.Entry old = qso(NOV_4_1430, "W1AW");
+		assertEquals(0, Logbook.Entry.fromTag(old.toTag()).flags());
+		assertEquals("", Logbook.Entry.fromTag(old.toTag()).theirRef());
+	}
+
+	@Test
+	void anEditByHandKeepsWhatOnlyTheServerSets() {
+		Logbook.Entry server = verified(NOV_4_1430, "K7ABC", 14.2D);
+		Logbook.Entry notes = new Logbook.Entry(NOV_4_1430, "", "K7ABC", 14.2D, "USB", "57", "55", "Name Al", Logbook.Where.grid("JJ00"), 0, "", "");
+		Logbook.Entry kept = server.editedTo(notes);
+		assertTrue(kept.verified(), "still verified: only the notes changed");
+		assertEquals("VOTA-0001", kept.myRef());
+		assertEquals("Name Al", kept.notes());
+		Logbook.Entry otherCall = new Logbook.Entry(NOV_4_1430, "", "N0CALL", 14.2D, "USB", "57", "55", "", Logbook.Where.UNKNOWN, Logbook.VERIFIED, "VOTA-9", "");
+		Logbook.Entry changed = server.editedTo(otherCall);
+		assertTrue(!changed.verified() && changed.myRef().isEmpty(), "another call is another contact, typed by hand");
+	}
+
+	@Test
+	void aPlayersLogHoldsFourThousand() {
+		Logbook log = new Logbook(Logbook.PLAYER_MAX_ENTRIES);
+		for(int i = 0; i < Logbook.PLAYER_MAX_ENTRIES; i++)
+			assertTrue(log.add(qso(i * 1000L, "K" + i)));
+		assertEquals(Logbook.Logged.FULL, log.log(qso(1L << 40, "LAST")));
+		assertEquals(Logbook.PLAYER_MAX_ENTRIES, Logbook.fromTag(log.toTag(), Logbook.PLAYER_MAX_ENTRIES).size());
+		assertTrue(ComputerFileFormats.nbt(log.toTag()).length < 1_000_000, "one packet holds it");
+	}
+
+	@Test
+	void adifCarriesTheVotaReferences() {
+		Logbook log = new Logbook();
+		log.add(new Logbook.Entry(NOV_4_1430, "", "K7ABC", 14.2D, "USB", "59", "59", "", Logbook.Where.UNKNOWN, Logbook.QSL_SENT, "VOTA-0002", "VOTA-0007"));
+		String adif = log.adif("");
+		assertTrue(adif.contains("<SIG:4>VOTA") && adif.contains("<SIG_INFO:9>VOTA-0007"), adif);
+		assertTrue(adif.contains("<MY_SIG_INFO:9>VOTA-0002") && adif.contains("<QSL_SENT:1>Y"), adif);
+	}
 }

@@ -85,7 +85,11 @@ public final class QslArt {
 
 	public static byte[] front(QslCard card) {
 		QslCard.Design d = card.design();
+		byte ink = ink(d);
 		PixelCanvas c = new PixelCanvas(WIDTH, HEIGHT, d.background());
+		boolean behind = d.hasPicture() && d.picturePlace() == QslCard.PICTURE_FULL;
+		if(behind)
+			c.blit(behind(d.pictureView(), d.background(), d.opacity()), WIDTH, HEIGHT, 0, 0);
 		switch(d.borderStyle()) {
 			case QslCard.BORDER_THIN -> c.rect(2, 2, WIDTH - 4, HEIGHT - 4, 1, d.border());
 			case QslCard.BORDER_DOUBLE -> {
@@ -96,7 +100,7 @@ public final class QslArt {
 			default -> {}
 		}
 		String call = d.call().isEmpty() ? card.fill().from() : d.call();
-		byte callColour = d.call().isEmpty() ? INK : d.callColour();
+		byte callColour = d.call().isEmpty() ? ink : d.callColour();
 		if(!call.isEmpty()) {
 			int scale = PixelCanvas.scaleToFit(call, WIDTH - 16, 4);
 			c.centred(0, WIDTH, 8 + (4 - scale) * 2, call, scale, callColour);
@@ -104,7 +108,7 @@ public final class QslArt {
 		else
 			c.dots(32, 26, 64, BLANK_LINE); // Room to write a callsign in.
 		int textLeft = 8, textRight = WIDTH - 8;
-		if(d.hasPicture()) {
+		if(d.hasPicture() && !behind) {
 			int px = d.picturePlace() == QslCard.PICTURE_RIGHT ? WIDTH - 8 - QslCard.PICTURE_W : 8;
 			c.blit(d.pictureView(), QslCard.PICTURE_W, QslCard.PICTURE_H, px, 36);
 			c.rect(px - 1, 35, QslCard.PICTURE_W + 2, QslCard.PICTURE_H + 2, 1, d.border());
@@ -126,7 +130,8 @@ public final class QslArt {
 	public static byte[] back(QslCard card) {
 		QslCard.Design d = card.design();
 		QslCard.Fill f = card.fill();
-		PixelCanvas c = new PixelCanvas(WIDTH, HEIGHT, PAPER);
+		byte ink = ink(d);
+		PixelCanvas c = new PixelCanvas(WIDTH, HEIGHT, d.handwritten() ? PixelCanvas.WHITE : PAPER);
 		c.rect(1, 1, WIDTH - 2, HEIGHT - 2, 1, d.border());
 		c.text(5, 4, PixelCanvas.fit(d.backHeader(), 76, 1), 1, PRINT);
 		String from = card.from();
@@ -134,18 +139,18 @@ public final class QslArt {
 		int deX = WIDTH - 5 - PixelFont.width(de, 1);
 		c.text(deX, 4, "DE", 1, PRINT);
 		if(!from.isEmpty())
-			c.text(deX + 12, 4, from, 1, d.call().isEmpty() ? INK : PRINT);
+			c.text(deX + 12, 4, from, 1, d.call().isEmpty() ? ink : PRINT);
 		c.text(5, 13, "TO RADIO", 1, PRINT);
-		field(c, 40, 13, 82, f.to());
+		field(c, 40, 13, 82, f.to(), ink);
 		String date = f.utc() == 0L ? "" : DATE.format(Instant.ofEpochMilli(f.utc()));
 		String utc = f.utc() == 0L ? "" : TIME.format(Instant.ofEpochMilli(f.utc()));
 		if(d.backLayout() == QslCard.BACK_LINES_LAYOUT) {
-			labelled(c, 5, 22, "DATE", date);
-			labelled(c, 66, 22, "UTC", utc);
-			labelled(c, 5, 30, "BAND", f.band());
-			labelled(c, 66, 30, "MHZ", f.frequency());
-			labelled(c, 5, 38, "MODE", f.mode());
-			labelled(c, 66, 38, "RST", f.report());
+			labelled(c, 5, 22, "DATE", date, ink);
+			labelled(c, 66, 22, "UTC", utc, ink);
+			labelled(c, 5, 30, "BAND", f.band(), ink);
+			labelled(c, 66, 30, "MHZ", f.frequency(), ink);
+			labelled(c, 5, 38, "MODE", f.mode(), ink);
+			labelled(c, 66, 38, "RST", f.report(), ink);
 		}
 		else {
 			int x0 = 5, w = 118, cell = w / 3;
@@ -158,7 +163,7 @@ public final class QslArt {
 			for(int i = 0; i < 6; i++) {
 				int cx = x0 + (i % 3) * cell, cy = i < 3 ? 22 : 34;
 				c.text(cx + 2, cy, labels[i], 1, PixelCanvas.GREY);
-				c.text(cx + 2, cy + 6, PixelCanvas.fit(values[i], cell - 3, 1), 1, INK);
+				c.text(cx + 2, cy + 6, PixelCanvas.fit(values[i], cell - 3, 1), 1, ink);
 			}
 		}
 		c.text(5, 50, "NOTES", 1, PRINT);
@@ -168,7 +173,7 @@ public final class QslArt {
 			c.dots(27, 62, WIDTH - 32, BLANK_LINE);
 		}
 		for(int i = 0; i < notes.size(); i++)
-			c.text(27, 50 + i * 7, notes.get(i), 1, INK);
+			c.text(27, 50 + i * 7, notes.get(i), 1, ink);
 		List<String> lines = d.backLines();
 		if(!lines.isEmpty())
 			c.text(5, 66, PixelCanvas.fit(lines.get(0), WIDTH - 10, 1), 1, PRINT);
@@ -176,8 +181,8 @@ public final class QslArt {
 			c.text(5, 73, PixelCanvas.fit(lines.get(1), 60, 1), 1, PRINT);
 		if(f.signed() && !f.signer().isEmpty()) {
 			String sig = PixelCanvas.fit(f.signer().toUpperCase(Locale.ROOT), 56, 1);
-			c.text(WIDTH - 5 - PixelFont.width(sig, 1), 73, sig, 1, INK);
-			c.hline(WIDTH - 62, 79 - 1, 57, INK);
+			c.text(WIDTH - 5 - PixelFont.width(sig, 1), 73, sig, 1, ink);
+			c.hline(WIDTH - 62, 79 - 1, 57, ink);
 		}
 		else
 			c.dots(WIDTH - 62, 78, 57, BLANK_LINE);
@@ -186,16 +191,42 @@ public final class QslArt {
 		return c.pixels();
 	}
 
-	private static void field(PixelCanvas c, int x, int y, int w, String value) {
+	private static void field(PixelCanvas c, int x, int y, int w, String value, byte ink) {
 		if(value.isEmpty())
 			c.dots(x, y + 5, w, BLANK_LINE);
 		else
-			c.text(x, y, PixelCanvas.fit(value, w, 1), 1, INK);
+			c.text(x, y, PixelCanvas.fit(value, w, 1), 1, ink);
 	}
 
-	private static void labelled(PixelCanvas c, int x, int y, String label, String value) {
+	private static void labelled(PixelCanvas c, int x, int y, String label, String value, byte ink) {
 		c.text(x, y, label, 1, PRINT);
-		field(c, x + 20, y, 36, value);
+		field(c, x + 20, y, 36, value, ink);
+	}
+
+	/** What is written by hand on a card of {@code d}: blue ink, or pencil (black) on a hand-written card. */
+	static byte ink(QslCard.Design d) {
+		return d.handwritten() ? PRINT : INK;
+	}
+
+	/** 4 x 4 ordered dither thresholds (Bayer), sixteenths. */
+	private static final int[] BAYER = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+
+	/**
+	 * A card's picture spread behind its whole front (2026-11-21), {@code opacity} percent of it showing: each pixel the
+	 * picture's (stretched from {@link QslCard#PICTURE_W} x {@link QslCard#PICTURE_H}) or the background colour, by an
+	 * ordered dither, so a faint picture is a fine halftone under the text, the way a printed card's photo is. No
+	 * palette is needed: map colours cannot be mixed, only interleaved.
+	 */
+	public static byte[] behind(byte[] picture, byte background, int opacity) {
+		byte[] out = new byte[WIDTH * HEIGHT];
+		int level = Math.round(Math.max(0, Math.min(100, opacity)) * 16 / 100.0F);
+		for(int y = 0; y < HEIGHT; y++)
+			for(int x = 0; x < WIDTH; x++) {
+				int px = x * QslCard.PICTURE_W / WIDTH, py = y * QslCard.PICTURE_H / HEIGHT;
+				boolean shows = BAYER[(y & 3) * 4 + (x & 3)] < level;
+				out[y * WIDTH + x] = shows ? picture[py * QslCard.PICTURE_W + px] : background;
+			}
+		return out;
 	}
 
 	static List<String> wrap(String text, int width, int lines) {

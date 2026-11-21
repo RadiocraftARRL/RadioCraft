@@ -36,16 +36,32 @@ import java.util.Locale;
  * deletes one, F6 fills a new contact from a station a wired radio heard lately (call, frequency, mode and a report),
  * F3 opens another log, F4 starts a new one, F7 writes the log out as an ADIF file ({@code .ADI}) for real logging
  * programs. Opens {@code LOGBOOK.LOG} to start.
+ * <p>
+ * 2026-11-21: it opens the player's <b>own log</b> to start (kept by the server, the one the Logbook item shows and
+ * verified contacts go in by themselves): every change goes to the server, and the log is read again when it changes
+ * elsewhere (looked at every few seconds). F3 still opens a log file, F8 goes back to the player's own. F5 fills out a
+ * QSL card for the contact picked from one of the QSL Designer's templates and prints it on the scanner. The column
+ * after the grid marks a contact the server verified (V) and one a QSL card went out for (Q); VOTA references show
+ * before the notes.
  */
 public final class LogbookApp extends DosApp {
 
 	public static final String DEFAULT_FILE = "LOGBOOK.LOG";
 	private static final int LIST_ROW = 3, LIST_ROWS = 19;
 
+	/** How often the player's own log is looked at for changes made elsewhere. */
+	private static final long POLL_MS = 4000L;
+
 	private Logbook log = new Logbook();
 	private String fileName = DEFAULT_FILE;
 	private final DosList list = new DosList();
 	private boolean loaded = false;
+	/** Showing the player's own log, not a file. */
+	private boolean mine = false;
+	private int version = -1;
+	private String ref = "";
+	private long lastPoll = 0L;
+	private boolean polling = false;
 
 	public LogbookApp(ComputerSession session, ComputerApp app) {
 		super(session, app);
@@ -53,6 +69,7 @@ public final class LogbookApp extends DosApp {
 		setMenuBar(new DosMenuBar(List.of( // 2026-11-12: each item does what its key does.
 				new DosMenuBar.Menu(Dos.tr("menu.file"), List.of(
 						item("menu.logbook.new_log", "F4", GLFW.GLFW_KEY_F4).when(() -> loaded),
+						item("menu.logbook.my_log", "F8", GLFW.GLFW_KEY_F8).when(() -> loaded && !mine),
 						item("menu.logbook.open_log", "F3", GLFW.GLFW_KEY_F3).when(() -> loaded),
 						item("menu.logbook.export", "F7", GLFW.GLFW_KEY_F7).when(() -> loaded),
 						item("menu.exit", "Esc", GLFW.GLFW_KEY_ESCAPE))),
@@ -60,12 +77,13 @@ public final class LogbookApp extends DosApp {
 						item("menu.logbook.add", "Ins", GLFW.GLFW_KEY_INSERT).when(() -> loaded),
 						item("menu.logbook.from_radio", "F6", GLFW.GLFW_KEY_F6).when(() -> loaded),
 						item("menu.logbook.edit", "Enter", () -> edit(list.selected())).when(() -> loaded && list.selected() >= 0),
+						item("menu.logbook.qsl", "F5", GLFW.GLFW_KEY_F5).when(() -> loaded && list.selected() >= 0),
 						item("menu.delete", "Del", GLFW.GLFW_KEY_DELETE).when(() -> loaded && list.selected() >= 0))))));
 	}
 
 	@Override
 	public void opened() {
-		load(DEFAULT_FILE, true);
+		loadMine(-1);
 	}
 
 	@Override
@@ -76,8 +94,72 @@ public final class LogbookApp extends DosApp {
 	/** FT8 logged a contact into a log file (computer batch 3B): if it is the one open, read it again. */
 	@Override
 	public void event(String kind, CompoundTag data) {
-		if(kind.equals("reload") && loaded && data.getString("file").equals(fileName))
+		if(!kind.equals("reload") || !loaded)
+			return;
+		if(mine && data.getString("file").isEmpty())
+			loadMine(list.selected());
+		else if(!mine && data.getString("file").equals(fileName))
 			load(fileName, true);
+	}
+
+	// -------------------- THE PLAYER'S OWN LOG --------------------
+
+	/** Reads the player's own log from the server, keeping row {@code select} picked (-1: the newest). */
+	private void loadMine(int select) {
+		session.app(app, "mine", new CompoundTag(), response -> {
+			if(!response.ok()) {
+				showError(response);
+				return;
+			}
+			CompoundTag data = response.data();
+			int capacity = Math.max(1, data.getInt("capacity"));
+			CompoundTag tag = ComputerFileFormats.nbt(data.getByteArray("log"));
+			log = tag == null ? new Logbook(capacity) : Logbook.fromTag(tag, capacity);
+			version = data.getInt("version");
+			ref = data.getString("ref");
+			boolean first = !mine || !loaded;
+			mine = true;
+			loaded = true;
+			rebuild();
+			list.select(select >= 0 && select < log.size() ? select : log.size() - 1);
+			int unseen = data.getInt("unseen");
+			if(unseen > 0)
+				session.message(Dos.tr("logbook.new_since", unseen), false);
+			else if(first)
+				session.message(Dos.tr("logbook.opened_mine", log.size()), false);
+		});
+	}
+
+	/** Looks every few seconds whether the player's own log changed elsewhere (a contact went in, the Logbook item). */
+	private void poll(long now) {
+		if(!mine || !loaded || polling || hasDialog() || now - lastPoll < POLL_MS)
+			return;
+		lastPoll = now;
+		polling = true;
+		session.app(app, "mine.version", new CompoundTag(), response -> {
+			polling = false;
+			if(response.ok() && response.data().getInt("version") != version)
+				loadMine(list.selected());
+		});
+	}
+
+	/** Sends a change of the player's own log; reads it again after (the server's copy is the log). */
+	private void sendMine(String action, int index, Logbook.Entry old, Logbook.Entry entry) {
+		CompoundTag data = new CompoundTag();
+		data.putInt("index", index);
+		if(old != null)
+			data.put("old", old.toTag());
+		if(entry != null)
+			data.put("entry", entry.toTag());
+		session.app(app, action, data, response -> {
+			if(!response.ok()) {
+				if("log_changed".equals(response.error()))
+					session.message(Dos.tr("logbook.changed"), true);
+				else
+					showError(response);
+			}
+			loadMine(index);
+		});
 	}
 
 	// -------------------- THE FILE --------------------
@@ -88,6 +170,7 @@ public final class LogbookApp extends DosApp {
 			if(!response.ok()) {
 				if(missingIsNew && "not_found".equals(response.error())) {
 					log = new Logbook();
+					mine = false;
 					fileName = ComputerStorage.normalise(name);
 					loaded = true;
 					rebuild();
@@ -103,6 +186,7 @@ public final class LogbookApp extends DosApp {
 			}
 			log = Logbook.fromTag(tag);
 			fileName = ComputerStorage.normalise(name);
+			mine = false;
 			loaded = true;
 			rebuild();
 			list.select(log.size() - 1);
@@ -125,11 +209,26 @@ public final class LogbookApp extends DosApp {
 		list.setItems(lines);
 	}
 
-	/** One contact as a list row: date, UTC, call, MHz, mode, sent, received, notes. */
+	/** One contact as a list row: date, UTC, call, MHz, mode, sent, received, grid, marks, VOTA references and notes. */
 	private static String line(Logbook.Entry entry) {
-		return String.format(Locale.ROOT, "%-10s %-4s %-10s %10s %-5s %-4s %-4s %-4s %s", entry.date(), entry.time(), entry.call(),
+		return String.format(Locale.ROOT, "%-10s %-4s %-10s %10s %-5s %-4s %-4s %-4s %-2s %s", entry.date(), entry.time(), entry.call(),
 				entry.frequencyMhz() > 0.0D ? FrequencyList.mhz(entry.frequencyMhz()) : "", entry.mode(), entry.rstSent(), entry.rstReceived(),
-				entry.where().grid(), entry.notes());
+				entry.where().grid(), marks(entry), refs(entry) + entry.notes());
+	}
+
+	/** "V" verified by the server, "Q" a QSL card sent. */
+	public static String marks(Logbook.Entry entry) {
+		return (entry.verified() ? "V" : "") + (entry.qslSent() ? "Q" : "");
+	}
+
+	/** "[VOTA-0042] " when the other station was in a village, "[@VOTA-0007] " when this one was; "" if neither. */
+	public static String refs(Logbook.Entry entry) {
+		String out = "";
+		if(!entry.theirRef().isEmpty())
+			out += "[" + entry.theirRef() + "] ";
+		if(!entry.myRef().isEmpty())
+			out += "[@" + entry.myRef() + "] ";
+		return out;
 	}
 
 	// -------------------- CONTACTS --------------------
@@ -161,10 +260,19 @@ public final class LogbookApp extends DosApp {
 				return Dos.tr("logbook.bad_grid");
 			// A grid typed over the one the station's position gave starts afresh (computer batch 3C: the Awards' biome).
 			Logbook.Where where = grid.equals(entry.where().grid()) ? entry.where() : Logbook.Where.grid(grid);
-			Logbook.Entry made = new Logbook.Entry(utc, entry.gameTime(), call, mhz, values.get(4), values.get(5), values.get(6), values.get(8), where);
+			Logbook.Entry made = new Logbook.Entry(utc, entry.gameTime(), call, mhz, values.get(4), values.get(5), values.get(6), values.get(8), where,
+					entry.flags(), entry.myRef(), entry.theirRef());
+			if(mine) {
+				if(index < 0 && log.size() >= log.capacity())
+					return Dos.tr("logbook.full_mine", log.capacity());
+				int before = log.countWith(made.call()) - (index >= 0 && log.get(index).call().equals(made.call()) ? 1 : 0);
+				sendMine(index < 0 ? "mine.add" : "mine.edit", index, index < 0 ? null : log.get(index), made);
+				session.message(before > 0 ? Dos.tr("logbook.worked_before", made.call(), before) : Dos.tr("logbook.logged", made.call()), false);
+				return null;
+			}
 			if(index < 0) {
 				if(!log.add(made))
-					return Dos.tr("logbook.full", Logbook.MAX_ENTRIES);
+					return Dos.tr("logbook.full", log.capacity());
 			}
 			else
 				log.set(index, made);
@@ -199,6 +307,10 @@ public final class LogbookApp extends DosApp {
 			return;
 		Logbook.Entry entry = log.get(index);
 		showDialog(DosDialog.confirm(Dos.tr("logbook.delete_title"), Dos.tr("logbook.delete", entry.call(), entry.date()), () -> {
+			if(mine) {
+				sendMine("mine.remove", index, entry, null);
+				return;
+			}
 			log.remove(index);
 			rebuild();
 			save();
@@ -237,6 +349,52 @@ public final class LogbookApp extends DosApp {
 		});
 	}
 
+	/** F5: a QSL card for the contact picked, from a template the player picks, printed on the scanner. */
+	private void fillQsl() {
+		int index = list.selected();
+		if(index < 0 || index >= log.size())
+			return;
+		Logbook.Entry entry = log.get(index);
+		session.app(app, "qsl.templates", new CompoundTag(), response -> {
+			if(!response.ok()) {
+				showError(response);
+				return;
+			}
+			ListTag templates = response.data().getList("templates", Tag.TAG_COMPOUND);
+			if(templates.isEmpty()) {
+				session.message(Dos.tr("logbook.qsl_no_templates"), true);
+				return;
+			}
+			List<String> lines = new ArrayList<>();
+			for(int i = 0; i < templates.size(); i++) {
+				CompoundTag t = templates.getCompound(i);
+				lines.add(String.format(Locale.ROOT, "%-12s %s", t.getString("name"), t.getString("call").isEmpty() ? Dos.tr("logbook.qsl_any_call") : t.getString("call")));
+			}
+			showDialog(new DosPickDialog(Dos.tr("logbook.qsl_title"), Dos.tr("logbook.qsl_hint", entry.call()), lines, picked -> {
+				CompoundTag data = new CompoundTag();
+				data.putString("name", templates.getCompound(picked).getString("name"));
+				data.put("entry", entry.toTag());
+				data.putInt("index", index);
+				data.putBoolean("mine", mine);
+				session.app(app, "qsl.fill", data, printed -> {
+					if(!printed.ok()) {
+						showError(printed);
+						return;
+					}
+					session.message(Dos.tr("logbook.qsl_printed", entry.call()), false);
+					if(mine)
+						loadMine(index);
+					else if(!entry.qslSent()) { // A log file: marked here and saved.
+						log.set(index, entry.withFlags(entry.flags() | Logbook.QSL_SENT));
+						rebuild();
+						list.select(index);
+						save();
+					}
+				});
+			}));
+		});
+	}
+
 	private static String ago(long seconds) {
 		return seconds < 90 ? Dos.tr("logbook.ago_s", seconds) : Dos.tr("logbook.ago_m", Math.round(seconds / 60.0D));
 	}
@@ -262,6 +420,7 @@ public final class LogbookApp extends DosApp {
 				}
 				log = new Logbook();
 				fileName = name;
+				mine = false;
 				rebuild();
 				save();
 				session.message(Dos.tr("logbook.created", name), false);
@@ -273,11 +432,13 @@ public final class LogbookApp extends DosApp {
 
 	@Override
 	public void render(TextGrid g, long now) {
-		Dos.frame(g, Dos.tr("logbook.title", fileName), Dos.tr("logbook.keys"));
+		poll(now);
+		String title = !mine ? fileName : ref.isEmpty() ? Dos.tr("logbook.my_log") : Dos.tr("logbook.my_log_at", ref);
+		Dos.frame(g, Dos.tr("logbook.title", title), Dos.tr("logbook.keys"));
 		int bg = DosColours.BODY_BG;
-		g.put(1, 1, String.format(Locale.ROOT, "%-10s %-4s %-10s %10s %-5s %-4s %-4s %-4s %s", Dos.tr("logbook.col.date"), Dos.tr("logbook.col.utc"),
+		g.put(1, 1, String.format(Locale.ROOT, "%-10s %-4s %-10s %10s %-5s %-4s %-4s %-4s %-2s %s", Dos.tr("logbook.col.date"), Dos.tr("logbook.col.utc"),
 				Dos.tr("logbook.col.call"), Dos.tr("logbook.col.mhz"), Dos.tr("logbook.col.mode"), Dos.tr("logbook.col.sent"), Dos.tr("logbook.col.rcvd"),
-				Dos.tr("logbook.col.grid"), Dos.tr("logbook.col.notes")), DosColours.YELLOW, bg);
+				Dos.tr("logbook.col.grid"), "", Dos.tr("logbook.col.notes")), DosColours.YELLOW, bg);
 		g.hline(1, 2, TextGrid.COLS - 2, TextGrid.H, DosColours.BODY_FG, bg);
 		if(!loaded)
 			g.put(2, LIST_ROW, Dos.tr("files.reading"), DosColours.TEXT_FG, bg);
@@ -286,7 +447,7 @@ public final class LogbookApp extends DosApp {
 		else
 			list.render(g, 1, LIST_ROW, TextGrid.COLS - 2, LIST_ROWS, DosColours.TEXT_FG, bg, !hasDialog());
 		String message = session.message();
-		String status = Dos.tr("logbook.status", log.size(), Logbook.MAX_ENTRIES);
+		String status = Dos.tr("logbook.status", log.size(), log.capacity());
 		g.putField(0, 23, " " + (message.isEmpty() ? status : message), TextGrid.COLS,
 				!message.isEmpty() && session.messageIsError() ? DosColours.RED : DosColours.BLACK, DosColours.LIGHT_GREY);
 	}
@@ -302,6 +463,11 @@ public final class LogbookApp extends DosApp {
 			case GLFW.GLFW_KEY_DELETE -> delete();
 			case GLFW.GLFW_KEY_F3 -> showDialog(new DosFilePicker(session, Dos.tr("logbook.open_title"), ComputerFileFormats.LOG, name -> load(name, false)));
 			case GLFW.GLFW_KEY_F4 -> newLog();
+			case GLFW.GLFW_KEY_F5 -> fillQsl();
+			case GLFW.GLFW_KEY_F8 -> {
+				if(!mine)
+					loadMine(-1);
+			}
 			case GLFW.GLFW_KEY_F6 -> fromRadio();
 			case GLFW.GLFW_KEY_F7 -> exportAdif();
 			default -> {

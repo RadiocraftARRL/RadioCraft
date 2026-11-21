@@ -224,6 +224,13 @@ keeps the history).
 - [x] Test LAN RELAY and LAN EMAIL (usernames, relay server, mail)
 - [x] Test the plain paper prints (DISTRESS map, Awards certificate, pictures)
 
+- [ ] Test your own log (2026-11-21): make a two-way contact with another player, and check it lands in both logs by itself (call, MHz, mode, both reports, grid/biome/distance). The computer's LOGBOOK opens your log ("My log", V marks verified contacts); an edit or delete in the program shows in the Logbook item and the other way round, within a few seconds. F3 opens a .LOG file, and F8 comes back to your log. FT8 and Net Control contacts go into your log. The Awards count it. With `auto_log` off, contacts stay out of the log.
+- [ ] Test the Logbook item (2026-11-21): placeholder texture. Check the recipe (book and quill + orange dye, burnt orange cover). The first right click makes it yours (tooltip "Log of ..."). Check the ruled pages (arrows and scroll), picking a row (notes, where), Add/Edit (form, Enter and Esc), Delete (click twice), and Write QSL with a blank card in your inventory. A friend holding it can only read it. While you carry it, each new contact plays a page turn and shows an action-bar line. Check "N new contacts since you last looked". Check the layout at GUI scale 3 and on a small window.
+- [ ] Test Fill out QSL card (2026-11-21): in LOGBOOK, pick a contact, then Edit menu > Fill out QSL card (F5), then a template. The card prints filled in and unsigned, on paper, photo paper or an empty map. Check the errors for no scanner, an empty tray and no templates. The contact gets a Q.
+- [ ] Test hand-written QSL cards (2026-11-21): the recipe (paper + ink sac gives 4), the name "Hand-written QSL Card", white with a thin black border, a dotted line for your call, written in black (no blue ink), the fill-in screen asks for your call, and they go in the album.
+- [ ] Test the QSL background (2026-11-21): set Picture side to "behind the card", then Opacity (Left/Right slider and the picker, 0 to 100%). Check the dithered photo under the text in the preview, in the hand, in a frame, on a print and over fax.
+- [ ] Check the Scanner/Printer's new name (2026-11-21) in JEI, the tooltip and the guide.
+
 ## Fire alarms and SCADA
 
 - [x] Test the fire alarm controller (RC-704 model, terminal event screen, SILENCE, ack, log, printing reports, buzzer range)
@@ -279,6 +286,8 @@ keeps the history).
 - [ ] Test radios on Sable ships (`./gradlew runClient -PwithSable`; station works aboard, signal follows the ship, screens stay open, yagi/DF/APRS/microwave/ADS-B aboard)
 - [ ] Test the guide on first join and the creative tab (released items, no dev tiles, number-word search)
 - [ ] Test block drops (pickaxe, by hand, two-block items, passthrough, charger)
+
+- [ ] Test Villages on the Air (2026-11-21): walking into a village shows "Villages on the Air: VOTA-0001" on the action bar, and a second village gets the next number. Two contacts with different stations from inside a village in one game day activate it (chat line, advancements). Contacts carry the reference in both logs (LOGBOOK and the Logbook) and in ADIF (SIG/MY_SIG). Check `/radiocraft vota` and `/radiocraft vota list`, the hunter, activator and ten-village advancements, and that `vota_contacts` and `vota_enabled` work. Check a shack on a hill just outside the village counts.
 
 ## Another Weather Mod
 

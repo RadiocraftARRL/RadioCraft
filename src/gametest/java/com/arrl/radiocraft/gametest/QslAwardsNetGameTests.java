@@ -230,12 +230,13 @@ public class QslAwardsNetGameTests {
 
 	// -------------------- NET CONTROL AND AWARDS --------------------
 
-	/** The net report prints on the scanner as a book; closing with "log" puts every check-in in LOGBOOK.LOG. */
+	/** The net report prints on the scanner as a book; closing with "log" puts every check-in in the net control's own log. */
 	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
 	public static void netReportPrintsAndCheckInsAreLogged(GameTestHelper helper) {
 		RadioComputerBlockEntity computer = computer(helper, ComputerApps.NET_CONTROL);
 		ScannerBlockEntity scanner = scanner(helper);
 		FakePlayer player = player(helper, "net");
+		com.arrl.radiocraft.common.logbook.PlayerLogs.of(helper.getLevel().getServer(), player.getUUID()).clear();
 		NetLog net = new NetLog();
 		net.setup("Tuesday Net", "147.180", "FM", "W1BTR");
 		net.open(System.currentTimeMillis());
@@ -251,7 +252,7 @@ public class QslAwardsNetGameTests {
 		data.put("net", net.toTag());
 		CompoundTag logged = app(computer, player, ComputerApps.NET_CONTROL, "log", data);
 		helper.assertTrue(logged.getCompound("data").getInt("logged") == 2, "logged " + logged);
-		Logbook log = Logbook.fromTag(computer.files().readNbt(LogbookHandler.LOG_FILE));
+		Logbook log = com.arrl.radiocraft.common.logbook.PlayerLogs.of(helper.getLevel().getServer(), player.getUUID()).log(); // The net control's own log (2026-11-21).
 		helper.assertTrue(log.size() == 2 && log.countWith("K2XYZ") == 1 && log.get(0).mode().equals("FM"), "the log has " + log.entries());
 		helper.succeed();
 	}
@@ -266,7 +267,10 @@ public class QslAwardsNetGameTests {
 		log.add(new Logbook.Entry(1L, "D1 2200", "A1A", 14.2D, "USB", "59", "59", "", Logbook.Where.grid("JJ00")));
 		log.add(new Logbook.Entry(2L, "D1 2300", "B2B", 7.1D, "CW", "599", "599", ""));
 		log.add(new Logbook.Entry(3L, "D1 1200", "C3C", 3.6D, "FT8", "-10", "-12", "", new Logbook.Where("", "minecraft:the_nether", "", -1)));
-		computer.files().writeNbt(LogbookHandler.LOG_FILE, log.toTag());
+		com.arrl.radiocraft.common.logbook.PlayerLogs mine = com.arrl.radiocraft.common.logbook.PlayerLogs.of(helper.getLevel().getServer(), player.getUUID());
+		mine.clear(); // The Awards read the player's own log (2026-11-21).
+		for(Logbook.Entry entry : log.entries())
+			mine.addByHand(entry);
 		CompoundTag status = app(computer, player, ComputerApps.AWARDS, "status", new CompoundTag()).getCompound("data");
 		ListTag awards = status.getList("awards", Tag.TAG_COMPOUND);
 		CompoundTag bands = null, dims = null, biomes = null;

@@ -30,6 +30,14 @@ public final class Logbook {
 
 	/** Most contacts one log file holds (well within a file's 256K). */
 	public static final int MAX_ENTRIES = 2000;
+	/** Most contacts a player's own log holds (2026-11-21, {@code PlayerLogs}: kept by the server, not in a file). */
+	public static final int PLAYER_MAX_ENTRIES = 4000;
+	/** {@link Entry#flags}: the server logged it from a verified two-way contact (never set by hand). */
+	public static final int VERIFIED = 1;
+	/** {@link Entry#flags}: a QSL card was printed or written for it. */
+	public static final int QSL_SENT = 2;
+	/** Longest VOTA reference kept ("VOTA-0042"). */
+	public static final int REF_MAX = 12;
 	public static final int CALL_MAX = 12, MODE_MAX = 8, RST_MAX = 3, NOTES_MAX = 120;
 
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT).withZone(ZoneOffset.UTC);
@@ -123,17 +131,29 @@ public final class Logbook {
 	 * @param rstReceived  The report received.
 	 * @param notes        Name, place, anything else.
 	 * @param where        Where the other station was, as far as is known (computer batch 3C).
+	 * @param flags        {@link #VERIFIED}, {@link #QSL_SENT} (2026-11-21).
+	 * @param myRef        The VOTA village this station was in ("VOTA-0042"), or "".
+	 * @param theirRef     The VOTA village the other station was in, or "".
 	 */
 	public record Entry(long utcMillis, String gameTime, String call, double frequencyMhz, String mode, String rstSent, String rstReceived, String notes,
-			Where where) {
+			Where where, int flags, String myRef, String theirRef) {
 
 		/** A contact with nothing known of where the other station was. */
 		public Entry(long utcMillis, String gameTime, String call, double frequencyMhz, String mode, String rstSent, String rstReceived, String notes) {
 			this(utcMillis, gameTime, call, frequencyMhz, mode, rstSent, rstReceived, notes, Where.UNKNOWN);
 		}
 
+		/** A contact logged by hand or by a program: not verified, no VOTA references. */
+		public Entry(long utcMillis, String gameTime, String call, double frequencyMhz, String mode, String rstSent, String rstReceived, String notes,
+				Where where) {
+			this(utcMillis, gameTime, call, frequencyMhz, mode, rstSent, rstReceived, notes, where, 0, "", "");
+		}
+
 		public Entry {
 			where = where == null ? Where.UNKNOWN : where;
+			flags &= VERIFIED | QSL_SENT;
+			myRef = cut(ascii(myRef).toUpperCase(Locale.ROOT).replace(" ", ""), REF_MAX);
+			theirRef = cut(ascii(theirRef).toUpperCase(Locale.ROOT).replace(" ", ""), REF_MAX);
 			gameTime = cut(ascii(gameTime), 16);
 			call = cut(ascii(call).toUpperCase(Locale.ROOT).replace(" ", ""), CALL_MAX);
 			frequencyMhz = Double.isFinite(frequencyMhz) && frequencyMhz > 0.0D ? Math.min(frequencyMhz, 300_000.0D) : 0.0D;
@@ -155,18 +175,49 @@ public final class Logbook {
 			tag.putString("notes", notes);
 			if(where.known())
 				tag.put("where", where.toTag());
+			if(flags != 0)
+				tag.putByte("flags", (byte)flags);
+			if(!myRef.isEmpty())
+				tag.putString("myRef", myRef);
+			if(!theirRef.isEmpty())
+				tag.putString("ref", theirRef);
 			return tag;
 		}
 
 		public static Entry fromTag(CompoundTag tag) {
 			return new Entry(tag.getLong("utc"), tag.getString("game"), tag.getString("call"), tag.getDouble("mhz"), tag.getString("mode"),
 					tag.getString("sent"), tag.getString("rcvd"), tag.getString("notes"),
-					tag.contains("where", Tag.TAG_COMPOUND) ? Where.fromTag(tag.getCompound("where")) : Where.UNKNOWN);
+					tag.contains("where", Tag.TAG_COMPOUND) ? Where.fromTag(tag.getCompound("where")) : Where.UNKNOWN,
+					tag.getByte("flags"), tag.getString("myRef"), tag.getString("ref"));
 		}
 
 		/** This contact with {@code where} instead. */
 		public Entry withWhere(Where where) {
-			return new Entry(utcMillis, gameTime, call, frequencyMhz, mode, rstSent, rstReceived, notes, where);
+			return new Entry(utcMillis, gameTime, call, frequencyMhz, mode, rstSent, rstReceived, notes, where, flags, myRef, theirRef);
+		}
+
+		/** This contact with {@code flags} instead. */
+		public Entry withFlags(int flags) {
+			return new Entry(utcMillis, gameTime, call, frequencyMhz, mode, rstSent, rstReceived, notes, where, flags, myRef, theirRef);
+		}
+
+		/**
+		 * This contact as edited by hand to {@code edited}: what was typed, keeping what a hand cannot set (whether the
+		 * server verified it, the VOTA references) unless the call, time or band changed, which makes it another contact.
+		 */
+		public Entry editedTo(Entry edited) {
+			boolean same = edited.call.equals(call) && edited.utcMillis == utcMillis && edited.band().equals(band());
+			int kept = same ? flags & VERIFIED : 0;
+			return new Entry(edited.utcMillis, edited.gameTime, edited.call, edited.frequencyMhz, edited.mode, edited.rstSent, edited.rstReceived,
+					edited.notes, edited.where, kept | edited.flags & QSL_SENT, same ? myRef : "", same ? theirRef : "");
+		}
+
+		public boolean verified() {
+			return (flags & VERIFIED) != 0;
+		}
+
+		public boolean qslSent() {
+			return (flags & QSL_SENT) != 0;
 		}
 
 		/** "2026-11-04". */
@@ -186,6 +237,22 @@ public final class Logbook {
 	}
 
 	private final List<Entry> entries = new ArrayList<>();
+	private final int capacity;
+
+	/** A log file's log: at most {@link #MAX_ENTRIES}. */
+	public Logbook() {
+		this(MAX_ENTRIES);
+	}
+
+	/** A log of at most {@code capacity} contacts. */
+	public Logbook(int capacity) {
+		this.capacity = Math.max(1, capacity);
+	}
+
+	/** Most contacts it holds. */
+	public int capacity() {
+		return capacity;
+	}
 
 	public List<Entry> entries() {
 		return Collections.unmodifiableList(entries);
@@ -201,7 +268,7 @@ public final class Logbook {
 
 	/** Adds a contact in time order (the newest last); false if the log is full. */
 	public boolean add(Entry entry) {
-		if(entries.size() >= MAX_ENTRIES)
+		if(entries.size() >= capacity)
 			return false;
 		int at = entries.size();
 		while(at > 0 && entries.get(at - 1).utcMillis() > entry.utcMillis())
@@ -221,6 +288,48 @@ public final class Logbook {
 	public void remove(int index) {
 		if(index >= 0 && index < entries.size())
 			entries.remove(index);
+	}
+
+	/** Two loggings of one call on one band this close together (real time) are one contact: 15 minutes. */
+	public static final long SAME_CONTACT_MILLIS = 15L * 60L * 1000L;
+
+	/** What {@link #log} did. */
+	public enum Logged { ADDED, MERGED, UNCHANGED, FULL }
+
+	/**
+	 * Logs {@code entry} as a program or the server does (2026-11-21): if the log already has this contact (the same
+	 * call on the same band within {@link #SAME_CONTACT_MILLIS}), what the old entry lacks is filled in from the new
+	 * one (verified, reports, where, VOTA references) and nothing else changes: a QSO goes on for minutes and is
+	 * found verified again and again, and FT8 logs it as well, but it is one line in the log. Else it is added.
+	 */
+	public Logged log(Entry entry) {
+		for(int i = entries.size() - 1; i >= 0; i--) {
+			Entry old = entries.get(i);
+			if(old.utcMillis() < entry.utcMillis() - SAME_CONTACT_MILLIS - SAME_CONTACT_MILLIS)
+				break; // Time order: nothing older can match.
+			if(!sameContact(old, entry))
+				continue;
+			Entry merged = new Entry(old.utcMillis(), old.gameTime(), old.call(), old.frequencyMhz() > 0.0D ? old.frequencyMhz() : entry.frequencyMhz(),
+					old.mode().isEmpty() ? entry.mode() : old.mode(), old.rstSent().isEmpty() ? entry.rstSent() : old.rstSent(),
+					old.rstReceived().isEmpty() ? entry.rstReceived() : old.rstReceived(), old.notes().isEmpty() ? entry.notes() : old.notes(),
+					old.where().known() ? old.where() : entry.where(), old.flags() | entry.flags(), old.myRef().isEmpty() ? entry.myRef() : old.myRef(),
+					old.theirRef().isEmpty() ? entry.theirRef() : old.theirRef());
+			if(merged.equals(old))
+				return Logged.UNCHANGED;
+			entries.set(i, merged);
+			return Logged.MERGED;
+		}
+		return add(entry) ? Logged.ADDED : Logged.FULL;
+	}
+
+	/** The same call on the same band (or within 10 kHz off the bands) within {@link #SAME_CONTACT_MILLIS}. */
+	public static boolean sameContact(Entry a, Entry b) {
+		if(!a.call().equals(b.call()) || Math.abs(a.utcMillis() - b.utcMillis()) > SAME_CONTACT_MILLIS)
+			return false;
+		String band = a.band();
+		if(!band.isEmpty() || !b.band().isEmpty())
+			return band.equals(b.band());
+		return a.frequencyMhz() == 0.0D || b.frequencyMhz() == 0.0D || Math.abs(a.frequencyMhz() - b.frequencyMhz()) < 0.01D;
 	}
 
 	/** How many contacts with {@code call} the log holds (worked before?). */
@@ -245,7 +354,12 @@ public final class Logbook {
 	}
 
 	public static Logbook fromTag(CompoundTag tag) {
-		Logbook log = new Logbook();
+		return fromTag(tag, MAX_ENTRIES);
+	}
+
+	/** A log of at most {@code capacity} read from {@code tag} (contacts past it are dropped, the oldest kept). */
+	public static Logbook fromTag(CompoundTag tag, int capacity) {
+		Logbook log = new Logbook(capacity);
 		ListTag list = tag.getList("qsos", Tag.TAG_COMPOUND);
 		for(int i = 0; i < list.size(); i++)
 			log.add(Entry.fromTag(list.getCompound(i)));
@@ -256,8 +370,8 @@ public final class Logbook {
 
 	/**
 	 * The log as an ADIF 3 text file (the format every logging program imports): a header, then one record per contact
-	 * with QSO_DATE, TIME_ON, CALL, FREQ, BAND, MODE (and SUBMODE for USB/LSB), RST_SENT, RST_RCVD, GRIDSQUARE and
-	 * COMMENT.
+	 * with QSO_DATE, TIME_ON, CALL, FREQ, BAND, MODE (and SUBMODE for USB/LSB), RST_SENT, RST_RCVD, GRIDSQUARE, the VOTA
+	 * references (SIG, MY_SIG), QSL_SENT and COMMENT.
 	 */
 	public String adif(String programVersion) {
 		StringBuilder out = new StringBuilder();
@@ -280,6 +394,16 @@ public final class Logbook {
 			field(out, "RST_SENT", entry.rstSent());
 			field(out, "RST_RCVD", entry.rstReceived());
 			field(out, "GRIDSQUARE", entry.where().grid());
+			if(!entry.theirRef().isEmpty()) { // Villages on the Air, as ADIF writes any awards programme's references.
+				field(out, "SIG", "VOTA");
+				field(out, "SIG_INFO", entry.theirRef());
+			}
+			if(!entry.myRef().isEmpty()) {
+				field(out, "MY_SIG", "VOTA");
+				field(out, "MY_SIG_INFO", entry.myRef());
+			}
+			if(entry.qslSent())
+				field(out, "QSL_SENT", "Y");
 			String comment = entry.notes() + (entry.gameTime().isEmpty() ? "" : (entry.notes().isEmpty() ? "" : " ") + "(game " + entry.gameTime() + ")");
 			field(out, "COMMENT", comment);
 			out.append("<EOR>\n");

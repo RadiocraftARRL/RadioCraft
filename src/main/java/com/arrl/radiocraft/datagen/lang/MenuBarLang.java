@@ -299,6 +299,8 @@ public final class MenuBarLang {
 		s.accept("logbook.export", "Export ADIF");
 		s.accept("logbook.add", "Add contact...");
 		s.accept("logbook.from_radio", "Add from radio...");
+		s.accept("logbook.qsl", "Fill out QSL card...");
+		s.accept("logbook.my_log", "My log");
 		s.accept("logbook.edit", "Edit contact...");
 		s.accept("fax.open", "Open fax");
 		s.accept("fax.send", "Send a file...");

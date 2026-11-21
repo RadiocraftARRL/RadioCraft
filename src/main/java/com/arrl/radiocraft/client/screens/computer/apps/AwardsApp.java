@@ -30,7 +30,7 @@ public final class AwardsApp extends DosApp {
 
 	private enum Page { LIST, DETAIL, RECORDS }
 
-	private String fileName = "LOGBOOK.LOG";
+	private String fileName = ""; // "": the player's own log (2026-11-21).
 	private CompoundTag status;
 	private final DosList list = new DosList();
 	private final DosList detail = new DosList();
@@ -208,7 +208,7 @@ public final class AwardsApp extends DosApp {
 		int bg = DosColours.BODY_BG;
 		switch(page) {
 			case LIST -> {
-				Dos.frame(g, Dos.tr("awards.title", fileName), Dos.tr("awards.keys"));
+				Dos.frame(g, Dos.tr("awards.title", fileName.isEmpty() ? Dos.tr("logbook.my_log") : fileName), Dos.tr("awards.keys"));
 				g.put(1, 1, Dos.tr("awards.summary", status == null ? 0 : status.getInt("contacts")), DosColours.TEXT_FG, bg);
 				g.put(1, 2, String.format(Locale.ROOT, "%-28s %-8s %14s  %s", Dos.tr("awards.col.award"), Dos.tr("awards.col.level"), Dos.tr("awards.col.count"),
 						Dos.tr("awards.col.next")), DosColours.YELLOW, bg);

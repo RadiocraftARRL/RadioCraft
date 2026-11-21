@@ -575,3 +575,13 @@ RadioCraft. Each is a plain JSON block model like the parrot controller, unless 
   headquarters is a strange bent piece of iron on a board; it goes on the wall in an item frame, so its icon is what
   players see there. Found now and then in ham shack chests.
 
+## Logbook (item, 2026-11-21)
+
+- `textures/item/logbook.png`: a placeholder (a burnt orange cover with ruled pages showing). A station logbook, the kind a
+  ham keeps by the radio. The screen it opens is drawn in code (paper, rules, the burnt orange cover round it), so a matching
+  cover colour helps.
+
+## Hand-written QSL card (2026-11-21)
+
+- No new texture needed: it is the `qsl_card` item with a plain design (drawn in code). If the QSL card icon is ever
+  redrawn, a plain white card with a pencilled call would suit the hand-written one.

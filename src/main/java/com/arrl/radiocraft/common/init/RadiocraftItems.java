@@ -150,6 +150,9 @@ public class RadiocraftItems {
 	/** A QSL card (computer batch 3C): printed by the scanner from a QSL Designer template, filled in and signed by hand. */
 	public static final DeferredHolder<Item, com.arrl.radiocraft.common.items.QslCardItem> QSL_CARD = ITEMS.register("qsl_card",
 			() -> new com.arrl.radiocraft.common.items.QslCardItem(new Properties()));
+	/** A Logbook (2026-11-21): the player's own log, kept by the server, in their hands. */
+	public static final DeferredHolder<Item, com.arrl.radiocraft.common.items.LogbookItem> LOGBOOK = ITEMS.register("logbook",
+			() -> new com.arrl.radiocraft.common.items.LogbookItem(new Properties().stacksTo(1)));
 	/** A QSL album (computer batch 3C): keeps QSL cards and pages through them. */
 	public static final DeferredHolder<Item, com.arrl.radiocraft.common.items.QslAlbumItem> QSL_ALBUM = ITEMS.register("qsl_album",
 			() -> new com.arrl.radiocraft.common.items.QslAlbumItem(new Properties().stacksTo(1)));

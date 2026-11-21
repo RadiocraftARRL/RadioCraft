@@ -12,12 +12,17 @@
     {
       "type": "patchouli:text",
       "title": "Designing",
-      "text": "Ins makes a template. The front: your callsign large (or left blank, so anyone can write theirs: make a stack for a friend with no computer), four lines of text, colours, a border and a picture from an .IMG file (an SSTV picture, a photo, a chart). The back: a heading, the fields as a table or lines, two lines of your own. Tab turns the preview over."
+      "text": "Ins makes a template. The front: your callsign large (or left blank, so anyone can write theirs: make a stack for a friend with no computer), four lines of text, colours, a border and a picture from an .IMG file (an SSTV picture, a scanned camera photo, a chart): at the left or right, or behind the whole card, with Opacity setting how much of it shows (Left and Right move the slider). The back: a heading, the fields as a table or lines, two lines of your own. Tab turns the preview over."
     },
     {
       "type": "patchouli:text",
       "title": "Printing",
-      "text": "F5 on a template prints a run of identical blank cards, one sheet of paper or photo paper each. They stack.$(br2)Right click a blank card in your hand to fill it in: who it is for, band, frequency, mode, report and notes. The date and time go in by themselves. $(thing)Sign$() locks the card for good."
+      "text": "F5 on a template prints a run of identical blank cards, one sheet of paper, photo paper or an empty map each. They stack.$(br2)Right click a blank card in your hand to fill it in: who it is for, band, frequency, mode, report and notes. The date and time go in by themselves. $(thing)Sign$() locks the card for good."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "From the Log",
+      "text": "In $(l:radiocraft:getting_started/logbook)LOGBOOK$(), pick a contact and press F5 (Edit, Fill out QSL card), then a template: the scanner prints one card already filled in for it (to, date, UTC, band, MHz, mode, report, and the VOTA village). Sign it and send it. The contact is marked Q.$(br2)No computer yet? Craft $(item)Hand-Written QSL Cards$(): plain black on white, your call written in each time."
     },
     {
       "type": "patchouli:text",
@@ -38,6 +43,11 @@
       "type": "patchouli:crafting",
       "recipe": "radiocraft:qsl_album",
       "text": "The QSL Album: a book, leather and two sheets of paper."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "radiocraft:handwritten_qsl_card",
+      "text": "Four hand-written QSL cards from a sheet of paper and an ink sac."
     }
   ]
 }

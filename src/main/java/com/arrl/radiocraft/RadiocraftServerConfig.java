@@ -241,6 +241,11 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Boolean> W1AW_ENABLED;
 	public static final ModConfigSpec.ConfigValue<String> W1AW_POSITION;
 	public static final ModConfigSpec.ConfigValue<String> W1AW_PRACTICE_FILE;
+	/** Each player's own log, filled in by itself (2026-11-21, see {@code PlayerLogs}). */
+	public static final ModConfigSpec.ConfigValue<Boolean> AUTO_LOG;
+	/** Villages on the Air (2026-11-21, see {@code Vota}). */
+	public static final ModConfigSpec.ConfigValue<Boolean> VOTA_ENABLED;
+	public static final ModConfigSpec.ConfigValue<Integer> VOTA_CONTACTS;
 	public static final ModConfigSpec.ConfigValue<Double> SKIP_HOP_LOSS;
 	public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SKIP_MULTI_HOP_BANDS;
 	public static final ModConfigSpec.ConfigValue<Double> TERRAIN_SKY_FADE;
@@ -831,6 +836,13 @@ public class RadiocraftServerConfig {
 		W1AW_POSITION = BUILDER.comment(" Where W1AW is, \"x,z\"; empty for 2500 blocks west of the world spawn").define("w1aw_position", "");
 		W1AW_PRACTICE_FILE = BUILDER.comment(" A text file in the config folder with the server's own practice texts, one line per run sent in turn",
 				" (lines starting with # are skipped); W1AW uses its own when the file is missing or empty").define("w1aw_practice_file", "radiocraft/w1aw_practice.txt");
+		BUILDER.pop();
+
+		BUILDER.push("Logbook");
+		AUTO_LOG = BUILDER.comment(" Verified two-way contacts go in each player's log by themselves (call, frequency, mode, reports, grid);",
+				" off, players log by hand (the Logbook item and the LOGBOOK program), as before").define("auto_log", true);
+		VOTA_ENABLED = BUILDER.comment(" Villages on the Air: every village has a VOTA reference, activated by making contacts from inside it").define("vota_enabled", true);
+		VOTA_CONTACTS = BUILDER.comment(" Verified contacts from inside a village, in one game day, that activate it").defineInRange("vota_contacts", 2, 1, 100);
 		BUILDER.pop();
 
 		BUILDER.push("Skip");

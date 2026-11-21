@@ -257,6 +257,14 @@ public class RadiocraftDataComponent {
                     .networkSynchronized(com.arrl.radiocraft.common.qsl.QslCards.STREAM_CODEC)
     );
 
+    /** Whose log a Logbook shows (2026-11-21): the player who first opened it, and their name then. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.arrl.radiocraft.common.logbook.LogOwner>> LOG_OWNER = DATA_COMPONENTS.registerComponentType(
+            "log_owner",
+            builder -> builder
+                    .persistent(com.arrl.radiocraft.common.logbook.LogOwner.CODEC)
+                    .networkSynchronized(com.arrl.radiocraft.common.logbook.LogOwner.STREAM_CODEC)
+    );
+
     /** A QSL card turned over: it shows its back in the hand. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> QSL_FLIPPED = DATA_COMPONENTS.registerComponentType(
             "qsl_flipped",

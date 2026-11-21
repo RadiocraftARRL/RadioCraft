@@ -1,0 +1,18 @@
+{
+  "name": "Villages on the Air",
+  "icon": "minecraft:bell",
+  "category": "radiocraft:getting_started",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Villages on the Air",
+      "text": "Like Parks on the Air: every village has a reference, VOTA-0001, VOTA-0002 and so on, given in the order players first come to them. Walk into one and the reference shows above your hotbar.$(br2)$(thing)Activate$() a village: make two contacts with different stations from inside it (or just outside) in one game day. A station that works you is a $(thing)hunter$() of the village."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Keeping Score",
+      "text": "Contacts from a village carry its reference in both logs, and the ADIF export writes it the way real award programmes are logged. /radiocraft vota says where you are and how many contacts you still need today; /radiocraft vota list names the villages you have activated and hunted.$(br2)Server owners can change how many contacts activate a village (vota_contacts) or turn it off."
+    }
+  ]
+}

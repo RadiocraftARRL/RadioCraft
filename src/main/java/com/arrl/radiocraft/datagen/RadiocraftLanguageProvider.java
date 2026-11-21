@@ -733,6 +733,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			com.arrl.radiocraft.datagen.lang.RttyLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.SetupLang.add(provider); // Launcher views, SETUP and ABOUT (2026-11-06).
 			com.arrl.radiocraft.datagen.lang.EggsLang.add(provider); // Ham culture easter eggs (2026-11-20).
+			com.arrl.radiocraft.datagen.lang.LogbookLang.add(provider); // The Logbook, hand-written QSLs, VOTA (2026-11-21).
 			com.arrl.radiocraft.datagen.lang.BbsLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.PropagationLang.add(provider);
 			com.arrl.radiocraft.datagen.lang.RepeaterLang.add(provider);
@@ -954,7 +955,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 	private static void addRadioComputer(LanguageProvider provider) {
 		provider.addBlock(RadiocraftBlocks.RADIO_COMPUTER, "Radio Computer");
 		provider.addBlock(RadiocraftBlocks.COMPUTER_MONITOR, "Computer Monitor");
-		provider.addBlock(RadiocraftBlocks.SCANNER, "Scanner");
+		provider.addBlock(RadiocraftBlocks.SCANNER, "Scanner/Printer"); // 2026-11-21: it prints as much as it scans.
 		provider.add(Radiocraft.translationKey("container", "radio_computer"), "Radio Computer");
 		provider.add(Radiocraft.translationKey("container", "scanner"), "Scanner");
 		provider.add(Radiocraft.translationKey("tooltip", "radio_computer"), "The PC for the shack: holds the files, the floppy drive and the programs. Put a computer monitor on top; a scanner beside it scans and prints. Needs power while in use, about an HF radio's receive draw.");
@@ -1249,7 +1250,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 
 		// LOGBOOK.
 		s.accept("logbook.title", "LOGBOOK - %s");
-		s.accept("logbook.keys", "Ins=Add  Enter=Edit  Del=Delete  F6=Heard  F3=Open  F4=New  F7=ADIF  Esc=Exit");
+		s.accept("logbook.keys", "Ins=Add Enter=Edit Del=Delete F5=QSL F6=Heard F3=Open F8=Mine F7=ADIF Esc=Exit");
 		s.accept("logbook.col.date", "DATE");
 		s.accept("logbook.col.utc", "UTC");
 		s.accept("logbook.col.call", "CALL");
@@ -1293,6 +1294,17 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		s.accept("logbook.new", "Name of the new log (.LOG is added):");
 		s.accept("logbook.exists", "%s already exists: open it with F3");
 		s.accept("logbook.created", "Started %s");
+		s.accept("logbook.my_log", "My log");
+		s.accept("logbook.my_log_at", "My log (here: %s)");
+		s.accept("logbook.opened_mine", "Your own log (%s contacts): verified contacts go in by themselves");
+		s.accept("logbook.new_since", "%s new contacts went in since you last looked");
+		s.accept("logbook.changed", "That contact changed elsewhere: the log was read again");
+		s.accept("logbook.full_mine", "Your log holds %s contacts: delete some, or start a log file (F4)");
+		s.accept("logbook.qsl_title", "Fill Out QSL Card");
+		s.accept("logbook.qsl_hint", "A card for %s, printed on the scanner. Which template?");
+		s.accept("logbook.qsl_any_call", "(your call written in)");
+		s.accept("logbook.qsl_no_templates", "No QSL templates: make one in QSL (the QSL Designer) first");
+		s.accept("logbook.qsl_printed", "Printed a QSL card for %s: sign it, then send it");
 
 		// FREQMAN.
 		s.accept("freqman.title", "FREQMAN - %s");

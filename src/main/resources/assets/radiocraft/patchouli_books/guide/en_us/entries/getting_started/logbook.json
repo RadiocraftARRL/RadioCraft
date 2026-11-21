@@ -1,0 +1,28 @@
+{
+  "name": "Your Logbook",
+  "icon": "radiocraft:logbook",
+  "category": "radiocraft:getting_started",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Your Logbook",
+      "text": "Every ham keeps a log, and so do you: the server keeps one for each player, up to 4000 contacts. When you and another station hear each other (each within five minutes of the other), the contact goes in both logs by itself: the call, the frequency and mode, the reports both ways from how strong each signal was, and roughly where they were (grid square, biome, distance)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Logbook",
+      "text": "A $(item)Logbook$() shows your log in your hands. Right click it: the newest contacts first, a page at a time (the arrows, or scroll). Pick one for its notes and where they were. Add, Edit and Delete work by hand; a V marks a contact the server checked, which a hand cannot set. Write QSL fills in a blank QSL card you carry for it.$(br2)A Logbook is yours once you open it. Lend it and others can only read it. Lose it and a new one shows the same log."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "On the Computer",
+      "text": "The computer's LOGBOOK program opens the same log (F3 still opens .LOG files, F8 comes back to yours), and FT8 and Net Control write their contacts into it. The Awards count it. Changes in one show in the other.$(br2)While a Logbook is in your inventory you hear each contact go in. Server owners can turn the log that fills itself in off (auto_log)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "radiocraft:logbook",
+      "text": "A book and quill and orange dye: a burnt orange cover."
+    }
+  ]
+}

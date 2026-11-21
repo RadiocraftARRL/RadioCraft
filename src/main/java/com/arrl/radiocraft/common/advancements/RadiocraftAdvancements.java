@@ -82,6 +82,10 @@ public final class RadiocraftAdvancements {
 	public static final String ALLIGATOR = "alligator";
 	public static final String STRAIGHT_KEY_NIGHT = "straight_key_night";
 	public static final String CERTIFIED_LID = "certified_lid";
+	// Villages on the Air (2026-11-21).
+	public static final String VOTA_HUNTER = "vota_hunter";
+	public static final String VOTA_ACTIVATOR = "vota_activator";
+	public static final String VOTA_TEN = "vota_ten_villages";
 
 	/** Contest Station: this many verified contacts. */
 	public static final int CONTEST_CONTACTS = 100;

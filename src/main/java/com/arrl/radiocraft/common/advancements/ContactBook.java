@@ -43,13 +43,19 @@ public final class ContactBook {
 	/**
 	 * {@code hearer} heard {@code talker} at game time {@code time}, the hearer's station at ({@code x}, {@code y},
 	 * {@code z}) in {@code dimension}, on {@code hz} in band {@code band} ("" if none). {@code mode} is how the talker
-	 * sent it: FM, AM, USB, LSB or FT8 ("" if not known), for the contest report (2026-11-09).
+	 * sent it: FM, AM, USB, LSB or FT8 ("" if not known), for the contest report (2026-11-09). {@code strength} is how
+	 * strong it was at the hearer (0..1, the S-meter's; NaN if not known), for the signal report the log gets (2026-11-21).
 	 */
-	public record Heard(UUID hearer, UUID talker, String dimension, int x, int y, int z, float hz, String band, long time, String mode) {
+	public record Heard(UUID hearer, UUID talker, String dimension, int x, int y, int z, float hz, String band, long time, String mode, float strength) {
 
 		/** A hearing whose mode is not known. */
 		public Heard(UUID hearer, UUID talker, String dimension, int x, int y, int z, float hz, String band, long time) {
 			this(hearer, talker, dimension, x, y, z, hz, band, time, "");
+		}
+
+		/** A hearing whose strength is not known (NaN): an FT8 contact, a GameTest. */
+		public Heard(UUID hearer, UUID talker, String dimension, int x, int y, int z, float hz, String band, long time, String mode) {
+			this(hearer, talker, dimension, x, y, z, hz, band, time, mode, Float.NaN);
 		}
 
 		public boolean hf() {

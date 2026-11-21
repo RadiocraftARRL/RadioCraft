@@ -12,8 +12,8 @@ import java.util.List;
 
 /**
  * The Net Control logger's server side (computer batch 3C). The net itself lives in a {@code .NET} file the screen
- * reads and writes; the server only writes the check-ins into the logbook when the net closes, so an open Logbook
- * reads them again ({@link LogbookHandler#append}).
+ * reads and writes; the server only writes the check-ins into the logbook (the net control's own log, 2026-11-21) when the
+ * net closes, so an open Logbook reads them again ({@link LogbookHandler#appendFor}).
  * <ul>
  * <li>{@code log} {@code net} (a {@link NetLog} tag): each check-in as a contact in {@code LOGBOOK.LOG}; answers
  * {@code logged}.</li>
@@ -33,7 +33,7 @@ public final class NetControlHandler implements ComputerAppHandler {
 			reply.error("net_nobody");
 			return;
 		}
-		String problem = LogbookHandler.append(context.computer(), contacts);
+		String problem = LogbookHandler.appendFor(context.computer(), context.player().getUUID(), contacts); // The net control's own log (2026-11-21).
 		if(problem != null) {
 			reply.error(problem);
 			return;

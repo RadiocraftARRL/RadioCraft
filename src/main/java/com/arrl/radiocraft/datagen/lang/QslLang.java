@@ -88,6 +88,10 @@ public final class QslLang {
 		s.accept("qsl.picture_none", "none");
 		s.accept("qsl.side_left", "left");
 		s.accept("qsl.side_right", "right");
+		s.accept("qsl.side_full", "behind the card");
+		s.accept("qsl.opacity_side", "(only behind)");
+		s.accept("qsl.opacity_needs_full", "Set the picture side to behind the card first");
+		s.accept("qsl.opacity_hint", "How much of the picture shows behind the text (Left and Right also move it)");
 		s.accept("qsl.layout_table", "table");
 		s.accept("qsl.layout_lines", "lines");
 		s.accept("qsl.border.0", "none");
@@ -97,7 +101,7 @@ public final class QslLang {
 		s.accept("qsl.need_designer", "Install the QSL Designer (QSL) to view and print QSL cards");
 		String[][] properties = { { "call", "Callsign" }, { "line1", "Line 1" }, { "line2", "Line 2" }, { "line3", "Line 3" }, { "line4", "Line 4" },
 				{ "background", "Background" }, { "border", "Border" }, { "border_style", "Border style" }, { "call_colour", "Call colour" },
-				{ "text_colour", "Text colour" }, { "picture", "Picture" }, { "picture_side", "Picture side" }, { "back_header", "Back heading" },
+				{ "text_colour", "Text colour" }, { "picture", "Picture" }, { "picture_side", "Picture side" }, { "picture_opacity", "Opacity" }, { "back_header", "Back heading" },
 				{ "back_layout", "Back layout" }, { "back_line1", "Back line 1" }, { "back_line2", "Back line 2" } };
 		for(String[] p : properties)
 			s.accept("qsl.p." + p[0], p[1]);

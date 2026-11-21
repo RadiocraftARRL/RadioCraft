@@ -21,7 +21,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A QSL card (computer batch 3C), printed by the radio computer's scanner from a QSL Designer template, never crafted.
+ * A QSL card (computer batch 3C), printed by the radio computer's scanner from a QSL Designer template (or, 2026-11-21, a
+ * plain hand-written one crafted from paper and an ink sac: black on white, the sender's call written in each time).
  * Right click a card nobody has signed to fill it in (a form like a book and quill's: to, band, frequency, mode,
  * report, notes; the date and time go in by themselves) and sign it, which locks it. Right click a signed card (or
  * sneak and right click any card) to turn it over. It shows in the hand like a map and in an item frame by its front
@@ -49,6 +50,15 @@ public class QslCardItem extends Item {
 		else if(level.isClientSide)
 			com.arrl.radiocraft.client.screens.QslFillScreen.open(hand); // A separate class, so the server never loads it.
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+	}
+
+	/** A hand-written card is called one (2026-11-21). */
+	@Override
+	public @NotNull Component getName(@NotNull ItemStack stack) {
+		QslCard card = QslCards.card(stack);
+		if(card != null && card.design().handwritten())
+			return Component.translatable("item.radiocraft.qsl_card.handwritten");
+		return super.getName(stack);
 	}
 
 	@Override

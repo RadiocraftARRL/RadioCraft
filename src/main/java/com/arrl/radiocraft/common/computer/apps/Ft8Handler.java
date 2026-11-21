@@ -38,8 +38,8 @@ import java.util.List;
  * collects a slot's decodes, makes them at {@link Ft8#DECODE_AT} ({@link Ft8Decode#resolve}: overlapping signals),
  * hands them to the auto-sequencer ({@link Ft8Sequencer}) and sends what it picks at the start of our next slot.
  * <p>
- * <b>Logging.</b> A completed contact is added to {@link #LOG_FILE} on the computer's disk (C:), the Logbook program's
- * own file, as a {@link Logbook.Entry}: the real UTC time and the game day, the other call, the dial frequency plus the
+ * <b>Logging.</b> A completed contact is added to the computer owner's own log (2026-11-21, {@code PlayerLogs}; to
+ * {@link #LOG_FILE} on the computer's disk when it has no owner), as a {@link Logbook.Entry}: the real UTC time and the game day, the other call, the dial frequency plus the
  * audio offset (as WSJT-X logs it), mode {@code FT8}, the reports as sent ("-12", "+05"), and "FT8 grid JJ00" in the
  * notes. A Logbook screen open on that file reloads ({@code reload} event to the Logbook program).
  * <p>
@@ -417,6 +417,10 @@ public final class Ft8Handler implements ComputerAppHandler {
 	/** Adds {@code entry} to {@link #LOG_FILE}; null if done, else the error key. */
 	@Nullable
 	public static String appendToLog(RadioComputerBlockEntity computer, Logbook.Entry entry) {
+		if(computer.files().owner() != null) { // The owner's own log (2026-11-21), where the Logbook item and the LOGBOOK program look.
+			String problem = LogbookHandler.appendFor(computer, computer.files().owner(), java.util.List.of(entry));
+			return "log_full".equals(problem) ? "ft8_log_full" : problem;
+		}
 		CompoundTag tag = computer.files().readNbt(LOG_FILE);
 		Logbook book = tag == null ? new Logbook() : Logbook.fromTag(tag);
 		if(!book.add(entry))

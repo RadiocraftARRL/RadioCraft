@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import com.arrl.radiocraft.common.logbook.PlayerLogs;
 
 /**
  * The logbook's server side (1.12 step 6): the stations the radios wired to the computer heard talking lately, so a
@@ -44,10 +45,121 @@ public final class LogbookHandler implements ComputerAppHandler {
 
 	@Override
 	public void handle(ComputerContext context, String action, CompoundTag data, ComputerReply reply) {
-		if(action.equals("heard"))
-			reply.ok(heard(context));
-		else
-			reply.error("unknown_request", action);
+		switch(action) {
+			case "heard" -> reply.ok(heard(context));
+			case "mine" -> reply.ok(mine(context));
+			case "mine.version" -> {
+				CompoundTag out = new CompoundTag();
+				out.putInt("version", PlayerLogs.of(context.server(), context.player().getUUID()).version());
+				reply.ok(out);
+			}
+			case "mine.add", "mine.edit", "mine.remove" -> change(context, action, data, reply);
+			case "qsl.templates" -> reply.ok(templates(context));
+			case "qsl.fill" -> fillQsl(context, data, reply);
+			default -> reply.error("unknown_request", action);
+		}
+	}
+
+	// -------------------- THE PLAYER'S OWN LOG (2026-11-21) --------------------
+
+	/**
+	 * The player's own log ({@code log}: the compressed NBT of it, small enough for one packet at 4000 contacts),
+	 * its {@code version}, how many contacts went in by themselves since they last looked ({@code unseen}, now
+	 * seen), the {@code capacity} and the VOTA village the computer is in ({@code ref}, "" if none).
+	 */
+	static CompoundTag mine(ComputerContext context) {
+		PlayerLogs mine = PlayerLogs.of(context.server(), context.player().getUUID());
+		CompoundTag out = new CompoundTag();
+		out.putByteArray("log", com.arrl.radiocraft.common.computer.ComputerFileFormats.nbt(mine.log().toTag()));
+		out.putInt("version", mine.version());
+		out.putInt("unseen", mine.unseen());
+		out.putInt("capacity", mine.log().capacity());
+		out.putString("ref", com.arrl.radiocraft.common.logbook.Vota.refAt(context.level(), context.pos()));
+		mine.seen();
+		return out;
+	}
+
+	/** {@code mine.add} {@code entry}; {@code mine.edit} {@code index}, {@code old}, {@code entry}; {@code mine.remove} {@code index}, {@code old}. */
+	private static void change(ComputerContext context, String action, CompoundTag data, ComputerReply reply) {
+		PlayerLogs mine = PlayerLogs.of(context.server(), context.player().getUUID());
+		Logbook.Entry entry = Logbook.Entry.fromTag(data.getCompound("entry")), old = Logbook.Entry.fromTag(data.getCompound("old"));
+		int index = data.getInt("index");
+		if(action.equals("mine.add") && !mine.addByHand(entry)) {
+			reply.error("log_full");
+			return;
+		}
+		boolean done = switch(action) {
+			case "mine.add" -> true;
+			case "mine.edit" -> mine.edit(index, old, entry);
+			default -> mine.remove(index, old);
+		};
+		if(!done) {
+			reply.error("log_changed");
+			return;
+		}
+		CompoundTag out = new CompoundTag();
+		out.putInt("version", mine.version());
+		reply.ok(out);
+	}
+
+	// -------------------- FILL OUT A QSL CARD (2026-11-21) --------------------
+
+	/** The QSL Designer's templates on the computer's disk: {@code templates}, a list of {@code name}, {@code call}. */
+	static CompoundTag templates(ComputerContext context) {
+		ListTag list = new ListTag();
+		for(com.arrl.radiocraft.common.computer.ComputerStorage.FileEntry file : context.files().list(com.arrl.radiocraft.common.qsl.QslCards.EXTENSION)) {
+			com.arrl.radiocraft.common.qsl.QslCard card = com.arrl.radiocraft.common.qsl.QslCards.fromFile(file.data());
+			if(card == null || !card.blank())
+				continue; // A card that came in, not a template.
+			CompoundTag t = new CompoundTag();
+			t.putString("name", file.name());
+			t.putString("call", card.design().call());
+			list.add(t);
+		}
+		CompoundTag out = new CompoundTag();
+		out.put("templates", list);
+		return out;
+	}
+
+	/**
+	 * {@code qsl.fill} {@code name} (a template), {@code entry} (a contact), and {@code index} and {@code mine} when it
+	 * is a line of the player's own log: prints one card of the template filled in for the contact on the scanner (to,
+	 * band, frequency, mode, the report sent, the date and time of the contact, the VOTA references), not signed, so
+	 * the player looks it over and signs it. A line of their own log is marked QSL sent.
+	 */
+	static void fillQsl(ComputerContext context, CompoundTag data, ComputerReply reply) {
+		String name = com.arrl.radiocraft.common.computer.ComputerStorage.normalise(data.getString("name"));
+		com.arrl.radiocraft.common.qsl.QslCard template = name == null ? null : com.arrl.radiocraft.common.qsl.QslCards.fromFile(context.files().read(name));
+		if(template == null || !template.blank()) {
+			reply.error("qsl_not_a_card");
+			return;
+		}
+		com.arrl.radiocraft.common.blockentities.ScannerBlockEntity scanner = context.scanner();
+		if(scanner == null) {
+			reply.error("no_scanner");
+			return;
+		}
+		Logbook.Entry entry = Logbook.Entry.fromTag(data.getCompound("entry"));
+		String from = com.arrl.radiocraft.common.logbook.AutoLog.call(context.server(), context.player().getUUID());
+		com.arrl.radiocraft.common.qsl.QslCard card = filled(template, entry, from);
+		int[] printed = new int[1];
+		com.arrl.radiocraft.common.blockentities.ScannerBlockEntity.Result result = scanner.printCards(card, 1, printed);
+		if(result != com.arrl.radiocraft.common.blockentities.ScannerBlockEntity.Result.OK) {
+			reply.error(result.key());
+			return;
+		}
+		if(data.getBoolean("mine"))
+			PlayerLogs.of(context.server(), context.player().getUUID()).markQslSent(data.getInt("index"), entry);
+		reply.ok(new CompoundTag());
+	}
+
+	/** {@code template} filled in for {@code entry} by {@code from} (written in when the template has no call printed). */
+	public static com.arrl.radiocraft.common.qsl.QslCard filled(com.arrl.radiocraft.common.qsl.QslCard template, Logbook.Entry entry, String from) {
+		String notes = !entry.myRef().isEmpty() ? "FROM " + entry.myRef() : !entry.theirRef().isEmpty() ? "TO " + entry.theirRef() : "";
+		com.arrl.radiocraft.common.qsl.QslCard.Fill fill = new com.arrl.radiocraft.common.qsl.QslCard.Fill(template.design().call().isEmpty() ? from : "",
+				entry.call(), entry.band(), entry.frequencyMhz() > 0.0D ? com.arrl.radiocraft.common.computer.FrequencyList.mhz(entry.frequencyMhz()) : "",
+				entry.mode(), entry.rstSent(), notes, entry.utcMillis(), entry.gameTime(), "", false);
+		return new com.arrl.radiocraft.common.qsl.QslCard(template.design(), fill, false);
 	}
 
 	public static CompoundTag heard(ComputerContext context) {
@@ -149,6 +261,27 @@ public final class LogbookHandler implements ComputerAppHandler {
 		reload.putString("file", LOG_FILE);
 		computer.push(com.arrl.radiocraft.common.computer.ComputerApps.LOGBOOK, "reload", reload);
 		return null;
+	}
+
+	/**
+	 * Adds a program's contacts (FT8, Net Control) to {@code player}'s own log ({@link com.arrl.radiocraft.common.logbook.PlayerLogs},
+	 * 2026-11-21: one contact is one line, {@link Logbook#log}), or to the computer's {@link #LOG_FILE} when no player is
+	 * known; an open Logbook reads it again. Null if done, else the error key.
+	 */
+	@org.jetbrains.annotations.Nullable
+	public static String appendFor(com.arrl.radiocraft.common.blockentities.RadioComputerBlockEntity computer, @org.jetbrains.annotations.Nullable UUID player,
+			List<Logbook.Entry> entries) {
+		if(player == null || !(computer.getLevel() instanceof net.minecraft.server.level.ServerLevel level))
+			return append(computer, entries);
+		com.arrl.radiocraft.common.logbook.PlayerLogs mine = com.arrl.radiocraft.common.logbook.PlayerLogs.of(level.getServer(), player);
+		String problem = null;
+		for(Logbook.Entry entry : entries)
+			if(mine.log(entry, false) == Logbook.Logged.FULL)
+				problem = "log_full";
+		CompoundTag reload = new CompoundTag();
+		reload.putString("file", "");
+		computer.push(com.arrl.radiocraft.common.computer.ComputerApps.LOGBOOK, "reload", reload);
+		return problem;
 	}
 
 	/** The mode the radio is in, as its display shows it: USB, LSB, CW or FM, DIG on a digital commercial channel. */

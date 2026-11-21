@@ -33,12 +33,16 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 
 	/** Border styles. */
 	public static final int BORDER_NONE = 0, BORDER_THIN = 1, BORDER_DOUBLE = 2, BORDER_THICK = 3;
-	/** Picture places on the front. */
-	public static final int PICTURE_LEFT = 0, PICTURE_RIGHT = 1;
+	/** Picture places on the front: a small picture left or right, or (2026-11-21) behind the whole front. */
+	public static final int PICTURE_LEFT = 0, PICTURE_RIGHT = 1, PICTURE_FULL = 2;
+	/** A picture behind the whole front shows this much (percent, in steps of {@link #OPACITY_STEP}) by default. */
+	public static final int DEFAULT_OPACITY = 40, OPACITY_STEP = 10;
 	/** Back layouts: a table of boxes, or a line per field. */
 	public static final int BACK_TABLE = 0, BACK_LINES_LAYOUT = 1;
 
 	public static final QslCard BLANK = new QslCard(Design.DEFAULT, Fill.EMPTY, false);
+	/** A blank hand-written card (2026-11-21). */
+	public static final QslCard HANDWRITTEN = new QslCard(Design.HANDWRITTEN, Fill.EMPTY, false);
 
 	public QslCard {
 		design = design == null ? Design.DEFAULT : design;
@@ -56,26 +60,40 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 	 * @param callColour   the callsign's colour
 	 * @param textColour   the text lines' colour
 	 * @param picture      {@link #PICTURE_W} x {@link #PICTURE_H} map colour ids, or empty for none
-	 * @param picturePlace {@link #PICTURE_LEFT} or {@link #PICTURE_RIGHT}
+	 * @param picturePlace {@link #PICTURE_LEFT}, {@link #PICTURE_RIGHT} or {@link #PICTURE_FULL}
 	 * @param backHeader   the back's heading ("CONFIRMING OUR QSO")
 	 * @param backLayout   {@link #BACK_TABLE} or {@link #BACK_LINES_LAYOUT}
 	 * @param backLines    up to {@link #BACK_LINES} lines printed on the back ("TNX FER QSO", "PSE QSL")
+	 * @param opacity      how much a picture behind the whole front shows, 0 to 100 percent (2026-11-21)
+	 * @param handwritten  a hand-written card (2026-11-21): plain black on white, written in pencil, never printed
 	 */
 	public record Design(String call, List<String> lines, byte background, byte border, int borderStyle, byte callColour, byte textColour, byte[] picture,
-			int picturePlace, String backHeader, int backLayout, List<String> backLines) {
+			int picturePlace, String backHeader, int backLayout, List<String> backLines, int opacity, boolean handwritten) {
 
 		public static final Design DEFAULT = new Design("", List.of(), QslArt.colour("cream"), QslArt.colour("navy"), BORDER_DOUBLE,
 				QslArt.colour("red"), QslArt.colour("black"), new byte[0], PICTURE_LEFT, "CONFIRMING OUR QSO", BACK_TABLE, List.of("TNX FER QSO 73"));
 
+		/** The hand-written card (2026-11-21, crafted from paper and an ink sac): black on white, the call written in each time. */
+		public static final Design HANDWRITTEN = new Design("", List.of("", "QSL"), QslArt.colour("white"), QslArt.colour("black"), BORDER_THIN,
+				QslArt.colour("black"), QslArt.colour("black"), new byte[0], PICTURE_LEFT, "CONFIRMING OUR QSO", BACK_LINES_LAYOUT, List.of("TNX QSO 73"),
+				DEFAULT_OPACITY, true);
+
+		/** A design from before 2026-11-21: a picture at the side, printed. */
+		public Design(String call, List<String> lines, byte background, byte border, int borderStyle, byte callColour, byte textColour, byte[] picture,
+				int picturePlace, String backHeader, int backLayout, List<String> backLines) {
+			this(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines, DEFAULT_OPACITY, false);
+		}
+
 		public Design {
-			call = callsign(call, CALL_MAX);
-			lines = cleanLines(lines, LINES, LINE_MAX);
+			call = QslText.callsign(call, CALL_MAX);
+			lines = QslText.cleanLines(lines, LINES, LINE_MAX);
 			borderStyle = Math.max(BORDER_NONE, Math.min(BORDER_THICK, borderStyle));
 			picture = picture == null || picture.length != PICTURE_W * PICTURE_H ? new byte[0] : picture.clone();
-			picturePlace = picturePlace == PICTURE_RIGHT ? PICTURE_RIGHT : PICTURE_LEFT;
-			backHeader = text(backHeader, HEADER_MAX);
+			picturePlace = picturePlace == PICTURE_RIGHT || picturePlace == PICTURE_FULL ? picturePlace : PICTURE_LEFT;
+			opacity = Math.max(0, Math.min(100, Math.round(opacity / (float)OPACITY_STEP) * OPACITY_STEP));
+			backHeader = QslText.text(backHeader, HEADER_MAX);
 			backLayout = backLayout == BACK_LINES_LAYOUT ? BACK_LINES_LAYOUT : BACK_TABLE;
-			backLines = cleanLines(backLines, BACK_LINES, LINE_MAX);
+			backLines = QslText.cleanLines(backLines, BACK_LINES, LINE_MAX);
 		}
 
 		public boolean hasPicture() {
@@ -94,23 +112,32 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 		}
 
 		public Design withCall(String call) {
-			return new Design(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines);
+			return new Design(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines,
+					opacity, handwritten);
 		}
 
 		public Design withPicture(byte[] picture) {
-			return new Design(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines);
+			return new Design(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines,
+					opacity, handwritten);
+		}
+
+		public Design withOpacity(int opacity) {
+			return new Design(call, lines, background, border, borderStyle, callColour, textColour, picture, picturePlace, backHeader, backLayout, backLines,
+					opacity, handwritten);
 		}
 
 		@Override
 		public boolean equals(Object o) {
 			return o instanceof Design d && call.equals(d.call) && lines.equals(d.lines) && background == d.background && border == d.border
 					&& borderStyle == d.borderStyle && callColour == d.callColour && textColour == d.textColour && Arrays.equals(picture, d.picture)
-					&& picturePlace == d.picturePlace && backHeader.equals(d.backHeader) && backLayout == d.backLayout && backLines.equals(d.backLines);
+					&& picturePlace == d.picturePlace && backHeader.equals(d.backHeader) && backLayout == d.backLayout && backLines.equals(d.backLines)
+					&& opacity == d.opacity && handwritten == d.handwritten;
 		}
 
 		@Override
 		public int hashCode() {
-			int h = java.util.Objects.hash(call, lines, background, border, borderStyle, callColour, textColour, picturePlace, backHeader, backLayout, backLines);
+			int h = java.util.Objects.hash(call, lines, background, border, borderStyle, callColour, textColour, picturePlace, backHeader, backLayout, backLines,
+					opacity, handwritten);
 			return 31 * h + Arrays.hashCode(picture);
 		}
 
@@ -134,6 +161,10 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 			tag.putString("header", backHeader);
 			tag.putByte("layout", (byte)backLayout);
 			tag.put("backLines", list(backLines));
+			if(opacity != DEFAULT_OPACITY)
+				tag.putByte("opacity", (byte)opacity);
+			if(handwritten)
+				tag.putBoolean("hand", true);
 			return tag;
 		}
 
@@ -143,7 +174,8 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 			return new Design(tag.getString("call"), strings(tag.getList("lines", Tag.TAG_STRING)), colourOr(tag, "bg", DEFAULT.background),
 					colourOr(tag, "border", DEFAULT.border), tag.getByte("style"), colourOr(tag, "callColour", DEFAULT.callColour),
 					colourOr(tag, "textColour", DEFAULT.textColour), tag.getByteArray("picture"), tag.getByte("place"), tag.getString("header"),
-					tag.getByte("layout"), strings(tag.getList("backLines", Tag.TAG_STRING)));
+					tag.getByte("layout"), strings(tag.getList("backLines", Tag.TAG_STRING)), tag.contains("opacity") ? tag.getByte("opacity") : DEFAULT_OPACITY,
+					tag.getBoolean("hand"));
 		}
 	}
 
@@ -163,15 +195,15 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 		public static final Fill EMPTY = new Fill("", "", "", "", "", "", "", 0L, "", "", false);
 
 		public Fill {
-			from = callsign(from, CALL_MAX);
-			to = callsign(to, TO_MAX);
-			band = text(band, BAND_MAX).toUpperCase(Locale.ROOT);
-			frequency = text(frequency, FREQ_MAX);
-			mode = text(mode, MODE_MAX).toUpperCase(Locale.ROOT);
-			report = text(report, REPORT_MAX);
-			notes = text(notes, NOTES_MAX);
-			game = text(game, 16);
-			signer = text(signer, SIGNER_MAX);
+			from = QslText.callsign(from, CALL_MAX);
+			to = QslText.callsign(to, TO_MAX);
+			band = QslText.text(band, BAND_MAX).toUpperCase(Locale.ROOT);
+			frequency = QslText.text(frequency, FREQ_MAX);
+			mode = QslText.text(mode, MODE_MAX).toUpperCase(Locale.ROOT);
+			report = QslText.text(report, REPORT_MAX);
+			notes = QslText.text(notes, NOTES_MAX);
+			game = QslText.text(game, 16);
+			signer = QslText.text(signer, SIGNER_MAX);
 			utc = Math.max(0L, utc);
 		}
 
@@ -303,33 +335,15 @@ public record QslCard(Design design, Fill fill, boolean copy) {
 
 	/** Printable ASCII, trimmed, at most {@code max}. */
 	static String text(String text, int max) {
-		if(text == null)
-			return "";
-		StringBuilder out = new StringBuilder();
-		for(int i = 0; i < text.length() && out.length() < max; i++) {
-			char c = text.charAt(i);
-			if(c >= ' ' && c <= '~')
-				out.append(c);
-		}
-		return out.toString().strip();
+		return QslText.text(text, max);
 	}
 
 	static String callsign(String text, int max) {
-		String t = text(text, 64).toUpperCase(Locale.ROOT).replace(" ", "");
-		return t.length() > max ? t.substring(0, max) : t;
+		return QslText.callsign(text, max);
 	}
 
 	/** At most {@code count} lines of at most {@code max}, trailing empty lines dropped. */
 	static List<String> cleanLines(List<String> lines, int count, int max) {
-		List<String> out = new ArrayList<>();
-		if(lines != null)
-			for(String line : lines) {
-				if(out.size() >= count)
-					break;
-				out.add(text(line, max));
-			}
-		while(!out.isEmpty() && out.getLast().isEmpty())
-			out.removeLast();
-		return List.copyOf(out);
+		return QslText.cleanLines(lines, count, max);
 	}
 }

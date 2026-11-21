@@ -67,7 +67,7 @@ public final class ContactTracker {
 
 	private static final ContactBook BOOK = new ContactBook();
 
-	private record Event(UUID talker, Level level, @Nullable BlockPos pos, @Nullable Player listener, float hz, String mode) {}
+	private record Event(UUID talker, Level level, @Nullable BlockPos pos, @Nullable Player listener, float hz, String mode, float strength) {}
 
 	private ContactTracker() {}
 
@@ -94,7 +94,7 @@ public final class ContactTracker {
 			QUEUED.decrementAndGet();
 			return;
 		}
-		QUEUE.add(new Event(talker, level, pos, listener, voice.getFrequency(), mode(voice.getModulation(), voice.isLowerSideband())));
+		QUEUE.add(new Event(talker, level, pos, listener, voice.getFrequency(), mode(voice.getModulation(), voice.isLowerSideband()), (float)voice.getStrength()));
 	}
 
 	/**
@@ -138,7 +138,7 @@ public final class ContactTracker {
 				break;
 			QUEUED.decrementAndGet();
 			if(e.level() instanceof ServerLevel level && level.getServer() == server)
-				hear(level, e.talker(), e.pos(), e.listener(), e.hz(), e.mode());
+				hear(level, e.talker(), e.pos(), e.listener(), e.hz(), e.mode(), e.strength());
 		}
 	}
 
@@ -163,6 +163,11 @@ public final class ContactTracker {
 
 	/** As {@link #hear(ServerLevel, UUID, BlockPos, Player, float)}, the talker sending in {@code mode} (FM, AM, USB, LSB). */
 	public static void hear(ServerLevel level, UUID talker, @Nullable BlockPos pos, @Nullable Player listener, float hz, String mode) {
+		hear(level, talker, pos, listener, hz, mode, Float.NaN);
+	}
+
+	/** As {@link #hear(ServerLevel, UUID, BlockPos, Player, float, String)}, the signal {@code strength} strong (0..1, NaN unknown). */
+	public static void hear(ServerLevel level, UUID talker, @Nullable BlockPos pos, @Nullable Player listener, float hz, String mode, float strength) {
 		List<ServerPlayer> hearers;
 		if(listener instanceof ServerPlayer holding)
 			hearers = List.of(holding);
@@ -185,7 +190,7 @@ public final class ContactTracker {
 				continue;
 			RadiocraftAdvancements.grant(speaker, RadiocraftAdvancements.IS_THIS_THING_ON);
 			BlockPos station = listener == hearer || pos == null ? hearer.blockPosition() : Sublevels.world(level, pos);
-			heard(level, hearer.getUUID(), talker, station, hz, mode);
+			heard(level, hearer.getUUID(), talker, station, hz, mode, strength);
 		}
 	}
 
@@ -202,13 +207,23 @@ public final class ContactTracker {
 	 * FT8). A contact this makes also goes in the running contest's log ({@link Contests#contact}, 2026-11-09).
 	 */
 	public static void heard(ServerLevel level, UUID hearer, UUID talker, BlockPos station, float hz, String mode) {
+		heard(level, hearer, talker, station, hz, mode, Float.NaN);
+	}
+
+	/**
+	 * As {@link #heard(ServerLevel, UUID, UUID, BlockPos, float, String)}, heard {@code strength} strong (0..1, NaN if
+	 * not known). A contact this makes also goes in both players' own logs ({@link com.arrl.radiocraft.common.logbook.AutoLog},
+	 * 2026-11-21) and counts towards Villages on the Air.
+	 */
+	public static void heard(ServerLevel level, UUID hearer, UUID talker, BlockPos station, float hz, String mode, float strength) {
 		Band band = Band.getBand(hz);
 		ContactBook.Contact contact = BOOK.heard(new ContactBook.Heard(hearer, talker, level.dimension().location().toString(),
-				station.getX(), station.getY(), station.getZ(), hz, band == null ? "" : band.name(), level.getGameTime(), mode));
+				station.getX(), station.getY(), station.getZ(), hz, band == null ? "" : band.name(), level.getGameTime(), mode, strength));
 		if(contact == null)
 			return;
 		MinecraftServer server = level.getServer();
 		Contests.contact(server, contact);
+		com.arrl.radiocraft.common.logbook.AutoLog.contact(server, contact);
 		List<String> earned = ContactBook.earned(contact, level.getDayTime(), solarStorm(level));
 		for(UUID station2 : new UUID[] { contact.a(), contact.b() }) {
 			for(String event : earned)
