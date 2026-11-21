@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "RadioCraft has its own advancements tab, opened by $(thing)Going Ham$(): placing your first radio.$(br2)Many of them need a $(thing)two-way contact$(): you heard another player on the radio and they heard you, both within five minutes. Your voice must reach their radio while they are close enough to hear it (holding it, or within 16 blocks of its speaker). An $(l:radiocraft:computer/ft8)FT8$(/l) contact the computer completes counts too; contacts typed into a logbook do not."
+      "text": "RadioCraft has its own advancements tab, opened by $(thing)Going Ham$(): placing your first radio.$(br2)Many of them need a $(thing)two-way contact$(): you heard another player on the radio and they heard you, both within five minutes. Your voice must reach their radio while they are close enough to hear it (holding it, or within 16 blocks of its speaker). An $(l:radiocraft:computer/ft8)FT8$(/l) contact the computer completes counts too; contacts typed into a logbook do not. Two calling at once double and neither gets through, so in a pile-up only the one answered, replying alone, makes the contact."
     },
     {
       "type": "patchouli:text",

@@ -45,6 +45,8 @@ import java.util.concurrent.atomic.AtomicLongArray;
  * transmission costs one event per receiver every 3 seconds, not one per frame, and no allocation per frame. The server
  * thread drains the queue each tick and only then finds who was listening (the player holding the radio, or the
  * players within {@link #SPEAKER_RANGE} of a block radio), snapshots the station positions and asks the book.
+ * <p>
+ * A station doubled by another one at the same receiver (a pile-up) is not heard there: see {@link Doubling}.
  */
 @EventBusSubscriber(modid = Radiocraft.MOD_ID)
 public final class ContactTracker {
@@ -66,6 +68,7 @@ public final class ContactTracker {
 	private static final Set<UUID> NUMBERS = ConcurrentHashMap.newKeySet();
 
 	private static final ContactBook BOOK = new ContactBook();
+	private static final Doubling DOUBLING = new Doubling();
 
 	private record Event(UUID talker, Level level, @Nullable BlockPos pos, @Nullable Player listener, float hz, String mode, float strength) {}
 
@@ -83,9 +86,14 @@ public final class ContactTracker {
 		UUID talker = voice.getSourcePlayer();
 		if(talker == null)
 			return;
-		long key = (System.identityHashCode(receiver) * 0x9E3779B97F4A7C15L) ^ talker.getMostSignificantBits() ^ (talker.getLeastSignificantBits() * 31L);
+		long receiverKey = System.identityHashCode(receiver) * 0x9E3779B97F4A7C15L;
+		long talkerKey = talker.getMostSignificantBits() ^ (talker.getLeastSignificantBits() * 31L);
+		long key = receiverKey ^ talkerKey;
 		int slot = (int)(key ^ (key >>> 29)) & (SLOTS - 1);
 		long now = System.nanoTime();
+		// Doubled by another station at the same time (a pile-up), or not yet clear for half a second: not copied, not heard (2026-11-21).
+		if(!DOUBLING.heard(receiverKey, talkerKey, now, voice.getStrength(), voice.getModulation() == Modulation.FM))
+			return;
 		if(KEYS.get(slot) == key && now - TIMES.get(slot) < REFRESH_NANOS)
 			return;
 		KEYS.set(slot, key);

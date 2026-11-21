@@ -52,6 +52,7 @@ keeps the history).
 - [ ] Belt radio PTT (2026-11-21): hold B and get kicked or have the server stop: no crash on the way out
 - [ ] Handhelds after the End (2026-11-21): leave the End through the exit portal with a VHF handheld, then talk and listen: it works without a relog; a manpack and a CB portable still play after a Nether portal
 - [ ] The End (2026-11-21): two radios anywhere in the End hear each other full strength whatever the distance (handhelds and block radios); nothing crosses to or from the Overworld
+- [ ] Pile-ups (2026-11-21): one player calls CQ, two or three answer at the same time: no contact is logged for any of them; the CQ station answers one, that one replies alone for a second or more, and only that contact is logged (Logbook item, LOGBOOK). On FM a much stronger station still gets through
 
 ## CB radios
 
