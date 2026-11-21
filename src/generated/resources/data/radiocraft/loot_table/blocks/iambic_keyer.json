@@ -16,7 +16,8 @@
               "block": "radiocraft:iambic_keyer",
               "function": "minecraft:copy_state",
               "properties": [
-                "finish"
+                "finish",
+                "spark"
               ]
             }
           ],

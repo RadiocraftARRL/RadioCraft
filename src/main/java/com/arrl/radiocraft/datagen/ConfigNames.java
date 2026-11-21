@@ -19,7 +19,7 @@ public final class ConfigNames {
 			Map.entry("snr", "SNR"), Map.entry("mhz", "MHz"), Map.entry("hz", "Hz"), Map.entry("db", "dB"), Map.entry("gb", "GB"),
 			Map.entry("los", "LOS"), Map.entry("h19", "H19"), Map.entry("pa", "PA"), Map.entry("qrp", "QRP"), Map.entry("wefax", "WEFAX"),
 			Map.entry("id", "ID"), Map.entry("e", "E"), Map.entry("z", "Z"), Map.entry("fax", "Fax"), Map.entry("mic", "Mic"), Map.entry("mars", "MARS"),
-			Map.entry("kb", "KB"), Map.entry("adsb", "ADS-B"));
+			Map.entry("kb", "KB"), Map.entry("adsb", "ADS-B"), Map.entry("nvis", "NVIS"), Map.entry("w1aw", "W1AW"), Map.entry("rf", "RF"));
 	/** Small words, lower case but at the start. */
 	private static final Set<String> SMALL = Set.of("a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to", "with");
 	/** A band's settings ({@code <band>m_los} and so on; the section names the band). */

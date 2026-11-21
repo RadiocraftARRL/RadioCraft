@@ -1,0 +1,30 @@
+{
+  "parent": "radiocraft:going_ham",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "event": "certified_lid"
+      },
+      "trigger": "radiocraft:event"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.radiocraft.certified_lid.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "radiocraft:hf_radio_40m"
+    },
+    "title": {
+      "translate": "advancements.radiocraft.certified_lid.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

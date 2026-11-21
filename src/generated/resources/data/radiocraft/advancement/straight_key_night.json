@@ -1,0 +1,31 @@
+{
+  "parent": "radiocraft:dit_dah",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "event": "straight_key_night"
+      },
+      "trigger": "radiocraft:event"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.radiocraft.straight_key_night.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "radiocraft:iambic_keyer"
+    },
+    "title": {
+      "translate": "advancements.radiocraft.straight_key_night.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

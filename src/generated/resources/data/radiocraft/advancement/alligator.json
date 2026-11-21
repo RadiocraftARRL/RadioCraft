@@ -1,0 +1,30 @@
+{
+  "parent": "radiocraft:repeater_owner",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "event": "alligator"
+      },
+      "trigger": "radiocraft:event"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.radiocraft.alligator.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "radiocraft:vhf_handheld"
+    },
+    "title": {
+      "translate": "advancements.radiocraft.alligator.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
