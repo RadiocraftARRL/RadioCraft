@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    }
+  ],
+  "result": {
+    "components": {
+      "radiocraft:qsl_card": {
+        "design": {
+          "backLines": [
+            "TNX QSO 73"
+          ],
+          "bg": 34,
+          "border": 118,
+          "call": "",
+          "callColour": 118,
+          "hand": 1,
+          "header": "CONFIRMING OUR QSO",
+          "layout": 1,
+          "lines": [
+            "",
+            "QSL"
+          ],
+          "place": 0,
+          "style": 1,
+          "textColour": 118
+        }
+      }
+    },
+    "count": 4,
+    "id": "radiocraft:qsl_card"
+  }
+}
