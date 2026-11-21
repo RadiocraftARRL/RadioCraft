@@ -55,4 +55,4 @@ for players. Before publishing, push-versions.ps1 launches the jar on a producti
 `tools/deploy-prism.sh` builds the mod and installs it plus its runtime dependencies into a Prism Launcher instance named "RadioCraft Dev". Use dedicated Gradle run directories to avoid polluting personal saves. If you adjust configuration files under `run/`, do not commit them unless they are required defaults. When introducing new dependencies, add them through `build.gradle.kts` and cite the source Maven repository.
 
 ## Agent Notes
-- Do **not** edit files under `src/generated/`; always ask the user to run `./gradlew runData` after making localization or data changes so generated assets stay in sync.
+- Do **not** edit files under `src/generated/` by hand. After localization or data changes, run `./gradlew runData` yourself so generated assets stay in sync, as long as Minecraft is not running (no `runClient` open: rebuilding resources breaks a running client's textures). If a client is open, ask the user instead.
