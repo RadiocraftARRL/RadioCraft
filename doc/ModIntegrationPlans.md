@@ -51,6 +51,58 @@ back at the original so the PICTURE app can show it at full resolution.
 `ExposureData` the test saves itself (only when Exposure is on the GameTest classpath). Viewing in PICTURE goes in
 `doc/NeedsTesting.md`.
 
+## Create: Cosmonautics: build and launch satellites (feasibility, 2026-11-24)
+
+Players asked to build satellites and launch them, to a geostationary spot or an orbit. This would be the one exception
+to "satellites come by contract only" (`doc/SatellitePlan.md`, 2026-11-13): contracts stay, and a launch is a second
+way up when [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics) is installed. Research only, not
+agreed yet.
+
+**What Cosmonautics has** (researched 2026-11-24 from its GitHub main, 1.4.0.rc1 / Modrinth 26.08.307 beta; re-check):
+- Mod id `rocketnautics`, GPL-3.0 (same as RadioCraft), NeoForge 1.21.1 only. No Maven: `maven.modrinth` or Curse
+  Maven. Needs Create 6.0.11, Create Aeronautics 1.2.1 and Sable 2.0.3+. Young (first release 2026-06) and beta; its
+  own notes warn old builds break.
+- Rockets are Sable sub-levels (real blocks and block entities, as on an airship; RadioCraft already handles these
+  through `compat/sable/Sublevels`). Above Y=20,000 in the overworld a ship and the players near it move into one
+  `rocketnautics:deep_space` dimension (there is also `rocketnautics:moon`).
+- **Real orbits:** each ship in space is a `DeepSpaceInstance` (saved data, its own patch of chunks in deep_space) with
+  a position and velocity propagated every tick (Orekit) around a body. It keeps moving with nobody near, but its
+  chunks unload (no force-loading). Thrust changes the orbit; an orbit that comes low enough re-enters. The overworld
+  turns once a Minecraft day (1,200 s), so a geostationary orbit is physically there (a 1,200 s circular equatorial
+  orbit) but there is no geostationary slot as such.
+- Planets are cubes whose six faces map onto the overworld; their code converts between overworld and orbital
+  positions (`DeepSpaceHelper.localPositionToGlobalPositionAndRotation` and back, `getInstanceForPos`).
+- No events and no stable API: public classes only (`DeepSpaceHelper.isDeepSpace(level)`,
+  `DeepSpaceData.getInstance(server)`). Its own Sputnik flight computer passes numbers between satellites by channel
+  (no range or delay) and has an unfinished "radio" class nothing uses; no RF.
+
+**How it could work** (our satellites are saved records whose position is arithmetic, so a launched one does not need
+its blocks kept loaded):
+- A **satellite transponder** block (new; art goes on the bounty list) built into the rocket. On the ground it is
+  inert. Open question: does it take a satellite contract (keeping the frequency pool, licenses and the 10-amateur cap
+  as they are), or is a launch its own way to get frequencies?
+- **Reaching orbit:** while the transponder is in deep_space on an instance whose orbit does not come back down (lowest
+  point above the transfer height), it registers a satellite like a contract does, tied to that instance id. Breaking
+  the transponder, the ship coming apart or the orbit decaying into re-entry ends it, with our usual burnout streak.
+- **Where it is:** every few seconds read the instance's position and turn it into the overworld point under it; that
+  drives coverage, passes and the sky dot instead of our made-up orbit. Close to a 1,200 s period with low inclination
+  and eccentricity it counts as **geostationary** (stays put, half the delay, as now). Maybe coverage grows with height.
+  SATTRACK's pass predictions would need their orbit propagated ahead (or show it live only): to work out.
+- **Decay:** comes from their orbit, not our 90-day timer (or both, the sooner wins: to decide).
+- **In space** (`isDeepSpace`): radios there reach satellites with **no transit delay**. Possibly also ground to space
+  contacts, ISS style: a radio in deep space counts as above the point under its instance, heard in that coverage.
+- Everything in `compat/cosmonautics/` behind `ModList.isLoaded("rocketnautics")`, every call guarded, a
+  `-PwithCosmonautics` dev-run switch (it pulls in Create, Aeronautics and Sable).
+
+**Risks:** beta with no API, so updates may break us (pin a tested version, fail soft); three heavy required mods
+(dev runs and GameTests need all of them; Create and Sable we already set up); 1.21.1 only for now, which matters for
+the Minecraft 26 port (`doc/PortingReview-MC26.md`); the cube-planet mapping to overworld X/Z must be checked in game;
+and a sub-level's block entities only tick while loaded, which is why the satellite itself lives in our record.
+
+**Verdict:** feasible, a medium-large job (bigger than Exposure). First step: a small in-game prototype that reads a
+launched ship's instance from deep_space and prints the overworld point under it and its period, before building any
+of the above.
+
 ## Map mods: JourneyMap and Xaero's World Map / Minimap
 
 - **Satellite mapping:** a satellite pass marks the area under it explored in JourneyMap or Xaero's, when present
