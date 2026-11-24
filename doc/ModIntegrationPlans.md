@@ -55,8 +55,8 @@ back at the original so the PICTURE app can show it at full resolution.
 
 Players asked to build satellites and launch them, to a geostationary spot or an orbit. This would be the one exception
 to "satellites come by contract only" (`doc/SatellitePlan.md`, 2026-11-13): contracts stay, and a launch is a second
-way up when [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics) is installed. Research only, not
-agreed yet.
+way up when [Create: Cosmonautics](https://modrinth.com/mod/create-cosmonatics) is installed and enabled. Design ideas
+below, not final.
 
 **What Cosmonautics has** (researched 2026-11-24 from its GitHub main, 1.4.0.rc1 / Modrinth 26.08.307 beta; re-check):
 - Mod id `rocketnautics`, GPL-3.0 (same as RadioCraft), NeoForge 1.21.1 only. No Maven: `maven.modrinth` or Curse
@@ -76,23 +76,43 @@ agreed yet.
   `DeepSpaceData.getInstance(server)`). Its own Sputnik flight computer passes numbers between satellites by channel
   (no range or delay) and has an unfinished "radio" class nothing uses; no RF.
 
-**How it could work** (our satellites are saved records whose position is arithmetic, so a launched one does not need
-its blocks kept loaded):
-- A **satellite transponder** block (new; art goes on the bounty list) built into the rocket. On the ground it is
-  inert. Open question: does it take a satellite contract (keeping the frequency pool, licenses and the 10-amateur cap
-  as they are), or is a launch its own way to get frequencies?
-- **Reaching orbit:** while the transponder is in deep_space on an instance whose orbit does not come back down (lowest
-  point above the transfer height), it registers a satellite like a contract does, tied to that instance id. Breaking
-  the transponder, the ship coming apart or the orbit decaying into re-entry ends it, with our usual burnout streak.
+- **No orbit decay:** in deep space an orbit is pure two-body Kepler (point gravity, `DeepSpacePosition.propagate`);
+  drag only acts inside a planet's atmosphere dimension. A satellite stays up forever unless thrust lowers it into
+  re-entry. Being analytic, an orbit can also be asked where it will be at any future time (for SATTRACK passes).
+
+**Maintainer's design (2026-11-24, ideas, not final):**
+- A server config option, **Use Create: Cosmonautics for satellites**, off by default. It does nothing unless
+  Cosmonautics (and so Create Aeronautics and Sable) is installed. Off or missing: satellites work exactly as now
+  (contracts). On: satellites are built and launched. To decide: whether contracts are still sold then.
+- A satellite is built from **component blocks**, all on the same ship (same Sable sub-level); no coax or wires, it all
+  just works together:
+  - **Satellite telemetry** block: the beacon and telemetry every satellite sends (its ID, battery, temperature...).
+    Probably also what makes the ship a satellite at all.
+  - **Satellite radio**: the payload, set to whichever mode the owner picks (repeater, APRS digipeater, mailbox, SSTV).
+  - A **weather imager** needs a **radar module** and a **camera module** as well.
+  - **Satellite battery**: high density, low power. Power from solar panels, so eclipses matter as now.
+  - New blocks need art: add them to `doc/ModelDesignBounty.md`.
+- Open: is any spacecraft with a telemetry block a satellite, crew and all (a crewed station would then be an ISS-like
+  satellite), or should a satellite be uncrewed? Maintainer is unsure whether satellites and spacecraft should differ.
+- **Ageing instead of decay** (as Cosmonautics orbits never decay): a launched satellite ages, much more slowly than
+  our 90-day decay. With age come chances of a component failing and its power falling off (solar efficiency, battery
+  capacity). It burns up only if its orbit is really brought down into re-entry.
+
+**How it could be built** (our satellites are saved records whose position is arithmetic, so a launched one does not
+need its blocks kept loaded):
+- **Reaching orbit:** while a telemetry block is in deep_space on an instance whose orbit does not come back down
+  (lowest point above the transfer height), it registers a satellite tied to that instance id, with what its
+  components can do. The record keeps working while the ship is unloaded; when the ship loads again (someone visits)
+  the components are read afresh, so adding a camera or swapping the battery takes effect. Breaking the telemetry
+  block or the ship coming apart ends it; re-entry ends it with our usual burnout streak.
 - **Where it is:** every few seconds read the instance's position and turn it into the overworld point under it; that
   drives coverage, passes and the sky dot instead of our made-up orbit. Close to a 1,200 s period with low inclination
-  and eccentricity it counts as **geostationary** (stays put, half the delay, as now). Maybe coverage grows with height.
-  SATTRACK's pass predictions would need their orbit propagated ahead (or show it live only): to work out.
-- **Decay:** comes from their orbit, not our 90-day timer (or both, the sooner wins: to decide).
+  and eccentricity it counts as **geostationary** (stays put, half the delay, as now). Maybe coverage grows with
+  height. SATTRACK's passes come from propagating a copy of the orbit ahead.
 - **In space** (`isDeepSpace`): radios there reach satellites with **no transit delay**. Possibly also ground to space
   contacts, ISS style: a radio in deep space counts as above the point under its instance, heard in that coverage.
-- Everything in `compat/cosmonautics/` behind `ModList.isLoaded("rocketnautics")`, every call guarded, a
-  `-PwithCosmonautics` dev-run switch (it pulls in Create, Aeronautics and Sable).
+- Everything in `compat/cosmonautics/` behind `ModList.isLoaded("rocketnautics")` and the config option, every call
+  guarded, a `-PwithCosmonautics` dev-run switch (it pulls in Create, Aeronautics and Sable).
 
 **Risks:** beta with no API, so updates may break us (pin a tested version, fail soft); three heavy required mods
 (dev runs and GameTests need all of them; Create and Sable we already set up); 1.21.1 only for now, which matters for
