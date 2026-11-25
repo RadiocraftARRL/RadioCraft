@@ -21,6 +21,8 @@ public final class DosFilePicker extends DosDialog {
 	private final List<String> names = new ArrayList<>();
 	private final Consumer<String> chosen;
 	private boolean loaded = false;
+	/** A file shown first that is not on the computer (LOGBOOK's MYLOG.LOG, the player's own log), or null. */
+	private String firstName, firstNote;
 	private String problem = "";
 
 	public DosFilePicker(ComputerSession session, String title, String extension, Consumer<String> chosen) {
@@ -35,11 +37,20 @@ public final class DosFilePicker extends DosDialog {
 				return;
 			}
 			List<String> lines = new ArrayList<>();
+			if(firstName != null && names.add(firstName))
+				lines.add(String.format("%-12s %10s", firstName, firstNote));
 			for(ComputerFiles.Info file : ComputerFiles.infos(response))
 				if(names.add(file.name()))
 					lines.add(String.format("%-12s %10s", file.name(), Dos.size(file.size())));
 			list.setItems(lines);
 		});
+	}
+
+	/** Shows {@code name} first, with {@code note} where the size goes: a file kept elsewhere than this computer. */
+	public DosFilePicker first(String name, String note) {
+		firstName = name;
+		firstNote = note;
+		return this;
 	}
 
 	@Override

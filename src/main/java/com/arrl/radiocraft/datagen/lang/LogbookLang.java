@@ -30,7 +30,7 @@ public final class LogbookLang {
 		p.add(k + "col.rcvd", "Rcvd");
 		p.add(k + "col.marks", "");
 		p.add(k + "col.ref", "VOTA");
-		p.add(k + "empty", "No contacts yet. Make one on the air and it goes in by itself, or Add one by hand.");
+		p.add(k + "empty", "No contacts yet. Contacts on the air log themselves.");
 		p.add(k + "empty_other", "Nothing logged yet.");
 		p.add(k + "unseen", "%s new contacts since you last looked");
 		p.add(k + "notes", "Notes: %s");

@@ -115,6 +115,38 @@ public class OfficeAppsGameTests {
 		return reply.getString("error");
 	}
 
+	/**
+	 * The map tray (2026-11-25): a scanner saved with three slots loads with four, its maps moved out of the paper tray;
+	 * a picture prints on photo paper first, then an empty map, then plain paper.
+	 */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
+	public static void scannerMapTray(GameTestHelper helper) {
+		ScannerBlockEntity scanner = scanner(helper);
+		net.minecraft.core.HolderLookup.Provider registries = helper.getLevel().registryAccess();
+		net.neoforged.neoforge.items.ItemStackHandler old = new net.neoforged.neoforge.items.ItemStackHandler(3);
+		old.setStackInSlot(ScannerBlockEntity.TRAY, new ItemStack(Items.MAP, 5));
+		CompoundTag saved = new CompoundTag();
+		saved.put("inventory", old.serializeNBT(registries));
+		scanner.loadWithComponents(saved, registries);
+		helper.assertTrue(scanner.getInventory().getSlots() == ScannerBlockEntity.SLOTS, "four slots: " + scanner.getInventory().getSlots());
+		helper.assertTrue(scanner.tray().isEmpty() && scanner.maps().getCount() == 5, "maps moved to the map tray: " + scanner.maps());
+
+		byte[] pixels = new byte[com.arrl.radiocraft.common.photo.PhotoImage.PIXELS];
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.TRAY, new ItemStack(Items.PAPER, 3));
+		helper.assertTrue(scanner.printImage(pixels, "Pic", "", List.of()) == ScannerBlockEntity.Result.OK
+				&& scanner.output().is(Items.FILLED_MAP) && scanner.maps().getCount() == 4 && scanner.tray().getCount() == 3, "a map before plain paper: " + scanner.output());
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.OUTPUT, ItemStack.EMPTY);
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.TRAY, new ItemStack(RadiocraftItems.PHOTO_PAPER.get(), 1));
+		helper.assertTrue(scanner.printImage(pixels, "Pic", "", List.of()) == ScannerBlockEntity.Result.OK
+				&& scanner.tray().isEmpty() && scanner.maps().getCount() == 4, "photo paper before a map");
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.OUTPUT, ItemStack.EMPTY);
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.MAPS, ItemStack.EMPTY);
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.TRAY, new ItemStack(Items.PAPER, 1));
+		helper.assertTrue(scanner.printImage(pixels, "Pic", "", List.of()) == ScannerBlockEntity.Result.OK && scanner.output().is(Items.PAPER), "plain paper last");
+		helper.assertFalse(scanner.getInventory().isItemValid(ScannerBlockEntity.TRAY, new ItemStack(Items.MAP)), "no maps in the paper tray");
+		helper.succeed();
+	}
+
 	/** A book longer than a paper tray prints in volumes, each a written book a sheet a page. */
 	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
 	public static void bookPrintsInVolumes(GameTestHelper helper) {

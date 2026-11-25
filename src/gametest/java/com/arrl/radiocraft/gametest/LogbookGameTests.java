@@ -131,7 +131,7 @@ public class LogbookGameTests {
 		computer.install(ComputerApps.LOGBOOK);
 		helper.setBlock(SCANNER, RadiocraftBlocks.SCANNER.get());
 		ScannerBlockEntity scanner = GameTestUtil.blockEntity(helper, SCANNER, ScannerBlockEntity.class);
-		scanner.getInventory().setStackInSlot(ScannerBlockEntity.TRAY, new ItemStack(Items.MAP, 3)); // Empty maps print cards (2026-11-21).
+		scanner.getInventory().setStackInSlot(ScannerBlockEntity.MAPS, new ItemStack(Items.MAP, 3)); // Empty maps print cards (2026-11-21).
 		FakePlayer player = player(helper, "qslFill");
 		computer.files().write("MYCARD.QSL", QslCards.file(new QslCard(QslCard.Design.DEFAULT.withCall("W1BTR"), QslCard.Fill.EMPTY, false)));
 		CompoundTag add = new CompoundTag();
@@ -155,7 +155,7 @@ public class LogbookGameTests {
 		QslCard card = QslCards.card(scanner.output());
 		helper.assertTrue(card != null && card.fill().to().equals("K2XYZ") && card.fill().band().equals("20M") && card.fill().report().equals("59")
 				&& !card.signed() && card.from().equals("W1BTR"), "a filled card, not signed, on the map: " + card);
-		helper.assertTrue(scanner.tray().getCount() == 2, "one map used");
+		helper.assertTrue(scanner.maps().getCount() == 2, "one map used");
 		helper.assertTrue(log(helper, player).get(0).qslSent(), "marked QSL sent");
 		helper.succeed();
 	}

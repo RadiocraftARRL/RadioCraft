@@ -36,9 +36,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The radio computer's scanner and printer (1.12 step 5), set beside the computer (or on its data wire). Three slots:
- * the glass ({@link #BED}: a map, a photo or a book to scan), the paper tray ({@link #TRAY}: paper, photo paper, color
- * photo paper or empty maps) and the output tray ({@link #OUTPUT}, take only). The computer's programs reach it with
+ * The radio computer's scanner and printer (1.12 step 5), set beside the computer (or on its data wire). Four slots:
+ * the glass ({@link #BED}: a map, a photo or a book to scan), the paper tray ({@link #TRAY}: paper, photo paper or
+ * color photo paper), the map tray ({@link #MAPS}: empty maps, its own tray since 2026-11-25) and the output tray
+ * ({@link #OUTPUT}, take only). A picture prints on photo paper if there is some, else on an empty map, else as a
+ * sheet of words on plain paper. The computer's programs reach it with
  * {@code ComputerContext#scanner()} and call the methods below; it does nothing on its own (no ticking).
  * <ul>
  * <li>{@link #scanImage()}: the picture on a map or photo on the glass. {@link #scanPages()}: a book's pages.</li>
@@ -50,7 +52,7 @@ import java.util.List;
  */
 public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 
-	public static final int BED = 0, TRAY = 1, OUTPUT = 2;
+	public static final int BED = 0, TRAY = 1, OUTPUT = 2, MAPS = 3, SLOTS = 4;
 	/** The inventory tint of a plain print on a map. */
 	public static final int PRINT_TINT = 0x46402E;
 
@@ -63,10 +65,10 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 		}
 	}
 
-	private final ItemStackHandler inventory = new ItemStackHandler(3) {
+	private final ItemStackHandler inventory = new ItemStackHandler(SLOTS) {
 		@Override
 		public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-			return slot == BED ? isScannable(stack) : slot == TRAY && isPaper(stack);
+			return slot == BED ? isScannable(stack) : slot == TRAY ? isPaper(stack) : slot == MAPS && stack.is(Items.MAP);
 		}
 
 		@Override
@@ -97,9 +99,13 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 				|| com.arrl.radiocraft.common.qsl.QslCards.is(stack); // A QSL card, read into a .QSL file (computer batch 3C).
 	}
 
-	/** Things that go in the paper tray. */
+	/** Things that go in the paper tray (empty maps have their own tray, {@link #MAPS}). */
 	public static boolean isPaper(ItemStack stack) {
-		return stack.is(Items.PAPER) || stack.is(Items.MAP) || stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
+		return stack.is(Items.PAPER) || stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
+	}
+
+	private static boolean isPhotoPaper(ItemStack stack) {
+		return stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
 	}
 
 	public ItemStack bed() {
@@ -112,6 +118,26 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 
 	public ItemStack output() {
 		return inventory.getStackInSlot(OUTPUT);
+	}
+
+	public ItemStack maps() {
+		return inventory.getStackInSlot(MAPS);
+	}
+
+	/** The slot a picture or card prints from: photo paper, else an empty map, else plain paper; -1 if none. */
+	private int pictureStock() {
+		if(isPhotoPaper(tray()))
+			return TRAY;
+		if(maps().is(Items.MAP))
+			return MAPS;
+		return tray().is(Items.PAPER) ? TRAY : -1;
+	}
+
+	/** Takes {@code n} sheets from {@code slot}. */
+	private void use(int slot, int n) {
+		ItemStack stock = inventory.getStackInSlot(slot);
+		stock.shrink(n);
+		inventory.setStackInSlot(slot, stock.isEmpty() ? ItemStack.EMPTY : stock);
 	}
 
 	// -------------------- SCANNING --------------------
@@ -178,7 +204,10 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 			return Result.BAD_IMAGE;
 		if(!output().isEmpty())
 			return Result.OUTPUT_FULL;
-		ItemStack paper = tray();
+		int from = pictureStock();
+		if(from < 0)
+			return Result.NO_PAPER;
+		ItemStack paper = inventory.getStackInSlot(from);
 		ItemStack print;
 		if(paper.is(RadiocraftItems.COLOR_PHOTO_PAPER.get()) || paper.is(RadiocraftItems.PHOTO_PAPER.get()))
 			print = PhotoPrints.photo(server, pixels, new PhotoInfo(by, paper.is(RadiocraftItems.COLOR_PHOTO_PAPER.get()), "scanner"), worldPosition);
@@ -191,8 +220,7 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 		}
 		else
 			return Result.NO_PAPER;
-		paper.shrink(1);
-		inventory.setStackInSlot(TRAY, paper.isEmpty() ? ItemStack.EMPTY : paper);
+		use(from, 1);
 		inventory.setStackInSlot(OUTPUT, print);
 		printSound();
 		return Result.OK;
@@ -252,26 +280,20 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 			return Result.NO_PAPER;
 		if(!output().isEmpty())
 			return Result.OUTPUT_FULL;
-		ItemStack paper = tray();
-		if(!isCardStock(paper))
+		int from = pictureStock();
+		if(from < 0)
 			return Result.NO_PAPER;
-		int n = Math.min(Math.min(64, Math.max(1, count)), paper.getCount());
-		paper.shrink(n);
-		inventory.setStackInSlot(TRAY, paper.isEmpty() ? ItemStack.EMPTY : paper);
+		int n = Math.min(Math.min(64, Math.max(1, count)), inventory.getStackInSlot(from).getCount());
+		use(from, n);
 		inventory.setStackInSlot(OUTPUT, com.arrl.radiocraft.common.qsl.QslCards.stack(card, n));
 		printed[0] = n;
 		printSound();
 		return Result.OK;
 	}
 
-	/** What a QSL card prints on: paper, an empty map (2026-11-21), photo paper or color photo paper. */
-	public static boolean isCardStock(ItemStack stack) {
-		return stack.is(Items.PAPER) || stack.is(Items.MAP) || stack.is(RadiocraftItems.PHOTO_PAPER.get()) || stack.is(RadiocraftItems.COLOR_PHOTO_PAPER.get());
-	}
-
-	/** How many of the tray's sheets {@code item} there are (0 if the tray holds something else). */
+	/** How many sheets of {@code item} there are in the paper or map tray. */
 	public int paperCount(net.minecraft.world.item.Item item) {
-		return tray().is(item) ? tray().getCount() : 0;
+		return (tray().is(item) ? tray().getCount() : 0) + (maps().is(item) ? maps().getCount() : 0);
 	}
 
 	private void scanSound() {
@@ -315,5 +337,17 @@ public class ScannerBlockEntity extends BlockEntity implements MenuProvider {
 		super.loadAdditional(tag, registries);
 		if(tag.contains("inventory"))
 			inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+		if(inventory.getSlots() < SLOTS) { // Saved before the map tray (2026-11-25): three slots.
+			List<ItemStack> old = new ArrayList<>();
+			for(int i = 0; i < inventory.getSlots(); i++)
+				old.add(inventory.getStackInSlot(i));
+			inventory.setSize(SLOTS);
+			for(int i = 0; i < old.size(); i++)
+				inventory.setStackInSlot(i, old.get(i));
+		}
+		if(tray().is(Items.MAP) && maps().isEmpty()) { // Maps left in the paper tray go to the map tray.
+			inventory.setStackInSlot(MAPS, tray());
+			inventory.setStackInSlot(TRAY, ItemStack.EMPTY);
+		}
 	}
 }

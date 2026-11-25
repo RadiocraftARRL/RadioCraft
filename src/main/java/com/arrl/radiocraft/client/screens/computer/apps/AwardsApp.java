@@ -4,12 +4,10 @@ import com.arrl.radiocraft.client.screens.computer.ComputerSession;
 import com.arrl.radiocraft.client.screens.computer.Dos;
 import com.arrl.radiocraft.client.screens.computer.DosApp;
 import com.arrl.radiocraft.client.screens.computer.DosColours;
-import com.arrl.radiocraft.client.screens.computer.DosFilePicker;
 import com.arrl.radiocraft.client.screens.computer.DosList;
 import com.arrl.radiocraft.client.screens.computer.DosMenuBar;
 import com.arrl.radiocraft.client.screens.computer.TextGrid;
 import com.arrl.radiocraft.common.computer.ComputerApp;
-import com.arrl.radiocraft.common.computer.ComputerFileFormats;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -64,7 +62,7 @@ public final class AwardsApp extends DosApp {
 
 	@Override
 	public void openFile(String name) {
-		fileName = name;
+		fileName = LogbookApp.isMine(name) ? "" : name;
 		refresh();
 	}
 
@@ -208,7 +206,7 @@ public final class AwardsApp extends DosApp {
 		int bg = DosColours.BODY_BG;
 		switch(page) {
 			case LIST -> {
-				Dos.frame(g, Dos.tr("awards.title", fileName.isEmpty() ? Dos.tr("logbook.my_log") : fileName), Dos.tr("awards.keys"));
+				Dos.frame(g, Dos.tr("awards.title", fileName.isEmpty() ? LogbookApp.MY_FILE : fileName), Dos.tr("awards.keys"));
 				g.put(1, 1, Dos.tr("awards.summary", status == null ? 0 : status.getInt("contacts")), DosColours.TEXT_FG, bg);
 				g.put(1, 2, String.format(Locale.ROOT, "%-28s %-8s %14s  %s", Dos.tr("awards.col.award"), Dos.tr("awards.col.level"), Dos.tr("awards.col.count"),
 						Dos.tr("awards.col.next")), DosColours.YELLOW, bg);
@@ -261,7 +259,7 @@ public final class AwardsApp extends DosApp {
 	@Override
 	protected boolean onKey(int key, int scanCode, int modifiers) {
 		switch(key) {
-			case GLFW.GLFW_KEY_F3 -> showDialog(new DosFilePicker(session, Dos.tr("awards.open_title"), ComputerFileFormats.LOG, this::openFile));
+			case GLFW.GLFW_KEY_F3 -> showDialog(LogbookApp.logPicker(session, Dos.tr("awards.open_title"), this::openFile));
 			case GLFW.GLFW_KEY_F4 -> refresh();
 			case GLFW.GLFW_KEY_F5 -> printCertificate();
 			case GLFW.GLFW_KEY_F6 -> showRecords();

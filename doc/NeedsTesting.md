@@ -131,7 +131,11 @@ keeps the history).
 - [ ] Radiating coax, the leaky feeder (2026-11-20): it looks right (teal, thicker than coax, joins plain coax, climbs walls, will not go into a bundle) and drops itself. Down a mine or a Nether tunnel: a VHF base station (or a repeater) at the top with radiating coax running down; a handheld within about 12 blocks of the cable hears the base clearly and is heard by it, where without the cable it is not; around a corner it still works close to the cable; two handhelds along the run hear each other; a handheld in a desk charger by the cable does too. With only an antenna outside and the cable (no radio), a station outside is heard faintly in the tunnel and hears it. `/rcdebug feeder` lists the runs and couplings. Voice is not doubled or garbled near the radio
 - [ ] Dyed wire as data (2026-11-18, 1.14 step 2): open a 1.13 world (Demo World, or a copy of your own) and check every dyed coax, power and data wire and every bundle looks, hugs its wall and connects as before; place, dye (and sneak-dye one), break (drops its colour) and middle-click dyed wire; a dyed run beside a plain or other-coloured one stays apart; breaking particles are the colour; a structure saved with a structure block and loaded again keeps its colours
 - [x] Test coax beside a J-pole, eggbeater, 5-BTV, CB ground plane or ionosonde foot (2026-11-16): one run in to the mast, no flicker where the coax meets the antenna (Demo World -37 106 536)
-- [x] Test the upstairs coax bundles in Demo World (2026-11-16): the corner at -40 106 536 / -39 106 536 has no gap or flicker where the red strand turns east, and the bundle by the window at -40 99 545 steps into the passthrough without the strands running through each other. The 0.75 px kink in the lone red coax at -39 106 535 is still there (left as it is)
+- [!] Test the upstairs coax bundles in Demo World (2026-11-16): the corner at -40 106 536 / -39 106 536 has no gap or flicker where the red strand turns east, and the bundle by the window at -40 99 545 steps into the passthrough without the strands running through each other. The 0.75 px kink in the lone red coax at -39 106 535 is still there (left as it is)
+  Note (2026-11-25): still not right (it was never fully right). At -40 99 545 the bundle does not step into the passthrough: it zig-zags by the floor and ends short. On the roof at -39 106 536 the red strand at the corner sits off axis (angled, not along the run).
+  ![passthrough](testing_shots/2026-11-25-bundle-passthrough.png)
+  ![roof corner](testing_shots/2026-11-25-bundle-roof-offaxis.png)
+  ![roof corner F3](testing_shots/2026-11-25-bundle-roof-offaxis-f3.png)
 - [x] Test wires after the shared state tables (2026-11-16, 1.14 memory work: the game starts, Demo World's house cables, dyed coax and bundles look and connect as before; placing, dyeing and breaking wire)
 - [x] Test plain, coloured, waterproof and ground wire (look, dye, separate networks, Jade names)
 - [x] Test dyed coax and dyed data wire (16 colours each, stay separate, through one passthrough)
@@ -215,6 +219,7 @@ keeps the history).
 - [ ] Test the network (names, data wire between computers, remote sessions, background services on/off)
 - [ ] Test EDIT, BOOKEDIT, LOGBOOK and FREQMAN (save with Ctrl+S, forms, grids)
 - [ ] Test CPS (see Commercial radios)
+- [ ] Look at the new CPS icon (2026-11-25): the basic commercial handheld simplified (top panel with grille, three lamps, battery) with the programming cable out of its side
 - [x] Test RIGCTL (rig picker, waterfall, scan, remote control over wire and microwave, REMOTE audio, F6 page)
 - [ ] Test FT8 (two stations, sound, reach, Scheduler CQ job)
 - [ ] Test RTTY and the Packet BBS (type-ahead, SYSOP and TERMINAL pages)
@@ -236,10 +241,16 @@ keeps the history).
 
 - [ ] Test your own log (2026-11-21): make a two-way contact with another player, and check it lands in both logs by itself (call, MHz, mode, both reports, grid/biome/distance). The computer's LOGBOOK opens your log ("My log", V marks verified contacts); an edit or delete in the program shows in the Logbook item and the other way round, within a few seconds. F3 opens a .LOG file, and F8 comes back to your log. FT8 and Net Control contacts go into your log. The Awards count it. With `auto_log` off, contacts stay out of the log.
 - [ ] Test the Logbook item (2026-11-21): placeholder texture. Check the recipe (book and quill + orange dye, burnt orange cover). The first right click makes it yours (tooltip "Log of ..."). Check the ruled pages (arrows and scroll), picking a row (notes, where), Add/Edit (form, Enter and Esc), Delete (click twice), and Write QSL with a blank card in your inventory. A friend holding it can only read it. While you carry it, each new contact plays a page turn and shows an action-bar line. Check "N new contacts since you last looked". Check the layout at GUI scale 3 and on a small window.
+  Note (2026-11-25): the empty-log text ran off the page and the Add/Edit form boxes were hidden under the paper (drawn over them). Fixed in source (book drawn under the widgets, no spine on the form, shorter empty text wrapped to the left page, Sent/Rcvd columns spaced); needs a rebuild and runData to see.
+  ![empty text](testing_shots/2026-11-25-logbook-empty-text.png)
+  ![form](testing_shots/2026-11-25-logbook-form.png)
 - [ ] Test Fill out QSL card (2026-11-21): in LOGBOOK, pick a contact, then Edit menu > Fill out QSL card (F5), then a template. The card prints filled in and unsigned, on paper, photo paper or an empty map. Check the errors for no scanner, an empty tray and no templates. The contact gets a Q.
 - [ ] Test hand-written QSL cards (2026-11-21): the recipe (paper + ink sac gives 4), the name "Hand-written QSL Card", white with a thin black border, a dotted line for your call, written in black (no blue ink), the fill-in screen asks for your call, and they go in the album.
 - [ ] Test the QSL background (2026-11-21): set Picture side to "behind the card", then Opacity (Left/Right slider and the picker, 0 to 100%). Check the dithered photo under the text in the preview, in the hand, in a frame, on a print and over fax.
 - [ ] Check the Scanner/Printer's new name (2026-11-21) in JEI, the tooltip and the guide.
+- [ ] Scanner/Printer screen (2026-11-25): looks like the model (beige case, glass under the open lid, paper tray standing at the back with a paper slot and a map slot, front with the print slot, output tray, green lamp and two buttons); no text labels, empty slots show a faint item and say what they take on hover; shift-click sends maps to the map tray; an old scanner with maps in its paper tray has them in the map tray
+- [ ] MYLOG.LOG (2026-11-25): in LOGBOOK and Awards, F3 lists MYLOG.LOG first ("your own"); opening it shows your own log, the title reads MYLOG.LOG; F4 will not make a new MYLOG
+- [ ] Shorter "No radio interface" messages (2026-11-25): the radio programs' station line and errors, and the H19 terminal
 
 ## Fire alarms and SCADA
 

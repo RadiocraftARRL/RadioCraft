@@ -448,7 +448,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.add(Radiocraft.translationKey("screen", "repeater.tip.speaker"), "Speaker: listen to the input here");
 
 			// Radio interface, APRS terminal and transfer interface
-			provider.add(Radiocraft.translationKey("screen", "station.no_interface"), "Not joined to a Radio Interface: place it touching one, or touching a terminal that is");
+			provider.add(Radiocraft.translationKey("screen", "station.no_interface"), "No radio interface. Attach one, or attach to a terminal that has one");
 			provider.add(Radiocraft.translationKey("screen", "station.set_callsign_first"), "Set a callsign on the Radio Interface first");
 			provider.add(Radiocraft.translationKey("screen", "station.no_radio"), "No radio switched on next to the Radio Interface");
 			provider.add(Radiocraft.translationKey("screen", "station.send_failed"), "Nothing sent: check the message, and that the Radio Interface is set to TX");
@@ -990,9 +990,10 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		provider.add(Radiocraft.translationKey("message", "computer.hand.ended.arm_timeout"), "The CPS stopped waiting for a radio: none was clicked on the computer in 60 seconds");
 		provider.add(Radiocraft.translationKey("message", "computer.hand.armed.read"), "Now right click the computer holding the radio (handheld or mobile) to read it");
 		provider.add(Radiocraft.translationKey("message", "computer.hand.armed.write"), "Now right click the computer holding the radio (handheld or mobile) to write it");
-		provider.add(Radiocraft.translationKey("screen", "scanner.glass"), "Glass");
-		provider.add(Radiocraft.translationKey("screen", "scanner.paper"), "Paper");
-		provider.add(Radiocraft.translationKey("screen", "scanner.output"), "Out");
+		provider.add(Radiocraft.translationKey("screen", "scanner.glass"), "Glass: a map, photo, book or QSL card to scan");
+		provider.add(Radiocraft.translationKey("screen", "scanner.paper"), "Paper tray: paper or photo paper");
+		provider.add(Radiocraft.translationKey("screen", "scanner.maps"), "Map tray: empty maps to print on");
+		provider.add(Radiocraft.translationKey("screen", "scanner.output"), "Prints come out here");
 
 		// The programs: their names, floppies and one-line descriptions (ComputerApp.nameKey / descriptionKey).
 		java.util.function.BiConsumer<String, String[]> app = (id, text) -> {
@@ -1077,7 +1078,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		s.accept("err.no_handler", "That program has nothing to do on the server yet");
 		s.accept("err.upload_failed", "The file did not arrive whole: try again");
 		s.accept("err.no_scanner", "No scanner: put one beside the computer");
-		s.accept("err.no_paper", "Not enough paper in the scanner's tray");
+		s.accept("err.no_paper", "Not enough paper in the scanner's trays");
 		s.accept("err.output_full", "Paper jam: take the last print out of the scanner's output tray");
 		s.accept("err.bed_empty", "Nothing to scan on the scanner's glass (put a map, photo or book on it)");
 		s.accept("err.bad_image", "Not a picture");
@@ -1304,8 +1305,8 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		s.accept("logbook.new", "Name of the new log (.LOG is added):");
 		s.accept("logbook.exists", "%s already exists: open it with F3");
 		s.accept("logbook.created", "Started %s");
-		s.accept("logbook.my_log", "My log");
-		s.accept("logbook.my_log_at", "My log (here: %s)");
+		s.accept("logbook.my_log_at", "%s (here: %s)");
+		s.accept("logbook.mine_note", "your own");
 		s.accept("logbook.opened_mine", "Your own log (%s contacts): verified contacts go in by themselves");
 		s.accept("logbook.new_since", "%s new contacts went in since you last looked");
 		s.accept("logbook.changed", "That contact changed elsewhere: the log was read again");
@@ -1533,7 +1534,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		java.util.function.BiConsumer<String, String> s = (key, text) -> provider.add("screen.radiocraft.computer." + key, text);
 		provider.add("item.radiocraft.wefax_chart.station", "WEFAX Chart from %s");
 		// Errors from the programs' server sides.
-		s.accept("err.station_no_interface", "No radio interface cabled to the computer: touch one to it, or run a data wire to it");
+		s.accept("err.station_no_interface", "No radio interface. Attach or connect via data wire");
 		s.accept("err.station_no_callsign", "The station has no callsign: set one on the radio interface (or in APRS with F7)");
 		s.accept("err.station_no_own_callsign", "You have no callsign of your own yet: type one in");
 		s.accept("err.station_no_radio", "No radio switched on at the radio interface");
@@ -1558,7 +1559,7 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 
 		// The station line every radio program shows.
 		s.accept("station.reading", "Asking the station...");
-		s.accept("station.no_interface", "No radio interface cabled to the computer: touch one to it or run a data wire");
+		s.accept("station.no_interface", "No radio interface. Attach or connect via data wire");
 		s.accept("station.no_call", "(no callsign)");
 		s.accept("station.no_radio", "Station %s: no radio switched on at the radio interface");
 		s.accept("station.no_vhf", "Station %s: APRS needs a VHF radio switched on at the radio interface");

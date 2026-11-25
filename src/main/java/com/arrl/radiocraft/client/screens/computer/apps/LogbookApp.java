@@ -47,6 +47,21 @@ import java.util.Locale;
 public final class LogbookApp extends DosApp {
 
 	public static final String DEFAULT_FILE = "LOGBOOK.LOG";
+	/**
+	 * The player's own log as a file name (2026-11-25, the maintainer: the default log should be a file that already
+	 * exists): listed first when opening a log, here and in Awards. It is kept by the server, not on this computer.
+	 */
+	public static final String MY_FILE = "MYLOG.LOG";
+
+	/** True if {@code name} is the player's own log ({@link #MY_FILE}). */
+	public static boolean isMine(String name) {
+		return MY_FILE.equals(ComputerStorage.normalise(name));
+	}
+
+	/** The Open dialog for logs: the player's own log first, then the computer's .LOG files. */
+	public static DosFilePicker logPicker(ComputerSession session, String title, java.util.function.Consumer<String> chosen) {
+		return new DosFilePicker(session, title, ComputerFileFormats.LOG, chosen).first(MY_FILE, Dos.tr("logbook.mine_note"));
+	}
 	private static final int LIST_ROW = 3, LIST_ROWS = 19;
 
 	/** How often the player's own log is looked at for changes made elsewhere. */
@@ -166,6 +181,10 @@ public final class LogbookApp extends DosApp {
 
 	/** Reads {@code name}; a missing one is a new, empty log if {@code missingIsNew}. */
 	private void load(String name, boolean missingIsNew) {
+		if(isMine(name)) {
+			loadMine(-1);
+			return;
+		}
 		session.files().read(name, response -> {
 			if(!response.ok()) {
 				if(missingIsNew && "not_found".equals(response.error())) {
@@ -413,6 +432,10 @@ public final class LogbookApp extends DosApp {
 	private void newLog() {
 		showDialog(DosDialog.ask(Dos.tr("logbook.new_title"), Dos.tr("logbook.new"), DosInput.fileName(""), typed -> {
 			String name = ComputerStorage.suggest(typed, ComputerFileFormats.LOG);
+			if(isMine(name)) {
+				session.message(Dos.tr("logbook.exists", name), true);
+				return;
+			}
 			session.files().read(name, response -> {
 				if(response.ok()) {
 					session.message(Dos.tr("logbook.exists", name), true);
@@ -433,7 +456,7 @@ public final class LogbookApp extends DosApp {
 	@Override
 	public void render(TextGrid g, long now) {
 		poll(now);
-		String title = !mine ? fileName : ref.isEmpty() ? Dos.tr("logbook.my_log") : Dos.tr("logbook.my_log_at", ref);
+		String title = !mine ? fileName : ref.isEmpty() ? MY_FILE : Dos.tr("logbook.my_log_at", MY_FILE, ref);
 		Dos.frame(g, Dos.tr("logbook.title", title), Dos.tr("logbook.keys"));
 		int bg = DosColours.BODY_BG;
 		g.put(1, 1, String.format(Locale.ROOT, "%-10s %-4s %-10s %10s %-5s %-4s %-4s %-4s %-2s %s", Dos.tr("logbook.col.date"), Dos.tr("logbook.col.utc"),
@@ -461,7 +484,7 @@ public final class LogbookApp extends DosApp {
 		switch(key) {
 			case GLFW.GLFW_KEY_INSERT -> add();
 			case GLFW.GLFW_KEY_DELETE -> delete();
-			case GLFW.GLFW_KEY_F3 -> showDialog(new DosFilePicker(session, Dos.tr("logbook.open_title"), ComputerFileFormats.LOG, name -> load(name, false)));
+			case GLFW.GLFW_KEY_F3 -> showDialog(logPicker(session, Dos.tr("logbook.open_title"), name -> load(name, false)));
 			case GLFW.GLFW_KEY_F4 -> newLog();
 			case GLFW.GLFW_KEY_F5 -> fillQsl();
 			case GLFW.GLFW_KEY_F8 -> {

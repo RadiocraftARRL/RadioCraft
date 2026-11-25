@@ -183,24 +183,26 @@ def freqman():
 
 
 def programmer():
-    """A handheld (2026-11-11, the maintainer: more like an HT): rubber duck antenna and knobs on top, a grey body with a
-    green LCD, a speaker grille and a keypad, the PTT on its side, and the programming cable plugged in."""
+    """The basic commercial handheld, simplified (2026-11-25, the maintainer: like the basic commercial radio with a
+    cable to it): antenna and two knobs on top, a grey body with the dark top panel (two marks and the speaker
+    grille), the three lamps under it, the battery at the bottom, and the programming cable out of its side jack."""
     i = Icon()
-    i.rect(13, 1, 15, 9, fill=K, outline=None)  # The rubber duck.
-    i.rect(18, 6, 19, 8, fill=D)  # Volume and channel knobs.
-    i.rect(21, 5, 22, 8, fill=D)
-    i.rect(10, 8, 24, 30, fill=D)  # The body.
-    i.line([(11, 9), (23, 9)], L)
-    i.rect(12, 11, 22, 15, fill=K)  # The LCD.
-    i.rect(13, 12, 21, 14, fill=LG, outline=None)
-    for y in (17, 18 + 1):  # The speaker grille.
-        i.line([(13, y), (21, y)], K)
-    for r in range(3):  # The keypad.
-        for c in range(3):
-            i.rect(12 + c * 4, 21 + r * 3, 13 + c * 4, 22 + r * 3, fill=L, outline=None)
-    i.rect(8, 13, 9, 19, fill=K, outline=None)  # The PTT on its side.
-    i.line([(2, 24), (9, 24)], K, 2)  # The programming cable into the side jack.
-    i.rect(0, 21, 3, 27, fill=Y)
+    i.rect(12, 1, 13, 8, fill=K, outline=None)  # The antenna.
+    i.rect(16, 5, 17, 7, fill=L, outline=None)  # Two knobs.
+    i.rect(20, 5, 21, 7, fill=L, outline=None)
+    i.rect(10, 8, 23, 30, fill=D)  # The body.
+    i.rect(12, 10, 21, 16, fill=K, outline=None)  # The top panel.
+    i.line([(13, 11), (14, 11)], L)  # Its two marks.
+    i.line([(13, 13), (14, 13)], L)
+    for y in (11, 13, 15):  # The speaker grille.
+        i.line([(16, y), (20, y)], L)
+    i.px(13, 18, LR)  # The three lamps.
+    i.px(15, 18, LG)
+    i.px(17, 18, LB)
+    i.rect(12, 25, 21, 28, fill=K, outline=None)  # The battery.
+    i.line([(13, 26), (20, 26)], D)
+    i.rect(8, 11, 9, 13, fill=Y, outline=None)  # The plug in the side jack.
+    i.line([(7, 12), (4, 12), (4, 31)], K, 2)  # The cable, off to the computer.
     i.save('programmer')
 
 

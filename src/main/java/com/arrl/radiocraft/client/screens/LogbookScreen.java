@@ -37,7 +37,7 @@ public class LogbookScreen extends Screen {
 	private static final int COVER = 0xFFA4502A, COVER_EDGE = 0xFF6E3218, PAPER = 0xFFEDE6CC, RULE = 0xFFB8C4D8, MARGIN = 0xFFD89090;
 	private static final int TEXT = 0xFF2A2A2A, PENCIL = 0xFF34405A, DIM = 0xFF807860, PICKED = 0x5590A8D0;
 	/** Columns, from the page's left edge. */
-	private static final int[] COLS = { 0, 58, 86, 150, 204, 236, 258, 280, 296 };
+	private static final int[] COLS = { 0, 58, 86, 150, 204, 238, 262, 286, 300 };
 	private static final int POLL_TICKS = 60;
 
 	private CompoundTag data;
@@ -288,11 +288,7 @@ public class LogbookScreen extends Screen {
 
 	@Override
 	public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-		super.render(g, mouseX, mouseY, partialTick);
-		g.fill(left - 4, top - 4, left + W + 4, top + H + 2, COVER_EDGE);
-		g.fill(left - 3, top - 3, left + W + 3, top + H + 1, COVER);
-		g.fill(left, top, left + W, top + H - 2, PAPER);
-		g.fill(left + W / 2, top, left + W / 2 + 1, top + H - 2, 0x40000000); // The spine.
+		super.render(g, mouseX, mouseY, partialTick); // The book (renderBackground), then the buttons and boxes on it.
 		String owner = data.getString("owner");
 		int total = data.getInt("total");
 		g.drawString(font, Component.translatable(KEY + "heading", owner), left + 8, top + 5, TEXT, false);
@@ -326,8 +322,12 @@ public class LogbookScreen extends Screen {
 			for(int i = 0; i < cells.length; i++)
 				g.drawString(font, fit(cells[i], (i + 1 < COLS.length ? COLS[i + 1] : W - 16) - COLS[i] - 2), x0 + COLS[i], ry + 2, colour, false);
 		}
-		if(rows.isEmpty())
-			g.drawString(font, Component.translatable(editable() ? KEY + "empty" : KEY + "empty_other").withStyle(ChatFormatting.ITALIC), x0, top + TOP + 2, DIM, false);
+		if(rows.isEmpty()) { // On the left page, a ruled line each.
+			List<net.minecraft.util.FormattedCharSequence> lines = font.split(
+					Component.translatable(editable() ? KEY + "empty" : KEY + "empty_other").withStyle(ChatFormatting.ITALIC), W / 2 - 16);
+			for(int i = 0; i < lines.size(); i++)
+				g.drawString(font, lines.get(i), x0, top + TOP + 2 + i * ROW_H, DIM, false);
+		}
 		int dy = top + TOP + SLogbookPacket.ROWS * ROW_H + 3;
 		if(picked >= 0 && picked < rows.size())
 			for(String line : details(rows.get(picked)))
@@ -394,5 +394,10 @@ public class LogbookScreen extends Screen {
 	@Override
 	public void renderBackground(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		renderTransparentBackground(g);
+		g.fill(left - 4, top - 4, left + W + 4, top + H + 2, COVER_EDGE);
+		g.fill(left - 3, top - 3, left + W + 3, top + H + 1, COVER);
+		g.fill(left, top, left + W, top + H - 2, PAPER);
+		if(form == null) // The spine; the form is one page across the spread.
+			g.fill(left + W / 2, top, left + W / 2 + 1, top + H - 2, 0x40000000);
 	}
 }
