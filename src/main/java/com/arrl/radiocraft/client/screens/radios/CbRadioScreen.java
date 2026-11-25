@@ -22,8 +22,8 @@ import java.util.Locale;
  *     <li><b>5875</b>: clock (it runs whenever the radio has power to hand), RX signal / TX power meter, channel LED,
  *     ON AIR, SWR / modulation meter. Working: CHANNEL, VOLUME (its lowest click is OFF: the knob is the power
  *     switch), SQUELCH (shuts the speaker until the RX meter reads past it), MOD/SWR, SPEECH COMPRESSION, and the MIC jack (hold to talk).</li>
- *     <li><b>PC68</b>: channel (in its bezel), VOL (the inner knob, OFF at the bottom) and SQ (the outer ring), CH9, the
- *     meter and the RX/TX lamp. Its hand mic is plugged in: hold the jack to talk.</li>
+ *     <li><b>PC68</b>: channel (in its bezel), VOL (the inner knob, OFF at the bottom) and SQ (the outer ring), CH9, NB/ANL,
+ *     AM/FM, MIC GAIN, HI CUT (treble down on the speaker), the meter and the RX/TX lamp. Its hand mic is plugged in: hold the jack to talk.</li>
  * </ul>
  * Knobs turn with the wheel over them, a click (one step up) or a right click (one down). The other switches are drawn
  * but do nothing.
@@ -72,6 +72,7 @@ public class CbRadioScreen extends AbstractContainerScreen<CbRadioMenu> {
 				case "FUNCTION" -> state.mode() == CbRadioState.Mode.USB ? 0.5D : state.mode() == CbRadioState.Mode.LSB ? 1.0D : 0.0D;
 				case "CLARIFIER" -> (state.clarifier() + CbRadioState.MAX_CLARIFIER) / (2.0D * CbRadioState.MAX_CLARIFIER);
 				case "RF_GAIN" -> state.rfGain() / (double)CbRadioState.MAX_KNOB;
+				case "HI_CUT" -> state.hiCut() / (double)CbRadioState.MAX_KNOB;
 				default -> 0.5D;
 			};
 		}
@@ -159,6 +160,7 @@ public class CbRadioScreen extends AbstractContainerScreen<CbRadioMenu> {
 			case "FUNCTION" -> SCbRadioPacket.radio(radio().getBlockPos(), CbRadioState.Key.FUNCTION, steps);
 			case "CLARIFIER" -> SCbRadioPacket.radio(radio().getBlockPos(), CbRadioState.Key.CLARIFIER, steps);
 			case "RF_GAIN" -> SCbRadioPacket.radio(radio().getBlockPos(), CbRadioState.Key.RF_GAIN, steps);
+			case "HI_CUT" -> SCbRadioPacket.radio(radio().getBlockPos(), CbRadioState.Key.HI_CUT, steps);
 			case "MIC_GAIN" -> { // As the other radios' mic gain dials: 10% a click, 0 to 200%.
 				int percent = Math.max(0, Math.min(200, Math.round(radio().getMicGain() * 100.0F) + steps * 10));
 				radio().setMicGainClient(percent / 100.0F);
@@ -263,6 +265,7 @@ public class CbRadioScreen extends AbstractContainerScreen<CbRadioMenu> {
 				case "FUNCTION" -> "FUNCTION: " + state.mode().name();
 				case "CLARIFIER" -> state.clarifier() == 0 ? "CLAR centre" : String.format(Locale.ROOT, "CLAR %+d Hz", state.clarifierHz());
 				case "RF_GAIN" -> "RF GAIN " + state.rfGain() + (state.rfGain() == CbRadioState.MAX_KNOB ? " (full)" : "");
+				case "HI_CUT" -> state.hiCut() == 0 ? "HI CUT off" : "HI CUT " + state.hiCut() + " (less hiss, duller voice)";
 				default -> widget.label() + " (not fitted)";
 			};
 			case "toggle" -> switch(widget.key()) {

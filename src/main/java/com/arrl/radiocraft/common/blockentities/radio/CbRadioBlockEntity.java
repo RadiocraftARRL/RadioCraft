@@ -71,12 +71,18 @@ public class CbRadioBlockEntity extends RadioBlockEntity implements ChannelDispl
 		CbRadioState old = radioState;
 		radioState = newState;
 		frequency = (float)newState.hz();
+		applyHiCut();
 		if(level != null && !level.isClientSide) {
 			applyVolume(old.volume(), newState.volume());
 			updateIsReceiving();
 		}
 		setChanged();
 		updateBlock();
+	}
+
+	/** HI CUT: the treble on the speaker turned down, a tenth of the tone control's range a step. */
+	private void applyHiCut() {
+		voiceReceiver.setTone(0.0D, -radioState.hiCut() / (double)CbRadioState.MAX_KNOB);
 	}
 
 	/**
@@ -316,6 +322,7 @@ public class CbRadioBlockEntity extends RadioBlockEntity implements ChannelDispl
 		if(nbt.contains("cb"))
 			CbRadioState.CODEC.parse(NbtOps.INSTANCE, nbt.get("cb")).resultOrPartial(error -> Radiocraft.LOGGER.warn("Bad CB radio state at {}: {}", worldPosition, error))
 					.ifPresent(read -> radioState = read);
+		applyHiCut();
 		modulation = nbt.getDouble("modulation");
 		supplied = nbt.getBoolean("supplied");
 		frequency = (float)radioState.hz(); // After the base class, which would put it on a tuning step.
@@ -328,6 +335,7 @@ public class CbRadioBlockEntity extends RadioBlockEntity implements ChannelDispl
 		if(stored != null) {
 			radioState = stored;
 			frequency = (float)stored.hz();
+			applyHiCut();
 		}
 	}
 

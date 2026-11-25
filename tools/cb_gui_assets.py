@@ -213,6 +213,7 @@ def toggle_plate(img, w, label_colour):
 
 def knob_label(img, w, label_colour, below=False):
     size = KNOBS.get(w.get("size", "small"), (0, w.get("h", 16)))[1]
+    size += 12 if w.get("bezel") else 10 if w.get("ring") else 0  # Above the PC68's bezel or squelch ring, not on it.
     if below:
         text_centred(img, w["x"], w["y"] + size // 2 + 3, w.get("label", ""), label_colour)
     else:
@@ -359,7 +360,7 @@ def mobile_pc68(layout):
                 disc(d, w["x"], w["y"], w["r"] - 1, (170, 174, 178, 255))
                 disc(d, w["x"], w["y"], w["r"] - 4, (214, 217, 220, 255))
                 hanging_coil(img, w["x"], w["y"] + w["r"] - 2, H)
-    text(img, fx1 - 120, fy1 - 9, "PC68", (40, 40, 40, 255))
+    text(img, fx1 - 18, fy1 - 9, "PC68", (40, 40, 40, 255))  # Bottom right, clear of the knobs.
     return img
 
 

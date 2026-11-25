@@ -21,9 +21,10 @@ import net.minecraft.network.codec.StreamCodec;
  * @param rfGain     0 to 10 (10 full): the receiver's front end turned down, signals and static with it (the 5875's RF GAIN)
  * @param nb         the noise blanker: blanks impulse noise (sparks, redstone, crackle)
  * @param anl        the automatic noise limiter: clips what the blanker leaves, a little less well
+ * @param hiCut      0 to 10 (0 flat): the PC68's HI CUT, the treble on what the speaker plays turned down (hiss and splatter)
  */
 public record CbRadioState(int channel, boolean compressor, boolean swrMeter, int squelch, int volume,
-		Mode mode, int clarifier, int rfGain, boolean nb, boolean anl) {
+		Mode mode, int clarifier, int rfGain, boolean nb, boolean anl, int hiCut) {
 
 	/** How a CB radio is modulated: AM (all of them), the 5875's sidebands, the PC68's FM. */
 	public enum Mode {
@@ -51,6 +52,13 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 		mode = mode == null ? Mode.AM : mode;
 		clarifier = Math.max(-MAX_CLARIFIER, Math.min(MAX_CLARIFIER, clarifier));
 		rfGain = Math.max(0, Math.min(MAX_KNOB, rfGain));
+		hiCut = Math.max(0, Math.min(MAX_KNOB, hiCut));
+	}
+
+	/** Without HI CUT (flat), as before it was fitted. */
+	public CbRadioState(int channel, boolean compressor, boolean swrMeter, int squelch, int volume,
+			Mode mode, int clarifier, int rfGain, boolean nb, boolean anl) {
+		this(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl, 0);
 	}
 
 	/** The original five controls, the rest as they come out of the box (AM, clarifier centred, RF gain full, NB and ANL off). */
@@ -77,7 +85,8 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 			Codec.INT.optionalFieldOf("clarifier", 0).forGetter(CbRadioState::clarifier),
 			Codec.INT.optionalFieldOf("rf_gain", MAX_KNOB).forGetter(CbRadioState::rfGain),
 			Codec.BOOL.optionalFieldOf("nb", false).forGetter(CbRadioState::nb),
-			Codec.BOOL.optionalFieldOf("anl", false).forGetter(CbRadioState::anl)
+			Codec.BOOL.optionalFieldOf("anl", false).forGetter(CbRadioState::anl),
+			Codec.INT.optionalFieldOf("hi_cut", 0).forGetter(CbRadioState::hiCut)
 	).apply(instance, CbRadioState::new));
 
 	public static final StreamCodec<ByteBuf, CbRadioState> STREAM_CODEC = StreamCodec.of((buf, s) -> {
@@ -89,12 +98,13 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 		ByteBufCodecs.VAR_INT.encode(buf, s.rfGain());
 		int flags = (s.compressor() ? 1 : 0) | (s.swrMeter() ? 2 : 0) | (s.nb() ? 4 : 0) | (s.anl() ? 8 : 0);
 		ByteBufCodecs.VAR_INT.encode(buf, flags);
+		ByteBufCodecs.VAR_INT.encode(buf, s.hiCut());
 	}, buf -> {
 		int channel = ByteBufCodecs.VAR_INT.decode(buf), squelch = ByteBufCodecs.VAR_INT.decode(buf), volume = ByteBufCodecs.VAR_INT.decode(buf);
 		int mode = ByteBufCodecs.VAR_INT.decode(buf), clarifier = ByteBufCodecs.VAR_INT.decode(buf) - MAX_CLARIFIER, rfGain = ByteBufCodecs.VAR_INT.decode(buf);
-		int flags = ByteBufCodecs.VAR_INT.decode(buf);
+		int flags = ByteBufCodecs.VAR_INT.decode(buf), hiCut = ByteBufCodecs.VAR_INT.decode(buf);
 		return new CbRadioState(channel, (flags & 1) != 0, (flags & 2) != 0, squelch, volume,
-				Mode.values()[Math.max(0, Math.min(Mode.values().length - 1, mode))], clarifier, rfGain, (flags & 4) != 0, (flags & 8) != 0);
+				Mode.values()[Math.max(0, Math.min(Mode.values().length - 1, mode))], clarifier, rfGain, (flags & 4) != 0, (flags & 8) != 0, hiCut);
 	});
 
 	/** The controls a player can work, sent from the screens. New keys go on the end (packets send the ordinal). */
@@ -120,7 +130,9 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 		NB,
 		ANL,
 		/** The PC68's NB/ANL switch: both at once. */
-		NB_ANL
+		NB_ANL,
+		/** The PC68's HI CUT knob, {@code value} steps. */
+		HI_CUT
 	}
 
 	/** {@code key} worked with {@code value}. */
@@ -128,17 +140,18 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 		return switch(key) {
 			case CHANNEL -> withChannel(CbChannels.turn(channel, value));
 			case CHANNEL_9 -> withChannel(CbChannels.EMERGENCY);
-			case COMPRESSOR -> new CbRadioState(channel, !compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl);
-			case METER -> new CbRadioState(channel, compressor, !swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl);
-			case SQUELCH -> new CbRadioState(channel, compressor, swrMeter, squelch + value, volume, mode, clarifier, rfGain, nb, anl);
+			case COMPRESSOR -> new CbRadioState(channel, !compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl, hiCut);
+			case METER -> new CbRadioState(channel, compressor, !swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl, hiCut);
+			case SQUELCH -> new CbRadioState(channel, compressor, swrMeter, squelch + value, volume, mode, clarifier, rfGain, nb, anl, hiCut);
 			case VOLUME -> withVolume(volume + value);
 			case FUNCTION -> withMode(Mode.values()[Math.max(0, Math.min(2, sidebandIndex() + value))]);
 			case AM_FM -> withMode(mode == Mode.FM ? Mode.AM : Mode.FM);
-			case CLARIFIER -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier + value, rfGain, nb, anl);
-			case RF_GAIN -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain + value, nb, anl);
-			case NB -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, !nb, anl);
-			case ANL -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, !anl);
-			case NB_ANL -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, !(nb && anl), !(nb && anl));
+			case CLARIFIER -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier + value, rfGain, nb, anl, hiCut);
+			case RF_GAIN -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain + value, nb, anl, hiCut);
+			case NB -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, !nb, anl, hiCut);
+			case ANL -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, !anl, hiCut);
+			case HI_CUT -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl, hiCut + value);
+			case NB_ANL -> new CbRadioState(channel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, !(nb && anl), !(nb && anl), hiCut);
 		};
 	}
 
@@ -153,20 +166,20 @@ public record CbRadioState(int channel, boolean compressor, boolean swrMeter, in
 	}
 
 	public CbRadioState withChannel(int newChannel) {
-		return new CbRadioState(newChannel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl);
+		return new CbRadioState(newChannel, compressor, swrMeter, squelch, volume, mode, clarifier, rfGain, nb, anl, hiCut);
 	}
 
 	public CbRadioState withVolume(int newVolume) {
-		return new CbRadioState(channel, compressor, swrMeter, squelch, newVolume, mode, clarifier, rfGain, nb, anl);
+		return new CbRadioState(channel, compressor, swrMeter, squelch, newVolume, mode, clarifier, rfGain, nb, anl, hiCut);
 	}
 
 	public CbRadioState withMode(Mode newMode) {
-		return new CbRadioState(channel, compressor, swrMeter, squelch, volume, newMode, clarifier, rfGain, nb, anl);
+		return new CbRadioState(channel, compressor, swrMeter, squelch, volume, newMode, clarifier, rfGain, nb, anl, hiCut);
 	}
 
 	/** Without the 5875's extras (compressor, MOD/SWR, sidebands, clarifier, RF gain), as the PC68 has none. */
 	public CbRadioState withoutDeluxeControls() {
-		return new CbRadioState(channel, false, false, squelch, volume, mode.ssb() ? Mode.AM : mode, 0, MAX_KNOB, nb, anl);
+		return new CbRadioState(channel, false, false, squelch, volume, mode.ssb() ? Mode.AM : mode, 0, MAX_KNOB, nb, anl, hiCut);
 	}
 
 	/** Without FM, which the 5875 has no switch for. */

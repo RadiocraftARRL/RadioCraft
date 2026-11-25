@@ -251,6 +251,7 @@ keeps the history).
 - [ ] Scanner/Printer screen (2026-11-25): looks like the model (beige case, glass under the open lid, paper tray standing at the back with a paper slot and a map slot, front with the print slot, output tray, green lamp and two buttons); no text labels, empty slots show a faint item and say what they take on hover; shift-click sends maps to the map tray; an old scanner with maps in its paper tray has them in the map tray
 - [ ] MYLOG.LOG (2026-11-25): in LOGBOOK and Awards, F3 lists MYLOG.LOG first ("your own"); opening it shows your own log, the title reads MYLOG.LOG; F4 will not make a new MYLOG
 - [ ] Shorter "No radio interface" messages (2026-11-25): the radio programs' station line and errors, and the H19 terminal
+- [ ] PC68 CB panel (2026-11-25): VOL - SQ is now as big as MIC GAIN and HI CUT counting its squelch ring, the CHANNEL knob is smaller, no label sits on a knob, and "PC68" is in the bottom right corner. HI CUT works: turn it up on a hissy or splattery signal and the speaker gets duller (treble down, up to 10 dB); it stays set after closing the screen, breaking and replacing the radio, and reloading the world
 
 ## Fire alarms and SCADA
 

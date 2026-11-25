@@ -118,5 +118,16 @@ class CbRadioTest {
 		assertEquals(0, plain.clarifier());
 		assertEquals("27.185 USB", s.press(CbRadioState.Key.FUNCTION, 1).displayStatus());
 	}
-}
 
+	@Test
+	void hiCutKnobStaysThroughTheOtherControls() {
+		CbRadioState s = CbRadioState.DEFAULT;
+		assertEquals(0, s.hiCut());
+		CbRadioState cut = s.press(CbRadioState.Key.HI_CUT, 4);
+		assertEquals(4, cut.hiCut());
+		assertEquals(10, cut.press(CbRadioState.Key.HI_CUT, 30).hiCut());
+		assertEquals(0, cut.press(CbRadioState.Key.HI_CUT, -30).hiCut());
+		assertEquals(4, cut.press(CbRadioState.Key.CHANNEL, 3).press(CbRadioState.Key.VOLUME, 2).press(CbRadioState.Key.NB_ANL, 0)
+				.press(CbRadioState.Key.AM_FM, 0).withoutDeluxeControls().hiCut(), "Turning the other knobs leaves HI CUT where it was");
+	}
+}

@@ -83,7 +83,7 @@
       "type": "knob",
       "x": 102,
       "y": 82,
-      "size": "chrome_large",
+      "size": "chrome_small",
       "control": "VOLUME",
       "ring": "SQUELCH",
       "label": "VOL - SQ"
@@ -101,7 +101,7 @@
       "x": 190,
       "y": 82,
       "size": "chrome_large",
-      "control": "NONE",
+      "control": "HI_CUT",
       "label": "HI CUT"
     },
     {
@@ -136,7 +136,7 @@
       "type": "knob",
       "x": 266,
       "y": 80,
-      "size": "chrome_xl",
+      "size": "chrome_large",
       "control": "CHANNEL",
       "label": "CHANNEL",
       "bezel": true
