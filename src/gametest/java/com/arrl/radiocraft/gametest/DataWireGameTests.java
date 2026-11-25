@@ -159,4 +159,17 @@ public class DataWireGameTests {
 			helper.succeed();
 		});
 	}
+
+    /** 2026-11-25 playtest: a data wire into the computer's side stopped a pixel short of its cabinet. */
+    @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
+    public static void dataWireReachesTheComputerCabinet(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(2, 1, 2), RadiocraftBlocks.RADIO_COMPUTER.get());
+        BlockPos wirePos = new BlockPos(1, 1, 2);
+        GameTestUtil.placeWire(helper, wirePos, RadiocraftBlocks.DATA_WIRE.get());
+        net.minecraft.world.level.block.state.BlockState state = helper.getBlockState(wirePos);
+        WireBlock wire = (WireBlock)state.getBlock();
+        int reach = wire.look(helper.getLevel(), helper.absolutePos(wirePos), state).stubReach(net.minecraft.core.Direction.EAST);
+        helper.assertTrue(reach == 1, "The stub reaches " + reach + " px into the computer's block, not 1");
+        helper.succeed();
+    }
 }

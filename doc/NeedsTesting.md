@@ -252,6 +252,8 @@ keeps the history).
 - [ ] MYLOG.LOG (2026-11-25): in LOGBOOK and Awards, F3 lists MYLOG.LOG first ("your own"); opening it shows your own log, the title reads MYLOG.LOG; F4 will not make a new MYLOG
 - [ ] Shorter "No radio interface" messages (2026-11-25): the radio programs' station line and errors, and the H19 terminal
 - [ ] PC68 CB panel (2026-11-25): VOL - SQ is now as big as MIC GAIN and HI CUT counting its squelch ring, the CHANNEL knob is smaller, no label sits on a knob, and "PC68" is in the bottom right corner. HI CUT works: turn it up on a hissy or splattery signal and the speaker gets duller (treble down, up to 10 dB); it stays set after closing the screen, breaking and replacing the radio, and reloading the world
+- [ ] Data wire into the computer (2026-11-25): at Demo World -38 96 543 the grey data wire now meets the back of the computer's cabinet (it stopped a pixel short) and still turns its corner cleanly in the bundle. Also look at the Low Band Mobile's cable near -28 97 519, which was taking a detour and should now be a plain turn
+- [ ] Hand mic and screen PTT pick up only the talker (2026-11-25): someone keying a block radio by its hand mic or its screen's PTT goes out at full; anyone else nearby is about 30 dB down (faint in the background) and not heard at all past 16 blocks. The desk mic is unchanged (a room mic: everyone near it, fading with distance). Needs a second player to hear
 
 ## Fire alarms and SCADA
 

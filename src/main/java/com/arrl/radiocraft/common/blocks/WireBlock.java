@@ -1423,6 +1423,8 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 		if(state.getBlock() instanceof WireBlock || state.getBlock() instanceof WireBundleBlock || state.isAir()
 				|| com.arrl.radiocraft.common.blocks.antennas.CoaxStubs.drawsRun(state, face)) // It draws the run in itself.
 			return 0;
+		if(state.getBlock() instanceof CableInset inset) // Its body is set in from a full-block shape (2026-11-25).
+			return Math.max(0, Math.min(MAX_DEVICE_INSET, inset.cableInset(state, face)));
 		net.minecraft.world.phys.shapes.VoxelShape shape = state.getShape(level, pos);
 		if(shape.isEmpty() || shape.min(Direction.Axis.Y) > 2.0D / 16.0D)
 			return 0;

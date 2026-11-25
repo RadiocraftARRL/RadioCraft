@@ -96,4 +96,23 @@ public class DeskMicGameTests {
         helper.assertTrue(RadioBlockEntity.deskMicGain(20.0D) == 0.0D, "The mic hears across the room");
         helper.succeed();
     }
+
+    /** 2026-11-25: through the screen's PTT only the player pressing it goes out at full, anyone else faintly (-30 dB). */
+    @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
+    public static void onlyTheTalkerIsAtFullThroughThePtt(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        helper.setBlock(at, RadiocraftBlocks.HF_RADIO_10M.get());
+        RadioBlockEntity radio = (RadioBlockEntity)helper.getBlockEntity(at);
+        UUID talker = UUID.randomUUID(), other = UUID.randomUUID();
+        Vec3 near = helper.absoluteVec(new Vec3(2.5D, 1.5D, 1.5D));
+        radio.setPttHolder(talker);
+        radio.setPTTDown(true);
+        helper.assertTrue(radio.voicePickup(talker, near) == 1.0D, "The talker is not at full");
+        double bystander = radio.voicePickup(other, near);
+        helper.assertTrue(bystander > 0.0D && bystander <= RadioBlockEntity.BYSTANDER_GAIN, "Someone beside the talker comes through at " + bystander);
+        helper.assertTrue(radio.voicePickup(other, near.add(20.0D, 0.0D, 0.0D)) == 0.0D, "Heard from 20 blocks away");
+        radio.setPTTDown(false);
+        helper.assertTrue(radio.voicePickup(talker, near) <= RadioBlockEntity.BYSTANDER_GAIN, "Still the talker after letting go");
+        helper.succeed();
+    }
 }

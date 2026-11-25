@@ -135,7 +135,7 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
 
     // The hand mic on its cord (see takeHandMic): who has it out, which lending it is, and whether it is keying us.
     @Nullable
-    protected UUID micHolder = null;
+    protected volatile UUID micHolder = null; // Volatile: read on the voice thread.
     // The desk microphone beside the radio (see MicrophoneBlock): who is holding its button, whether it is locked on,
     // and where it stands. Server side, not saved: a reload lets go of it.
     private UUID deskMicUser = null;
@@ -145,7 +145,7 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
     private volatile BlockPos deskMicPos = null; // Read on the voice thread while keyed.
     @Nullable
     protected UUID micId = null;
-    private boolean micKeyed = false;
+    private volatile boolean micKeyed = false;
     /** How far from the radio, in blocks, the hand mic's cord reaches before it snaps back. */
     public static final double MIC_CORD_LENGTH = 5.0D;
     protected boolean wasPowered; // Used for rendering clientside. The NetworkObject is the one actually controlling this.
@@ -1206,12 +1206,37 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
         }
     }
 
-    /** A voice heard while the desk mic is keyed comes through quieter the further the speaker stands from the mic. */
+    /** How loud someone other than the talker comes through a hand mic or a screen's PTT: -30 dB, faint in the background. */
+    public static final double BYSTANDER_GAIN = 0.0316D;
+
+    /**
+     * How loud a voice {@code distance} blocks from the radio comes through a hand mic or screen PTT keyed by someone
+     * else (2026-11-25): {@link #BYSTANDER_GAIN} up close, fading as the desk mic does, nothing past
+     * {@link #DESK_MIC_REACH}. The talker themselves comes through at full.
+     */
+    public static double bystanderGain(double distance) {
+        return BYSTANDER_GAIN * deskMicGain(distance);
+    }
+
+    /**
+     * A voice heard while the radio is keyed. With the desk mic, quieter the further the speaker stands from the mic (it
+     * is a room mic). Otherwise the player holding the hand mic or the screen's PTT goes out at full and anyone else
+     * nearby only faintly ({@link #bystanderGain}); keyed by something else (a tape player, a computer), everyone is a
+     * bystander.
+     */
+    /** How loud {@code player}'s voice at {@code speakerPos} goes into the radio now, 0 to 1 (see {@link #acceptVoicePacket}). */
+    public double voicePickup(UUID player, Vec3 speakerPos) {
+        BlockPos mic = deskMicPos;
+        if(deskMicKeyed && mic != null)
+            return deskMicGain(speakerPos.distanceTo(mic.getCenter()));
+        UUID talker = micKeyed ? micHolder : screenTalker;
+        return player.equals(talker) ? 1.0D : bystanderGain(speakerPos.distanceTo(worldPosition.getCenter()));
+    }
+
     @Override
     public void acceptVoicePacket(de.maxhenkel.voicechat.api.ServerLevel level, short[] rawAudio, UUID sourcePlayer, Vec3 speakerPos) {
-        BlockPos mic = deskMicPos;
-        if(deskMicKeyed && mic != null && speakerPos != null) {
-            double gain = deskMicGain(speakerPos.distanceTo(mic.getCenter()));
+        if(speakerPos != null) {
+            double gain = voicePickup(sourcePlayer, speakerPos);
             if(gain <= 0.0D)
                 return;
             if(gain < 1.0D) {
@@ -2221,7 +2246,12 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
 
     public void setPttHolder(@Nullable java.util.UUID holder) {
         pttHolder = holder;
+        screenTalker = holder;
     }
+
+    /** Who is holding the screen's PTT right now (read on the voice thread), null once it is let go. */
+    @Nullable
+    private volatile java.util.UUID screenTalker;
 
     @Nullable
     public java.util.UUID getPttHolder() {
@@ -2229,6 +2259,8 @@ public abstract class RadioBlockEntity extends BlockEntity implements ITogglable
     }
 
     public void setPTTDown(boolean value) {
+        if(!value)
+            screenTalker = null;
         if(isPTTDown != value) {
             isPTTDown = value;
             updateIsReceiving();

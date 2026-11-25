@@ -54,6 +54,16 @@ public final class CableRoutes {
 	 * (not a link: it stays on its wall at the top of the run).
 	 */
 	public static WireLook.Lateral drawOffset(List<WireLook.Placed> parts, WireLook.Lateral own, WireLook.Faces faces, BlockState state) {
+		return drawOffset(parts, own, faces, state, null);
+	}
+
+	/**
+	 * {@link #drawOffset}, where a stub running straight on into a device's body set back in its block ({@code look}'s
+	 * stub reach, not a beam's or an edge run's) still counts for the turn: it is the same line, only longer (2026-11-25,
+	 * the computer's cabinet a pixel in; without this the strand turned at its bundle lane and zig-zagged).
+	 */
+	public static WireLook.Lateral drawOffset(List<WireLook.Placed> parts, WireLook.Lateral own, WireLook.Faces faces, BlockState state,
+			@org.jetbrains.annotations.Nullable WireLook.Look look) {
 		Double x = null, z = null;
 		boolean xConflict = false, zConflict = false, alongX = false, alongZ = false;
 		for(WireLook.Placed p : parts) {
@@ -61,7 +71,9 @@ public final class CableRoutes {
 				case MIDDLE, RISER -> {}
 				case HORIZONTAL -> {
 					Direction d = p.dir();
-					if(d == null || p.reaches() || !state.getValue(WireBlock.PROPERTY_BY_DIRECTION.get(d)))
+					boolean intoDevice = look != null && d != null && d.getAxis().isHorizontal() && d != look.hug() && d != look.arrive()
+							&& p.side() == 0 && p.foot() > 0 && p.foot() == p.head() && p.foot() == look.stubReach(d);
+					if(d == null || (p.reaches() && !intoDevice) || !state.getValue(WireBlock.PROPERTY_BY_DIRECTION.get(d)))
 						return own; // A stub reaching into a device's block or to a beam, or to an edge run: as it was.
 					double lane = faces.at(d).across(d);
 					if(d.getAxis() == Direction.Axis.Z) { // A north or south stub: it sets x.
@@ -682,7 +694,7 @@ public final class CableRoutes {
 		own[i] = offset;
 		List<WireLook.Placed> parts = drawn(level, pos, strands, own, i);
 		WireLook.Faces faces = wire.faces(level, pos, offset);
-		WireLook.Lateral at = drawOffset(parts, offset, faces, state);
+		WireLook.Lateral at = drawOffset(parts, offset, faces, state, wire.look(level, pos, state));
 		return new Drawn(squaredWalls(squared(parts, at, faces, wire.width(), own, i), faces, WireBlock.isCeiling(state), wire.width(), own, i), at, faces);
 	}
 

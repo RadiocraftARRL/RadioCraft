@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
  * hand to eject it. Using it otherwise sits you at it, if a monitor is on top. A scanner beside it scans and prints.
  * It takes power from the power wire ({@link RadioComputerBlockEntity#isPowered}).
  */
-public class RadioComputerBlock extends BaseEntityBlock {
+public class RadioComputerBlock extends BaseEntityBlock implements CableInset {
 
 	public static final MapCodec<RadioComputerBlock> CODEC = simpleCodec(RadioComputerBlock::new);
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -145,6 +145,12 @@ public class RadioComputerBlock extends BaseEntityBlock {
 		if(!state.is(newState.getBlock()))
 			AbstractNetworkBlock.leaveNetworks(level, pos); // Off the power wire.
 		super.onRemove(state, level, pos, newState, movedByPiston);
+	}
+
+	/** The cabinet is a pixel in from each side of the block (models/block/radio_computer.json). */
+	@Override
+	public int cableInset(BlockState state, Direction face) {
+		return face.getAxis().isHorizontal() ? 1 : 0;
 	}
 
 	@Override
