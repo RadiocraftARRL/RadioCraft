@@ -87,6 +87,29 @@ public class CableHouseGameTests {
 	}
 
 	/**
+	 * Two spots the cable screenshot tour showed in the house (2026-11-25). Beside the computer the data strand climbs the
+	 * desk across the grey one on the floor: it goes over it now. Behind the volt meter the power wire comes down the wall
+	 * 2.5 px from where it goes on below: one clear step in the upper block, not a step of 1.25 in each (two pieces
+	 * barely joined, which read as a broken cable).
+	 */
+	@GameTest(template = "house_cables", timeoutTicks = 200, batch = "cablehouse")
+	public static void houseComputerAndVoltMeterCables(GameTestHelper helper) {
+		helper.startSequence().thenIdle(5).thenExecute(() -> {
+			BlockPos computer = helper.absolutePos(new BlockPos(17, 14, 25));
+			java.util.List<String> through = WireGeometry.check(helper.getLevel(), computer, computer);
+			through.removeIf(p -> !p.contains("runs through"));
+			helper.assertTrue(through.isEmpty(), "Beside the computer: " + through);
+			java.util.Set<Long> columns = new java.util.HashSet<>();
+			for(BlockPos at : java.util.List.of(new BlockPos(21, 5, 30), new BlockPos(21, 4, 30)))
+				for(WireGeometry.Segment s : WireGeometry.at(helper.getLevel(), helper.absolutePos(at)))
+					if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.kind()).getPath().equals("wire_light_gray")
+							&& Math.abs(s.from().y - s.to().y) > 0.25D && s.from().z - helper.absolutePos(at).getZ() > 0.9D)
+						columns.add(Math.round(s.from().x * 64.0D));
+			helper.assertTrue(columns.size() == 2, "The power wire down the wall by the volt meter runs at " + columns.size() + " places, not 2");
+		}).thenSucceed();
+	}
+
+	/**
 	 * Every radio in the house and the antennas its coax reaches (2026-11-14, the maintainer: Jade said two antennas on
 	 * a radio with only black coax to an eggbeater; grey coax in the same bundle and passthrough went to a VHF dipole).
 	 * Logged for now, house positions.

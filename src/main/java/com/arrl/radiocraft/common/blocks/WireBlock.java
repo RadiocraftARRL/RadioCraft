@@ -1274,6 +1274,27 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 	 * neighbouring block: halfway between its offset and the neighbour's ({@link Strand#offsetOf}), so both sides draw
 	 * the crossing in the same place.
 	 */
+	/**
+	 * Whether two blocks of a run up a wall, a cable's width or more apart but under four, would each step over too little
+	 * if they met halfway: two steps of a cable's width or so, each two pieces barely joined, which read as a broken
+	 * cable (2026-11-25, the maintainer's house: power wire down the wall behind the volt meter, 2.5 px over in two
+	 * steps of 1.25). The upper block takes the whole step instead, one clear step.
+	 */
+	private boolean oneStep(BlockGetter level, BlockPos pos, BlockState own, BlockPos other, WireLook.Lateral ours, WireLook.Lateral theirs) {
+		double apart = Math.max(Math.abs(ours.x() - theirs.x()), Math.abs(ours.z() - theirs.z()));
+		if(apart < width() - 1.0E-6D || apart >= 4.0D * width() - 1.0E-6D)
+			return false;
+		// Not where either turns onto the level at the top of the run: that corner steps on the floor.
+		BlockState next = sameKindState(level, other);
+		return next != null && !turnsAtTop(level, pos, own) && !turnsAtTop(level, other, next);
+	}
+
+	/** Whether a run from below turns onto the level here (its {@link #arrival}), rather than going on up its edge. */
+	private boolean turnsAtTop(BlockGetter level, BlockPos pos, BlockState state) {
+		Direction arrive = arrival(level, pos, state);
+		return arrive != null && runEdge(state) != arrive;
+	}
+
 	public WireLook.Faces faces(BlockGetter level, BlockPos pos, WireLook.Lateral offset) {
 		WireLook.Lateral[] at = new WireLook.Lateral[6];
 		BlockState own = sameKindState(level, pos);
@@ -1287,7 +1308,9 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 				// Cable kept to a wall need not sit where its neighbours do (2026-11-11), so where cable comes in
 				// without a link through this face (up the edge from below, or a climb), meet it halfway too.
 				BlockPos other = own == null ? null : unlinkedMeeting(level, pos, own, dir);
-				at[dir.ordinal()] = other == null ? offset : offset.halfwayTo(Strand.offsetOf(level, other, this));
+				WireLook.Lateral met = other == null ? null : Strand.offsetOf(level, other, this);
+				at[dir.ordinal()] = other == null ? offset : other.getY() != pos.getY() && oneStep(level, pos, own, other, offset, met)
+						? (other.getY() > pos.getY() ? offset : met) : offset.halfwayTo(met); // As below, by height.
 				if(other == null && own != null && dir == up(isCeiling(own)) && runEndsAtDevice(level, pos, own))
 					at[dir.ordinal()] = intoDevice(level, pos, own, offset);
 				continue;
@@ -1310,6 +1333,8 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 				at[dir.ordinal()] = offset; // No room to step over on our side of the face: the next block steps all the way.
 			else if(dir.getAxis().isHorizontal() && room(theirs, dir.getOpposite()) < stepRoom() && room(offset, dir) >= stepRoom())
 				at[dir.ordinal()] = theirs; // None on theirs: we step all the way.
+			else if(dir.getAxis() == Direction.Axis.Y && oneStep(level, pos, own, pos.relative(dir), offset, theirs))
+				at[dir.ordinal()] = dir == Direction.UP ? offset : theirs; // The upper block steps all the way.
 			else
 				at[dir.ordinal()] = offset.halfwayTo(theirs);
 		}

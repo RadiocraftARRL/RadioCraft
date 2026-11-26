@@ -448,12 +448,12 @@ public final class CableRoutes {
 	/** {@link #layout}, with or without the {@link #bridges} where strands cross. */
 	public static Drawn layout(BlockGetter level, BlockPos pos, List<BlockState> strands, WireLook.Lateral[] offsets, int i, boolean bridges) {
 		Drawn base = plainLayout(level, pos, strands, offsets, i);
-		if(!bridges || strands.size() < 2 || base.parts().stream().noneMatch(p -> p.part() == WireLook.Part.SPAN && !p.lifted()))
+		if(!bridges || strands.size() < 2 || !mayBridge(base))
 			return base; // A lone wire, or no step to move or raise (most strands): the others need not be looked at.
 		Drawn[] all = new Drawn[strands.size()];
 		for(int j = 0; j < all.length; j++)
 			all[j] = j == i ? base : plainLayout(level, pos, strands, offsets, j);
-		return bridges(pos, strands, all, i);
+		return climbOver(pos, strands, all, i, bridges(pos, strands, all, i));
 	}
 
 	/**
@@ -468,8 +468,8 @@ public final class CableRoutes {
 			return plain;
 		Drawn[] out = plain.clone();
 		for(int i = 0; i < plain.length; i++)
-			if(plain[i].parts().stream().anyMatch(p -> p.part() == WireLook.Part.SPAN && !p.lifted()))
-				out[i] = bridges(pos, strands, plain, i);
+			if(mayBridge(plain[i]))
+				out[i] = climbOver(pos, strands, plain, i, bridges(pos, strands, plain, i));
 		return out;
 	}
 
@@ -534,6 +534,66 @@ public final class CableRoutes {
 			changed = true;
 		}
 		return changed ? new Drawn(List.copyOf(parts), mine.offset(), mine.faces()) : mine;
+	}
+
+	/** Whether {@link #bridges} or {@link #climbOver} might change this strand: a step on the level, or a climb from its middle. */
+	private static boolean mayBridge(Drawn plain) {
+		return plain.parts().stream().anyMatch(p -> p.part() == WireLook.Part.SPAN && !p.lifted()) || climbStub(plain.parts()) != null;
+	}
+
+	/**
+	 * The stub and the run up the wall a strand climbs from its middle ({@code [stub, edge]} indices into {@code parts}),
+	 * or null: a stub straight out to a face and the run up that face, neither raised.
+	 */
+	@org.jetbrains.annotations.Nullable
+	private static int[] climbStub(List<WireLook.Placed> parts) {
+		for(int k = 0; k < parts.size(); k++) {
+			WireLook.Placed p = parts.get(k);
+			if(p.part() != WireLook.Part.HORIZONTAL || p.dir() == null || !p.dir().getAxis().isHorizontal() || p.lifted() || p.side() != 0)
+				continue;
+			for(int e = 0; e < parts.size(); e++)
+				if(parts.get(e).part() == WireLook.Part.EDGE && parts.get(e).dir() == p.dir() && !parts.get(e).lifted())
+					return new int[] { k, e };
+		}
+		return null;
+	}
+
+	/**
+	 * Where a strand climbs a wall from its middle across another strand's way on the floor and neither can step aside
+	 * (2026-11-25, the maintainer's house: beside the computer the data strand turns to climb the desk across the grey one
+	 * running along the desk's foot, which climbs a little further on): its stub to the wall goes over, a bridge, raised
+	 * as {@link #bridges} raises a step, with a column up from its middle and its run up the wall starting at the bridge
+	 * instead of the floor. Only where the strand still runs through another after {@link #bridges}, and no other strand
+	 * here bridges anything (the two would go up together).
+	 */
+	static Drawn climbOver(BlockPos pos, List<BlockState> strands, Drawn[] all, int i, Drawn mine) {
+		int[] climb = climbStub(mine.parts());
+		if(climb == null)
+			return mine;
+		WireBlock own = (WireBlock)strands.get(i).getBlock();
+		boolean ceiling = WireBlock.isCeiling(strands.get(i));
+		Others others = new Others(strands, all, i, ceiling, new ArrayList<>());
+		for(int j = 0; j < all.length; j++)
+			others.lines().add(j == i || WireBlock.isCeiling(strands.get(j)) != ceiling ? List.of()
+					: WireGeometry.segments(pos, (WireBlock)strands.get(j).getBlock(), ceiling, all[j]));
+		List<WireLook.Placed> parts = mine.parts();
+		if(clashes(pos, own, mine, parts, climb[0], others) == 0)
+			return mine;
+		for(int j = 0; j < all.length; j++)
+			if(j != i && all[j].parts().stream().anyMatch(p -> p.part() == WireLook.Part.SPAN && !p.lifted()) && bridges(pos, strands, all, j) != all[j])
+				return mine;
+		int lift = 0;
+		for(int j = 0; j < all.length; j++)
+			if(j != i)
+				lift = Math.max(lift, (int)Math.ceil((own.width() + ((WireBlock)strands.get(j).getBlock()).width()) / 2.0D + 0.5D));
+		List<WireLook.Placed> tried = new ArrayList<>(parts);
+		tried.set(climb[0], parts.get(climb[0]).withHeight(lift * 16, 256 + lift * 16));
+		tried.set(climb[1], parts.get(climb[1]).withHeight(lift * 16, 256));
+		int column = (int)Math.round(256.0D * (lift + own.width()) / own.width());
+		tried.add(new WireLook.Placed(WireLook.Part.JOINT, null, sixteenths(8.0D + mine.offset().x()), sixteenths(8.0D + mine.offset().z()), 0, 0, column, 0));
+		if(total(pos, own, mine, others, tried) >= total(pos, own, mine, others, parts) || !clearOfOwnRuns(pos, own, ceiling, mine, tried))
+			return mine;
+		return new Drawn(List.copyOf(tried), mine.offset(), mine.faces());
 	}
 
 	/** How far a step may slide to clear another strand, 1/256 of a block: none first, then nearest first either way. */
