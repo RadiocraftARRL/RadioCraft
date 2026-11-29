@@ -106,10 +106,18 @@ public class HeadlessTncBlockEntity extends RadioInterfaceBlockEntity {
 		return on && super.transmitThrough(packet, radio);
 	}
 
+	/**
+	 * Told of every packet it decodes while on, on the server thread: a CC: Tweaked computer attached to it
+	 * (compat/cctweaked) gets each as an event. Not saved.
+	 */
+	public final java.util.Set<java.util.function.Consumer<TncPacket>> packetListeners = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
 	@Override
 	public void receive(RadioBlockEntity radio, TncPacket packet) {
 		if(!on || level == null)
 			return;
+		for(java.util.function.Consumer<TncPacket> listener : packetListeners)
+			listener.accept(packet);
 		if(packet.kind() == TncPacket.Kind.BEACON || packet.kind() == TncPacket.Kind.MESSAGE || packet.kind() == TncPacket.Kind.ACK)
 			dcdUntil = level.getGameTime() + LAMP_TICKS;
 		if(packet.kind() == TncPacket.Kind.BEACON && !packet.from().equals(getCallsign()))

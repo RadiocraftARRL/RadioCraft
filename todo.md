@@ -122,9 +122,11 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
 - [ ] Integration switches (server config, Integrations): add one for each new integration as it is built
 - [ ] Seasons and temperature mods: Serene Seasons, Tough As Nails and Cold Sweat, a setting to pick which one
   (seasonal propagation, solar output, weather, a warm shack; later, maintainer 2026-11-29)
+- [x] EMI plugin, Lootr, CC: Tweaked peripherals (radio, Headless TNC), Sound Physics Remastered checked (2026-11-29)
 - [ ] From the 2026-11-29 survey ([doc/ModIntegrationPlans.md](doc/ModIntegrationPlans.md)): list the Forge Energy mods
-  on the wiki, EMI plugin, Sound Physics Remastered, CC: Tweaked peripheral, Open Parties and Claims, Immersive
-  Aircraft, BlueMap markers, Lootr, SecurityCraft (SCADA, fire alarms, microwave pictures, timed SSTV), Waystones
+  on the wiki, Open Parties and Claims, Immersive Aircraft, BlueMap markers, SecurityCraft (SCADA, fire alarms,
+  microwave pictures, timed SSTV), Waystones; CC: Tweaked later: more blocks (computers, repeaters, the H19)
+- [ ] Handbook and wiki: the Manpack Radio Upgrade, the CC: Tweaked Lua functions, the Integrations switches
 - [ ] Crystals from pressing sand with Create's mechanical press (maintainer, 2026-10-22)
 - [ ] Sable: an antenna wire with only one end on a new ship is left behind and drops (no Sable hook)
 - [ ] Sable lightning: rods aboard do nothing, a deck does not shelter an antenna, no fire, a turned ship's bolt can miss

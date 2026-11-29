@@ -99,6 +99,8 @@ public class Radiocraft {
         RadiocraftStructures.register(modEventBus);
         com.arrl.radiocraft.compat.create.CreateCompat.register(modEventBus); // The alternator, with Create.
         com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat.register(modEventBus); // The Manpack Radio Upgrade.
+        com.arrl.radiocraft.compat.lootr.LootrCompat.register(modEventBus); // Its blacklist follows our switch.
+        com.arrl.radiocraft.compat.cctweaked.CcCompat.register(modEventBus); // Radios and TNCs as peripherals.
 
         modEventBus.addListener(Radiocraft::gatherData);
         modEventBus.addListener(Radiocraft::registerPackets);

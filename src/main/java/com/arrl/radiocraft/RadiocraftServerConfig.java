@@ -217,6 +217,9 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_SABLE;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_ANOTHER_WEATHER_MOD;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_TRAVELERS_BACKPACK;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_EMI;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_LOOTR;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CC_TWEAKED;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_MANPACK_EXTRA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_COAX_BURN_CHANCE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_BATTERY_IGNITE_CHANCE;
@@ -941,6 +944,12 @@ public class RadiocraftServerConfig {
 				.define("another_weather_mod", true);
 		INTEGRATION_TRAVELERS_BACKPACK = BUILDER.comment(" Traveler's Backpack: the Manpack Radio Upgrade makes a worn backpack an HF manpack")
 				.define("travelers_backpack", true);
+		INTEGRATION_EMI = BUILDER.comment(" EMI: its lists kept off radio panels and the computer, the MARS mod hidden, the special recipes shown",
+				" (read when EMI reloads, as a world is joined)").define("emi", true);
+		INTEGRATION_LOOTR = BUILDER.comment(" Lootr: each player gets their own loot in RadioCraft's structure chests. Off, chests in newly generated",
+				" RadioCraft structures stay ordinary chests").define("lootr", true);
+		INTEGRATION_CC_TWEAKED = BUILDER.comment(" CC: Tweaked: radios and Headless APRS TNCs are peripherals that computers can work from Lua")
+				.define("cc_tweaked", true);
 		BUILDER.pop();
 
 		SPEC = BUILDER.build();

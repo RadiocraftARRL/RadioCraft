@@ -336,6 +336,16 @@ keeps the history).
   manpack panel opens; talk on the manpack mic; it still holds items. The whip stands up from the top of the backpack
   (its place is a guess: too far forward, back or low?). Take the upgrade out and craft it alone: the manpack comes
   back with its settings, and the Blank Upgrade stays in the grid.
+- [ ] EMI (`./gradlew runClient -PwithEmi`): its item list stays off the radio panels and is hidden over the radio
+  computer, the Band Plan and the DTMF screens; the MARS mod has no recipe in it; the APRS module install and the
+  commercial license copy and upgrade show as crafting recipes.
+- [ ] Sound Physics Remastered (`-PwithSoundPhysics`): a radio's speaker behind a wall sounds muffled, in a stone room
+  it echoes, and a handheld in your hand sounds as before. Nothing sounds muffled twice.
+- [ ] CC: Tweaked (`-PwithCcTweaked`): a computer beside a radio: `local r = peripheral.find("radiocraft_radio")`,
+  `r.setFrequency(146520000)`, `r.setOn(true)`, `print(r.getSignal())`. Beside a Headless APRS TNC:
+  `peripheral.find("radiocraft_tnc").sendMessage("W1ABC", "hi")`, and `os.pullEvent("aprs_packet")` on another one.
+- [ ] Lootr (`-PwithLootr`): a newly found ham shack's chest is a Lootr chest, each player gets their own loot; with
+  `lootr` off in the server config, chests in newly generated RadioCraft structures are ordinary.
 - [ ] Server config, Integrations section: turn `travelers_backpack` off and the worn backpack is no manpack; turn
   `curios` off and a handheld on the belt is only stored there. Back on, both work again without rejoining.
 

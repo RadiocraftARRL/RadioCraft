@@ -288,6 +288,23 @@ dependencies {
         runtimeOnly("curse.maven:travelers-backpack-321117:9880342")
     }
 
+    // EMI, Lootr and CC: Tweaked (2026-11-29), from the Modrinth maven (declared above), compile only: compat/emi,
+    // compat/lootr and compat/cctweaked are only loaded with them installed. Dev runs leave them out unless asked:
+    // -PwithEmi, -PwithLootr, -PwithCcTweaked. Sound Physics Remastered needs no code (it processes the voice chat
+    // audio radios play by itself): -PwithSoundPhysics only adds it to a dev run. Pinned by Modrinth version id (the
+    // NeoForge 1.21.1 file): EMI 1.1.24, Lootr 1.11.38.127, CC: Tweaked 1.120.2 (1.121 needs NeoForge 21.1.265), Sound Physics Remastered 1.5.2.
+    compileOnly("maven.modrinth:emi:5sIPA1To")
+    compileOnly("maven.modrinth:lootr:SPOrIzX8")
+    compileOnly("maven.modrinth:cc-tweaked:1ewzHZYg")
+    if(project.hasProperty("withEmi"))
+        runtimeOnly("maven.modrinth:emi:5sIPA1To")
+    if(project.hasProperty("withLootr"))
+        runtimeOnly("maven.modrinth:lootr:SPOrIzX8")
+    if(project.hasProperty("withCcTweaked"))
+        runtimeOnly("maven.modrinth:cc-tweaked:1ewzHZYg")
+    if(project.hasProperty("withSoundPhysics"))
+        runtimeOnly("maven.modrinth:sound-physics-remastered:85fA7L1W")
+
     // spark (https://spark.lucko.me, GPLv3), the profiler, only in dev runs that ask for it and never shipped:
     // ./gradlew runClient -Pwithspark (or runServer / runGameTestServer -Pwithspark), then /spark profiler. From the
     // Modrinth maven (declared above). 1.14 step 1.

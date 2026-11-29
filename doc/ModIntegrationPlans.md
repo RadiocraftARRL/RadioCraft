@@ -144,18 +144,23 @@ Mods that use it (to check in game, then list on the wiki's Supported Mods page)
 New Age, Create: The Factory Must Grow, Create: Diesel Generators, Immersive Engineering, Mekanism (its cables carry
 FE), Powah, Flux Networks. RadioCraft's own Create alternator is the built-in route.
 
-### EMI (and REI)
+### EMI (and REI) (built 2026-11-29: compat/emi; REI not)
 RadioCraft's recipes are vanilla crafting, smelting and blasting, so EMI shows them by itself. The JEI plugin's other
 work needs an EMI plugin (small): keep EMI's list off the scaled station panels and out of the full-window screens
 (radio computer, moderation computer, Band Plan, DTMF), and hide the MARS mod recipes. The special recipes (licence
 copy and upgrade, APRS module and MARS mod install, H19 screen glass) may need EMI recipe entries to show at all.
 
-### Sound Physics Remastered
+### Sound Physics Remastered (checked 2026-11-29: no code needed)
+RadioCraft does not muffle speaker audio itself, and Sound Physics processes the Simple Voice Chat audio radios play
+through its own voice chat plugin, so the two do not double up. Left: hear it in game (doc/NeedsTesting.md).
 It muffles and echoes sound through blocks, as RadioCraft's signals lose strength through blocks. Check that radio
 speakers, static and Simple Voice Chat audio from radios go through it sensibly (a speaker behind a wall muffled, not
 the received signal twice over); maybe a room reverb in a closed shack. Mostly its config and tags.
 
-### CC: Tweaked
+### CC: Tweaked (built 2026-11-29: compat/cctweaked)
+Built: `radiocraft_radio` (getFrequency, setFrequency, isOn, setOn, getSignal, getTicksSinceSignal, getSquelch,
+setSquelch) and `radiocraft_tnc` (getCallsign, isOn, setOn, sendMessage, beacon; event `aprs_packet, side, kind, from,
+to, text`). CC: Tweaked 1.120.2 (1.121 needs a newer NeoForge than RadioCraft's). Later: the radio computer, repeaters.
 A peripheral on radios and the TNC: tune, read the S-meter and squelch, send and receive packet frames, read weather
 and satellite passes. Players build their own BBS, repeater controller or beacon in Lua. Its peripheral API.
 
@@ -171,7 +176,8 @@ on the ADS-B screen and the airband, and altitude for line of sight.
 ### BlueMap
 Repeaters, APRS stations, satellite footprints and fire alarm boxes as markers on a server's web map (its marker API).
 
-### Lootr
+### Lootr (built 2026-11-29: compat/lootr)
+Built: its switch puts RadioCraft on Lootr's loot mod blacklist when off. Left: check a ham shack in game.
 Lootr gives each player their own copy of a loot chest's contents, so on a server the first player does not empty a
 ham shack for everyone. RadioCraft's chests use loot tables, so they should work as they are: check that its ham
 shacks and structures get Lootr chests, and list it as supported.
