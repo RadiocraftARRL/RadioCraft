@@ -36,5 +36,6 @@ public class RadiocraftCommands {
         event.getDispatcher().register(com.arrl.radiocraft.common.commands.ContestCommands.BUILDER); // /contest start|stop (2026-11-09).
         event.getDispatcher().register(com.arrl.radiocraft.common.commands.SatelliteCommands.BUILDER); // Satellites (2026-11-11).
         event.getDispatcher().register(com.arrl.radiocraft.common.commands.VotaCommands.BUILDER); // Villages on the Air (2026-11-21).
+        event.getDispatcher().register(com.arrl.radiocraft.common.commands.DiagnosticsCommands.BUILDER); // /radiocraft diagnose (2026-11-29).
 	}
 }

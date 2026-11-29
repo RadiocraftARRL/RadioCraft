@@ -143,8 +143,13 @@ public class ClientSetupEvents {
 		// The Real-World Interface's settings are left off it: they are set only in the server config file (maintainer,
 		// 2026-11-04), so nobody wires a sound card to the air from a menu.
 		net.neoforged.fml.ModList.get().getModContainerById(Radiocraft.MOD_ID).ifPresent(container -> container.registerExtensionPoint(
-				net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (net.neoforged.neoforge.client.gui.IConfigScreenFactory)(mod, parent) ->
-						new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod, parent, (context, key, original) -> key.startsWith("real_world_interface") ? null : original)));
+				net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (net.neoforged.neoforge.client.gui.IConfigScreenFactory)(mod, parent) -> {
+					// Settings or Diagnostics (2026-11-29).
+					com.arrl.radiocraft.client.screens.RadiocraftConfigChoiceScreen[] choice = new com.arrl.radiocraft.client.screens.RadiocraftConfigChoiceScreen[1];
+					choice[0] = new com.arrl.radiocraft.client.screens.RadiocraftConfigChoiceScreen(parent, () ->
+							new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod, choice[0], (context, key, original) -> key.startsWith("real_world_interface") ? null : original));
+					return choice[0];
+				}));
 		if(com.arrl.radiocraft.compat.create.CreateCompat.isActive())
 			event.enqueueWork(com.arrl.radiocraft.compat.create.CreateAlternatorClient::registerVisual);
 		if(com.arrl.radiocraft.compat.curios.CuriosCompat.isLoaded()) // The handheld on the belt.

@@ -21,6 +21,8 @@ public class RadiocraftNetworking {
 
     //For consistency, this should probably be it's own class in init, but since there doesn't seem to be an available differedRegistry for this anyways, I'll forgo the clutter
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(com.arrl.radiocraft.common.network.serverbound.SDiagnosticsPacket.TYPE, com.arrl.radiocraft.common.network.serverbound.SDiagnosticsPacket.STREAM_CODEC, com.arrl.radiocraft.common.network.serverbound.SDiagnosticsPacket::handle);
+        registrar.playToClient(com.arrl.radiocraft.common.network.clientbound.CDiagnosticsPacket.TYPE, com.arrl.radiocraft.common.network.clientbound.CDiagnosticsPacket.STREAM_CODEC, com.arrl.radiocraft.common.network.clientbound.CDiagnosticsPacket::handle);
         registrar.playToServer(SHandheldRadioUpdatePacket.TYPE, SHandheldRadioUpdatePacket.STREAM_CODEC, SHandheldRadioUpdatePacket::handle);
         registrar.playToServer(com.arrl.radiocraft.common.network.serverbound.SHandheldDtmfPacket.TYPE, com.arrl.radiocraft.common.network.serverbound.SHandheldDtmfPacket.STREAM_CODEC, com.arrl.radiocraft.common.network.serverbound.SHandheldDtmfPacket::handle);
         registrar.playToServer(com.arrl.radiocraft.common.network.serverbound.SHandheldMemoryPacket.TYPE, com.arrl.radiocraft.common.network.serverbound.SHandheldMemoryPacket.STREAM_CODEC, com.arrl.radiocraft.common.network.serverbound.SHandheldMemoryPacket::handle);

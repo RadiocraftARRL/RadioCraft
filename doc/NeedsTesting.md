@@ -349,6 +349,17 @@ keeps the history).
 - [ ] Server config, Integrations section: turn `travelers_backpack` off and the worn backpack is no manpack; turn
   `curios` off and a handheld on the belt is only stored there. Back on, both work again without rejoining.
 
+## Diagnostics (2026-11-29)
+
+- [ ] `/radiocraft diagnose` in a world: the screen lists checks in green (OK), amber (LOOK) and red (FAIL) with
+  plain words; your voice chat shows connected. Mouse wheel scrolls a long list.
+- [ ] Run benchmark: ten seconds counting down, then the top line says in words whether the server, your game or the
+  connection is the problem (or All fine), with the numbers below.
+- [ ] Copy report pastes a readable report with both mod lists. Upload... asks first, then copies an mclo.gs link
+  that opens the report and your log; as an op with "Include the server's log" ticked, the report names a second
+  link with the server's log.
+- [ ] Mods list > RadioCraft > Config: Settings opens the settings as before; Diagnostics opens this game's checks.
+
 ## Moderation and admin
 
 - [x] Test the Radio Moderation Computer (Win98 window, boot, Live, Hear what they hear, Archive, Map, Links, Tapes, Proximity, Access, sorting, Freeze, Reboot, monitor in the world)

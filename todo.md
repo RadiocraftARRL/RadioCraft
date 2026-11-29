@@ -127,6 +127,7 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
   on the wiki, Open Parties and Claims, Immersive Aircraft, BlueMap markers, SecurityCraft (SCADA, fire alarms,
   microwave pictures, timed SSTV), Waystones; CC: Tweaked later: more blocks (computers, repeaters, the H19)
 - [ ] Handbook and wiki: the Manpack Radio Upgrade, the CC: Tweaked Lua functions, the Integrations switches
+- [ ] Handbook and wiki: a Troubleshooting page for RadioCraft Diagnostics (/radiocraft diagnose, the benchmark, uploading)
 - [ ] Crystals from pressing sand with Create's mechanical press (maintainer, 2026-10-22)
 - [ ] Sable: an antenna wire with only one end on a new ship is left behind and drops (no Sable hook)
 - [ ] Sable lightning: rods aboard do nothing, a deck does not shelter an antenna, no fire, a turned ship's bolt can miss

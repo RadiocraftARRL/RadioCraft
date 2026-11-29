@@ -97,6 +97,7 @@ public class Radiocraft {
         com.arrl.radiocraft.common.advancements.RadiocraftAdvancements.TRIGGERS.register(modEventBus); // radiocraft:event, every advancement's own criterion.
         com.arrl.radiocraft.common.init.RadiocraftRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         RadiocraftStructures.register(modEventBus);
+        com.arrl.radiocraft.common.diagnostics.RadiocraftErrorLog.install(); // Diagnostics counts RadioCraft's warnings and errors from here on.
         com.arrl.radiocraft.compat.create.CreateCompat.register(modEventBus); // The alternator, with Create.
         com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat.register(modEventBus); // The Manpack Radio Upgrade.
         com.arrl.radiocraft.compat.lootr.LootrCompat.register(modEventBus); // Its blacklist follows our switch.

@@ -113,6 +113,28 @@ public final class RcPerf {
 		}
 	}
 
+	/** RadioCraft's mean server time per tick in the last (or running) recording, ms; 0 with none. */
+	public static synchronized double radiocraftMsPerTick() {
+		if(ticks == 0)
+			return 0.0D;
+		long total = 0L;
+		for(Acc acc : ACCS.values())
+			total += acc.sumNanos;
+		return total / 1.0e6D / ticks;
+	}
+
+	/** RadioCraft's {@code n} busiest systems in the last (or running) recording, as "name 0.123 ms". */
+	public static synchronized List<String> topSystems(int n) {
+		if(ticks == 0)
+			return List.of();
+		List<Map.Entry<String, Acc>> rows = new ArrayList<>(ACCS.entrySet());
+		rows.sort((a, b) -> Long.compare(b.getValue().sumNanos, a.getValue().sumNanos));
+		List<String> out = new ArrayList<>();
+		for(Map.Entry<String, Acc> row : rows.subList(0, Math.min(n, rows.size())))
+			out.add(String.format(Locale.ROOT, "%s %.3f ms", row.getKey(), row.getValue().sumNanos / 1.0e6D / ticks));
+		return out;
+	}
+
 	/** The finished report, or the running one so far. */
 	public static synchronized String currentReport(MinecraftServer server) {
 		return recording ? "(still recording, " + ticksLeft / 20 + " s left)\n" + report(server) : lastReport;

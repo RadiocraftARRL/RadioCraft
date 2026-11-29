@@ -21,6 +21,9 @@ public class RadiocraftVoicePlugin implements VoicechatPlugin {
 
 	public static VoicechatServerApi API = null;
 
+	/** When each player's microphone audio last arrived, System.currentTimeMillis (for Diagnostics). */
+	public static final java.util.Map<java.util.UUID, Long> LAST_MIC = new java.util.concurrent.ConcurrentHashMap<>();
+
 	/**
 	 * Moves {@code channel}, a block's speaker, to where the block at {@code pos} really is when it rides a Sable ship;
 	 * leaves it be otherwise. Call before sending audio. Game or voice thread.
@@ -67,6 +70,8 @@ public class RadiocraftVoicePlugin implements VoicechatPlugin {
 
 		VoicechatConnection connection = event.getSenderConnection();
 
+		if(connection != null)
+			LAST_MIC.put(connection.getPlayer().getUuid(), System.currentTimeMillis());
 		if(connection == null) return; //the voicechat api is written such that the server could technically generate microphone packets (not specific to a player), but they wouldn't have a location so we ignore. Could implement something in the future
 
 		de.maxhenkel.voicechat.api.ServerPlayer sender = connection.getPlayer();

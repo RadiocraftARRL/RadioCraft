@@ -297,6 +297,24 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.addBlock(RadiocraftBlocks.WEATHER_STATION, "Local Weather Station");
 			// The alternator only exists with Create (compat/create), so it is named by key.
 			provider.add("block.radiocraft.alternator", "Alternator");
+			// Diagnostics (2026-11-29).
+			provider.add("screen.radiocraft.diagnostics.title", "RadioCraft Diagnostics");
+			provider.add("screen.radiocraft.diagnostics.settings", "Settings");
+			provider.add("screen.radiocraft.diagnostics.benchmark", "Run benchmark (10 s)");
+			provider.add("screen.radiocraft.diagnostics.running", "Benchmark running: %s s left");
+			provider.add("screen.radiocraft.diagnostics.copy", "Copy report");
+			provider.add("screen.radiocraft.diagnostics.copied", "Report copied: paste it where the developers can see it");
+			provider.add("screen.radiocraft.diagnostics.upload", "Upload...");
+			provider.add("screen.radiocraft.diagnostics.uploading", "Uploading...");
+			provider.add("screen.radiocraft.diagnostics.uploaded", "Uploaded, and the link is copied: share it with the developers");
+			provider.add("screen.radiocraft.diagnostics.upload_failed", "Upload failed: %s");
+			provider.add("screen.radiocraft.diagnostics.copy_link", "Copy link");
+			provider.add("screen.radiocraft.diagnostics.link_copied", "Link copied");
+			provider.add("screen.radiocraft.diagnostics.done", "Done");
+			provider.add("screen.radiocraft.diagnostics.server_log", "Include the server's log");
+			provider.add("screen.radiocraft.diagnostics.client_only", "Not in a world: only this game's checks. In a world, /radiocraft diagnose adds the server's and the benchmark.");
+			provider.add("screen.radiocraft.diagnostics.confirm_title", "Upload the report to mclo.gs?");
+			provider.add("screen.radiocraft.diagnostics.confirm_body", "This puts the report, your mod list and your game log on mclo.gs, a public site for Minecraft logs, for 90 days, so you can share the link with RadioCraft's developers. mclo.gs removes IP addresses, but your username, chat and the servers you joined may be in the log.");
 			// The Manpack Radio Upgrade only exists with Traveler's Backpack (compat/travelersbackpack), so it is named by key.
 			// Its tooltip key is in Traveler's Backpack's namespace, as its upgrade items build it.
 			provider.add("item.radiocraft.manpack_radio_upgrade", "Manpack Radio Upgrade");
