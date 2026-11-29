@@ -40,6 +40,26 @@ public class IntegrationGameTests {
 		helper.succeed();
 	}
 
+	/** A repeater the server knows of becomes a marker on BlueMap's map of its level. */
+	@GameTest(template = GameTestUtil.EMPTY)
+	public static void blueMapMarksRepeaters(GameTestHelper helper) {
+		if(!com.arrl.radiocraft.compat.bluemap.BlueMapCompat.isLoaded()) {
+			helper.succeed();
+			return;
+		}
+		java.util.UUID id = java.util.UUID.randomUUID();
+		int before = com.arrl.radiocraft.compat.bluemap.BlueMapCompat.repeaterMarkers(helper.getLevel());
+		com.arrl.radiocraft.common.radio.RepeaterRegistry.update(id, helper.getLevel().dimension(), helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1)),
+				"W1MAP", 146_940_000.0F, 146_340_000.0F, 100.0F, 0.0F, false);
+		try {
+			helper.assertTrue(com.arrl.radiocraft.compat.bluemap.BlueMapCompat.repeaterMarkers(helper.getLevel()) == before + 1, "the repeater is not marked");
+		}
+		finally {
+			com.arrl.radiocraft.common.radio.RepeaterRegistry.remove(id);
+		}
+		helper.succeed();
+	}
+
 	/** A radio is a peripheral that tunes and switches; switched off in the config, it is none. */
 	@GameTest(template = GameTestUtil.EMPTY)
 	public static void ccRadioPeripheralTunes(GameTestHelper helper) {

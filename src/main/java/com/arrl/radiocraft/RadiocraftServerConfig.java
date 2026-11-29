@@ -221,6 +221,7 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_LOOTR;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CC_TWEAKED;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_SOPHISTICATED_BACKPACKS;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_BLUEMAP;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_MANPACK_EXTRA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_COAX_BURN_CHANCE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_BATTERY_IGNITE_CHANCE;
@@ -953,6 +954,7 @@ public class RadiocraftServerConfig {
 				.define("cc_tweaked", true);
 		INTEGRATION_SOPHISTICATED_BACKPACKS = BUILDER.comment(" Sophisticated Backpacks: the Manpack Radio Upgrade makes a worn backpack an HF manpack")
 				.define("sophisticated_backpacks", true);
+		INTEGRATION_BLUEMAP = BUILDER.comment(" BlueMap: repeaters and satellite footprints as marker sets on the web map").define("bluemap", true);
 		BUILDER.pop();
 
 		SPEC = BUILDER.build();

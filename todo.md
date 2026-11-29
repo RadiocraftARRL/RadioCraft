@@ -117,8 +117,9 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
   and fire alarm boxes
 - [x] Manpack for [Traveler's Backpack](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack): the Manpack
   Radio Upgrade (2026-11-29). Not yet: lightning does not break a manpack inside a backpack
-- [ ] Manpack for [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks): an upgrade too, as for
-  Traveler's Backpack
+- [x] Manpack for [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks): its Manpack Radio Upgrade (2026-11-29)
+- [x] BlueMap: repeaters and satellite footprints (2026-11-29). Not yet: APRS stations and fire alarm boxes (no
+  server-wide list of them to read)
 - [ ] Integration switches (server config, Integrations): add one for each new integration as it is built
 - [ ] Seasons and temperature mods: Serene Seasons, Tough As Nails and Cold Sweat, a setting to pick which one
   (seasonal propagation, solar output, weather, a warm shack; later, maintainer 2026-11-29)

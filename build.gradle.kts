@@ -187,6 +187,7 @@ sourceSets.main.get().resources.srcDir(file("src/generated/resources"))
 repositories {
     maven("https://maven.maxhenkel.de/repository/public") { name = "VoiceChat Maven" }
     maven("https://cursemaven.com") { name = "CurseMaven" }
+    maven("https://repo.bluecolored.de/releases") { name = "BlueMap" } // BlueMap's API (compat/bluemap).
     maven ("https://api.modrinth.com/maven") { name = "Modrinth" } // Used by Jade
     maven ("https://maven.blamejared.com") { name = "JEI Maven" } // Dependency of TOP
     maven ("https://maven.k-4u.nl") { name = "TOP Maven" }
@@ -310,6 +311,11 @@ dependencies {
         runtimeOnly("maven.modrinth:sophisticated-backpacks:8YikAvYD")
         runtimeOnly("maven.modrinth:sophisticated-core:rgBL8ySN")
     }
+    // BlueMap's API 2.7.2 (the one BlueMap 5.7 has), from repo.bluecolored.de (declared above), for compat/bluemap;
+    // BlueMap itself (Modrinth id of 5.7-neoforge) only in dev runs that ask: -PwithBlueMap.
+    compileOnly("de.bluecolored.bluemap:BlueMapAPI:2.7.2")
+    if(project.hasProperty("withBlueMap"))
+        runtimeOnly("maven.modrinth:bluemap:8iJcPOHJ")
     if(project.hasProperty("withSoundPhysics"))
         runtimeOnly("maven.modrinth:sound-physics-remastered:85fA7L1W")
 

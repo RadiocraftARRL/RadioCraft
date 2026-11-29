@@ -63,6 +63,11 @@ public final class RepeaterRegistry {
 		REPEATERS.put(voiceId, new Info(dimension, pos.immutable(), callsign, outputHz, inputHz, accessTone, outputTone, commercial));
 	}
 
+	/** Every repeater known now (a snapshot), for the web map (compat/bluemap). */
+	public static java.util.List<Info> all() {
+		return java.util.List.copyOf(REPEATERS.values());
+	}
+
 	/** The repeater broken: forgotten. */
 	public static void remove(UUID voiceId) {
 		REPEATERS.remove(voiceId);

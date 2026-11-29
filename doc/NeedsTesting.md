@@ -346,6 +346,12 @@ keeps the history).
   `peripheral.find("radiocraft_tnc").sendMessage("W1ABC", "hi")`, and `os.pullEvent("aprs_packet")` on another one.
 - [ ] Lootr (`-PwithLootr`): a newly found ham shack's chest is a Lootr chest, each player gets their own loot; with
   `lootr` off in the server config, chests in newly generated RadioCraft structures are ordinary.
+- [ ] Sophisticated Backpacks (`-PwithSophisticatedBackpacks`): an HF Manpack + Upgrade Base makes the Manpack Radio
+  Upgrade; in a backpack worn on the back it is the manpack (panel, mic, whip drawn on top), and the backpack still
+  works; a second one in the same backpack is refused.
+- [ ] BlueMap (`-PwithBlueMap`, on a server with BlueMap set up): the web map has "Repeaters (RadioCraft)" with a pin
+  for each repeater (frequencies and tone when clicked) and "Satellites (RadioCraft)" (hidden at first) with each
+  satellite's footprint circle moving every half minute.
 - [ ] Server config, Integrations section: turn `travelers_backpack` off and the worn backpack is no manpack; turn
   `curios` off and a handheld on the belt is only stored there. Back on, both work again without rejoining.
 

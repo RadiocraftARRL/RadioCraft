@@ -49,6 +49,7 @@ public class Radiocraft {
         modEventBus.register(tcr);
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(CuriosCompat::register));
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(AwmCompat::register));
+        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(com.arrl.radiocraft.compat.bluemap.BlueMapCompat::register)); // Web map markers.
         // The radio computer's office programs' server sides (1.12 step 6).
         modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(com.arrl.radiocraft.common.computer.apps.OfficeApps::register));
         // And its radio programs' (1.12 step 7).

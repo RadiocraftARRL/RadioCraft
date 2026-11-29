@@ -58,6 +58,7 @@ public final class Diagnostics {
 			new Integration("travelersbackpack", "Traveler's Backpack", RadiocraftServerConfig.INTEGRATION_TRAVELERS_BACKPACK),
 			new Integration("sophisticatedbackpacks", "Sophisticated Backpacks", RadiocraftServerConfig.INTEGRATION_SOPHISTICATED_BACKPACKS),
 			new Integration("emi", "EMI", RadiocraftServerConfig.INTEGRATION_EMI),
+			new Integration("bluemap", "BlueMap", RadiocraftServerConfig.INTEGRATION_BLUEMAP),
 			new Integration("lootr", "Lootr", RadiocraftServerConfig.INTEGRATION_LOOTR),
 			new Integration("computercraft", "CC: Tweaked", RadiocraftServerConfig.INTEGRATION_CC_TWEAKED),
 			new Integration("sound_physics_remastered", "Sound Physics Remastered", null),
