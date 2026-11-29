@@ -132,9 +132,65 @@ of the above.
 - **Waypoints:** APRS stations, distress positions and fire alarm boxes as waypoints, when the player asks for them.
 - Both mods have public APIs; each integration goes in `compat/` behind a `ModList.isLoaded` check.
 
+## Mods picked from the 2026-11-29 survey
+
+A Sonnet agent surveyed popular NeoForge 1.21.1 mods (download counts from Modrinth, 2026-11-29); the maintainer picked
+these. Their APIs are not checked yet: check each before building.
+
+### Energy: what RadioCraft's power already works with
+The **Large Battery** and the **Desk Charger** take and give Forge Energy (NeoForge's `EnergyStorage` block
+capability), so any mod that moves Forge Energy should charge or draw from a station's power network with no code.
+Mods that use it (to check in game, then list on the wiki's Supported Mods page): Create Crafts & Additions, Create:
+New Age, Create: The Factory Must Grow, Create: Diesel Generators, Immersive Engineering, Mekanism (its cables carry
+FE), Powah, Flux Networks. RadioCraft's own Create alternator is the built-in route.
+
+### EMI (and REI)
+RadioCraft's recipes are vanilla crafting, smelting and blasting, so EMI shows them by itself. The JEI plugin's other
+work needs an EMI plugin (small): keep EMI's list off the scaled station panels and out of the full-window screens
+(radio computer, moderation computer, Band Plan, DTMF), and hide the MARS mod recipes. The special recipes (licence
+copy and upgrade, APRS module and MARS mod install, H19 screen glass) may need EMI recipe entries to show at all.
+
+### Sound Physics Remastered
+It muffles and echoes sound through blocks, as RadioCraft's signals lose strength through blocks. Check that radio
+speakers, static and Simple Voice Chat audio from radios go through it sensibly (a speaker behind a wall muffled, not
+the received signal twice over); maybe a room reverb in a closed shack. Mostly its config and tags.
+
+### CC: Tweaked
+A peripheral on radios and the TNC: tune, read the S-meter and squelch, send and receive packet frames, read weather
+and satellite passes. Players build their own BBS, repeater controller or beacon in Lua. Its peripheral API.
+
+### Open Parties and Claims (and FTB Chunks / FTB Teams)
+Claims respected for stringing antenna wire and using radios on a claimed base. A party as a club station: a shared
+club callsign and logbook. FTB's mods are CurseForge-only; check them there.
+
+### Immersive Aircraft
+Create Aeronautics craft already carry the ADS-B beacon through Sable. Immersive Aircraft planes would need their own
+route: a radio and ADS-B beacon fitted to the plane (an upgrade slot or carried item), the plane's position and altitude
+on the ADS-B screen and the airband, and altitude for line of sight.
+
+### BlueMap
+Repeaters, APRS stations, satellite footprints and fire alarm boxes as markers on a server's web map (its marker API).
+
+### Lootr
+Lootr gives each player their own copy of a loot chest's contents, so on a server the first player does not empty a
+ham shack for everyone. RadioCraft's chests use loot tables, so they should work as they are: check that its ham
+shacks and structures get Lootr chests, and list it as supported.
+
+### SecurityCraft
+- Its alarms and sensors report over SCADA, and can trip a fire alarm box.
+- Its cameras' pictures go out over the microwave links.
+- A camera sends one frame as SSTV at a chosen interval (shortest: one picture straight after the other).
+
+### Seasons and temperature: Serene Seasons, Tough As Nails, Cold Sweat
+Support all three, with a server setting to pick which one drives the season and temperature: seasonal propagation,
+solar output and weather (Serene Seasons), a warm shack and weather alerts tied to temperature (Tough As Nails, Cold
+Sweat). Later.
+
+### Waystones
+A waystone as a radio beacon on the computer's maps, a navigation aid with an identity; maybe a net control point.
+
 ## Elsewhere in todo.md
 
 - Backpacks: Traveler's Backpack and Sophisticated Backpacks versions of the manpack.
-- Serene Seasons: seasonal propagation, solar output and weather.
 - Create: crystals from the mechanical press; PonderLib scenes.
 - Another Weather Mod: ball lightning.

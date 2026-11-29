@@ -117,7 +117,11 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
   and fire alarm boxes
 - [ ] Manpack versions for [Traveler's Backpack](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack) and
   [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks)
-- [ ] Seasons mods (Serene Seasons etc.): seasonal propagation, solar output, weather
+- [ ] Seasons and temperature mods: Serene Seasons, Tough As Nails and Cold Sweat, a setting to pick which one
+  (seasonal propagation, solar output, weather, a warm shack; later, maintainer 2026-11-29)
+- [ ] From the 2026-11-29 survey ([doc/ModIntegrationPlans.md](doc/ModIntegrationPlans.md)): list the Forge Energy mods
+  on the wiki, EMI plugin, Sound Physics Remastered, CC: Tweaked peripheral, Open Parties and Claims, Immersive
+  Aircraft, BlueMap markers, Lootr, SecurityCraft (SCADA, fire alarms, microwave pictures, timed SSTV), Waystones
 - [ ] Crystals from pressing sand with Create's mechanical press (maintainer, 2026-10-22)
 - [ ] Sable: an antenna wire with only one end on a new ship is left behind and drops (no Sable hook)
 - [ ] Sable lightning: rods aboard do nothing, a deck does not shelter an antenna, no fire, a turned ship's bolt can miss
