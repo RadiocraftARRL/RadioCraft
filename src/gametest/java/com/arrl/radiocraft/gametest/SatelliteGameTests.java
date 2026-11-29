@@ -104,6 +104,23 @@ public class SatelliteGameTests {
 		return satellite;
 	}
 
+	/**
+	 * Holds the server thread until {@code millis} of real time have passed since {@code since}. A satellite holds voice
+	 * for a wall-clock delay, and a test server ticks as fast as it can: in a light test world 200 ticks take about 110
+	 * ms, less than the delay, so a wait counted in ticks alone times out first. Also SatelliteGeoGameTests'.
+	 */
+	static void realTimePassed(long since, long millis) {
+		long left = since + millis - System.currentTimeMillis();
+		if(left <= 0L)
+			return;
+		try {
+			Thread.sleep(left);
+		}
+		catch(InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
 	/** An antenna on the VHF network {@code FAR} blocks east of the plot that counts what comes down from satellites. */
 	static final class Probe implements IAntenna { // Also SatelliteGeoGameTests'.
 		final AntennaPos pos;
@@ -123,6 +140,12 @@ public class SatelliteGameTests {
 		synchronized long voiceFrom(Satellite satellite) {
 			return voice.stream().filter(p -> p.getSource() instanceof SatelliteRadio.SatelliteAntenna s && s.satellite() == satellite
 					&& p.getFrequency() == satellite.downlinkHz).count();
+		}
+
+		/** Frames of {@code player}'s voice {@code satellite} repeated on its downlink. */
+		synchronized long relayed(Satellite satellite, UUID player) {
+			return voice.stream().filter(p -> p.getSource() instanceof SatelliteRadio.SatelliteAntenna s && s.satellite() == satellite
+					&& p.getFrequency() == satellite.downlinkHz && player.equals(p.getSourcePlayer())).count();
 		}
 
 		/** Frames of sound {@code satellite} sent on its telemetry frequency. */
@@ -259,20 +282,27 @@ public class SatelliteGameTests {
 					helper.assertTrue(far.voiceFrom(satellite) == 0, "came down at once: no transit delay");
 					helper.assertTrue(SatelliteRadio.holding(satellite) == 1, "the satellite is not holding the frame: " + SatelliteRadio.holding(satellite));
 				})
-				.thenWaitUntil(() -> helper.assertTrue(far.voiceFrom(satellite) == 1, "the antenna " + FAR + " blocks away got " + far.voiceFrom(satellite) + " frames, not 1"))
+				.thenWaitUntil(() -> {
+					realTimePassed(spoke[1], SatelliteDelay.voiceMillis(false));
+					// Exactly A's frame: after the over the satellite also sends its name in Morse on the downlink.
+					helper.assertTrue(far.relayed(satellite, OPERATOR) == 1, "the antenna " + FAR + " blocks away got " + far.relayed(satellite, OPERATOR) + " of A's frames, not 1");
+					helper.assertTrue(station(helper, B).getLastSignalGameTime() > spoke[0], "B on the downlink did not hear A through the satellite");
+				})
 				.thenExecute(() -> {
 					long waited = System.currentTimeMillis() - spoke[1];
 					helper.assertTrue(waited >= SatelliteDelay.voiceMillis(false) - 5, "came down after " + waited + " ms, before the delay");
-					helper.assertTrue(station(helper, B).getLastSignalGameTime() > spoke[0], "B on the downlink did not hear A through the satellite");
 					AntennaVoicePacket first = far.voice.stream().filter(p -> p.getFrequency() == satellite.downlinkHz).findFirst().orElseThrow();
 					helper.assertTrue(first.getCtcssTone() == satellite.tone(), "it came down on the downlink with the tone");
 					// Turned off, it repeats nothing.
 					Satellites.of(helper.getLevel().getServer()).setOn(helper.getLevel().getServer(), satellite, false);
 					speak(helper, A);
+					spoke[1] = System.currentTimeMillis();
 				})
 				.thenIdle(SatelliteDelay.ticks(SatelliteDelay.Kind.VOICE, false) + 10)
+				.thenExecute(() -> realTimePassed(spoke[1], SatelliteDelay.voiceMillis(false) + 50L))
+				.thenIdle(2) // Ticks to release anything due.
 				.thenExecute(() -> {
-					helper.assertTrue(far.voiceFrom(satellite) == 1, "repeated while off");
+					helper.assertTrue(far.relayed(satellite, OPERATOR) == 1, "repeated while off");
 					far.remove();
 				})
 				.thenSucceed();
@@ -805,6 +835,7 @@ public class SatelliteGameTests {
 		// 3,000 blocks off, about 27 degrees up: a probe is a rubber ducky, a vertical, and could not uplink from right under it (2026-11-12).
 		Probe near = new Probe(helper, 3000);
 		Probe far = new Probe(helper, FAR + 400);
+		long[] spoke = { 0L };
 		helper.startSequence()
 				.thenExecute(() -> {
 					helper.assertTrue(SatelliteRadio.silent(satellite, server.overworld(), helper.getLevel().getGameTime()), "not eclipsed");
@@ -833,8 +864,12 @@ public class SatelliteGameTests {
 					helper.assertTrue(t != null && t.low() && !t.powerSaving() && t.mode().equals(SatelliteTelemetry.SAFE) && t.volts() < SatelliteTelemetry.LOW_VOLTS,
 							"the battery shows low: " + t);
 					SatelliteRadio.onVoice(near, helper.getLevel(), OPERATOR, toneFrame(), satellite.uplinkHz, satellite.tone());
+					spoke[0] = System.currentTimeMillis();
 				})
-				.thenWaitUntil(() -> helper.assertTrue(far.voiceFrom(satellite) == 1, "not repeating after the eclipse: " + far.voiceFrom(satellite)))
+				.thenWaitUntil(() -> {
+					realTimePassed(spoke[0], SatelliteDelay.voiceMillis(false));
+					helper.assertTrue(far.voiceFrom(satellite) == 1, "not repeating after the eclipse: " + far.voiceFrom(satellite));
+				})
 				.thenExecute(() -> {
 					near.remove();
 					far.remove();

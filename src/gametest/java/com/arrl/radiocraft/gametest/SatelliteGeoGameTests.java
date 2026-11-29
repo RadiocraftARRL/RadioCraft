@@ -94,7 +94,10 @@ public class SatelliteGeoGameTests {
 					spoke[0] = System.currentTimeMillis();
 					helper.assertTrue(inside.voiceFrom(satellite) == 0 && SatelliteRadio.holding(satellite) == 1, "not held for the transit delay");
 				})
-				.thenWaitUntil(() -> helper.assertTrue(inside.voiceFrom(satellite) == 1, "not heard " + INSIDE + " blocks from where it points"))
+				.thenWaitUntil(() -> {
+					SatelliteGameTests.realTimePassed(spoke[0], SatelliteDelay.voiceMillis(true));
+					helper.assertTrue(inside.voiceFrom(satellite) == 1, "not heard " + INSIDE + " blocks from where it points");
+				})
 				.thenExecute(() -> {
 					long waited = System.currentTimeMillis() - spoke[0];
 					helper.assertTrue(waited >= SatelliteDelay.voiceMillis(true) - 5, "came down after " + waited + " ms");
