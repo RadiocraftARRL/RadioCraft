@@ -91,9 +91,19 @@ def fetch_json(url: str, dest: Path, sha1: str | None = None) -> dict:
 
 
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port free for TCP (the server) and UDP (voice chat uses the same number): Windows reserves UDP ranges that a
+    free TCP port can fall in (1.14.0's launch test failed on one, 2026-11-29)."""
+    for _ in range(50):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+                u.bind(("127.0.0.1", port))
+            return port
+        except OSError:
+            continue
+    raise RuntimeError("no port free for both TCP and UDP")
 
 
 # ---------------------------------------------------------------- library rules (version json)
