@@ -230,7 +230,12 @@ class Run:
             except (OSError, subprocess.TimeoutExpired):
                 pass
         if self.proc.poll() is None:
-            self.proc.kill()
+            if os.name == "nt":
+                # The whole tree: "java" on the PATH can be a launcher stub whose child is the game, and kill() would
+                # leave the game window open (2026-11-29).
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
+            else:
+                self.proc.kill()
             self.proc.wait()
         self.drain(0.5)
         self.log_file.close()
