@@ -34,4 +34,9 @@ public final class BlueMapCompat {
 	public static int repeaterMarkers(net.minecraft.server.level.ServerLevel level) {
 		return isLoaded() ? BlueMapMarkers.repeaterCount(level) : 0;
 	}
+
+	/** {@code text} escaped for the map's HTML (for tests). */
+	public static String html(String text) {
+		return BlueMapMarkers.html(text);
+	}
 }

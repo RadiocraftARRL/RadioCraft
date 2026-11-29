@@ -73,6 +73,22 @@ final class BlueMapMarkers {
 		return repeaters(level).getMarkers().size();
 	}
 
+	/** {@code text} safe inside the map's HTML: callsigns and satellite names are typed by players. */
+	static String html(String text) {
+		StringBuilder out = new StringBuilder(text.length());
+		for(char c : text.toCharArray()) {
+			switch(c) {
+				case '&' -> out.append("&amp;");
+				case '<' -> out.append("&lt;");
+				case '>' -> out.append("&gt;");
+				case '"' -> out.append("&quot;");
+				case '\'' -> out.append("&#39;");
+				default -> out.append(c < 0x20 ? ' ' : c);
+			}
+		}
+		return out.toString();
+	}
+
 	private static String mhz(float hz) {
 		return String.format(Locale.ROOT, "%.3f MHz", hz / 1.0e6D);
 	}
@@ -83,7 +99,7 @@ final class BlueMapMarkers {
 		for(RepeaterRegistry.Info info : RepeaterRegistry.all()) {
 			if(info.dimension() != level.dimension())
 				continue;
-			String name = info.callsign().isEmpty() ? (info.commercial() ? "Commercial repeater" : "Repeater") : info.callsign();
+			String name = html(info.callsign().isEmpty() ? (info.commercial() ? "Commercial repeater" : "Repeater") : info.callsign());
 			String detail = "<b>" + name + "</b><br>Out " + mhz(info.outputHz()) + ", in " + mhz(info.inputHz())
 					+ (info.accessTone() > 0 ? String.format(Locale.ROOT, "<br>Tone %.1f Hz", info.accessTone()) : "<br>No tone");
 			set.getMarkers().put("repeater_" + i++, POIMarker.builder().label(name + " " + mhz(info.outputHz())).detail(detail)
@@ -101,7 +117,7 @@ final class BlueMapMarkers {
 				continue;
 			SatelliteOrbit.Look under = satellite.look(0.0D, 0.0D, now);
 			double x = under.subX(), z = under.subZ();
-			String label = satellite.name + " (down " + mhz(satellite.downlinkHz) + ", up " + mhz(satellite.uplinkHz) + ")";
+			String label = html(satellite.name) + " (down " + mhz(satellite.downlinkHz) + ", up " + mhz(satellite.uplinkHz) + ")";
 			set.getMarkers().put(satellite.name + "_area", ShapeMarker.builder().label(label)
 					.shape(Shape.createCircle(x, z, SatelliteOrbit.COVERAGE, 64), y)
 					.lineColor(new Color(80, 160, 255, 0.8F)).fillColor(new Color(80, 160, 255, 0.08F))

@@ -53,6 +53,8 @@ public class IntegrationGameTests {
 				"W1MAP", 146_940_000.0F, 146_340_000.0F, 100.0F, 0.0F, false);
 		try {
 			helper.assertTrue(com.arrl.radiocraft.compat.bluemap.BlueMapCompat.repeaterMarkers(helper.getLevel()) == before + 1, "the repeater is not marked");
+			String escaped = com.arrl.radiocraft.compat.bluemap.BlueMapCompat.html("<script>alert('x')</script>&");
+			helper.assertTrue(!escaped.contains("<") && !escaped.contains("'") && escaped.endsWith("&amp;"), "a callsign is not escaped for the map: " + escaped);
 		}
 		finally {
 			com.arrl.radiocraft.common.radio.RepeaterRegistry.remove(id);
