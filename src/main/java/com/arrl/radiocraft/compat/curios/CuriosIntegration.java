@@ -20,7 +20,8 @@ final class CuriosIntegration {
     private static final ICurioItem WORN_HANDHELD = new ICurioItem() {
         @Override
         public void curioTick(SlotContext slotContext, ItemStack stack) {
-            stack.getItem().inventoryTick(stack, slotContext.entity().level(), slotContext.entity(), -1, false);
+            if(CuriosCompat.active()) // Off in the server config: a radio in a Curios slot is only stored there.
+                stack.getItem().inventoryTick(stack, slotContext.entity().level(), slotContext.entity(), -1, false);
         }
     };
 

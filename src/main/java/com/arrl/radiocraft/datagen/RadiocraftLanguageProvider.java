@@ -297,6 +297,11 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.addBlock(RadiocraftBlocks.WEATHER_STATION, "Local Weather Station");
 			// The alternator only exists with Create (compat/create), so it is named by key.
 			provider.add("block.radiocraft.alternator", "Alternator");
+			// The Manpack Radio Upgrade only exists with Traveler's Backpack (compat/travelersbackpack), so it is named by key.
+			// Its tooltip key is in Traveler's Backpack's namespace, as its upgrade items build it.
+			provider.add("item.radiocraft.manpack_radio_upgrade", "Manpack Radio Upgrade");
+			provider.add("item.travelersbackpack.radiocraft_manpack_radio_upgrade_tooltip",
+					"The HF Manpack built into the backpack: wear it and it works as the manpack (sneak and use an empty hand for its panel). Craft it alone to take the manpack back out.");
 			provider.add("radiocraft.goggles.alternator.production", "Energy Production:");
 			provider.add("container.radiocraft.microwave_radio", "Microwave Radio");
 			provider.add("container.radiocraft.telephone", "Telephone");

@@ -24,6 +24,11 @@ public final class CuriosCompat {
         return LOADED;
     }
 
+    /** Installed and switched on in the server config: what RadioCraft finds worn in its slots. */
+    public static boolean active() {
+        return LOADED && com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_CURIOS);
+    }
+
     /** Lets the handheld be worn and tick there. Call once, at common setup. */
     public static void register() {
         if(LOADED)
@@ -32,21 +37,21 @@ public final class CuriosCompat {
 
     /** The HF manpacks a player wears on the back slot; empty without Curios. */
     public static List<ItemStack> wornManpacks(Player player) {
-        return LOADED ? CuriosIntegration.wornManpacks(player) : List.of();
+        return active() ? CuriosIntegration.wornManpacks(player) : List.of();
     }
 
     /** The CB portables a player wears on the back slot; empty without Curios. */
     public static List<ItemStack> wornCbPortables(Player player) {
-        return LOADED ? CuriosIntegration.wornCbPortables(player) : List.of();
+        return active() ? CuriosIntegration.wornCbPortables(player) : List.of();
     }
 
     /** The FCC badges a player wears; empty without Curios. */
     public static List<ItemStack> wornFccBadges(Player player) {
-        return LOADED ? CuriosIntegration.wornFccBadges(player) : List.of();
+        return active() ? CuriosIntegration.wornFccBadges(player) : List.of();
     }
 
     /** The VHF handhelds a player wears, in slot order; empty without Curios. */
     public static List<ItemStack> wornHandhelds(Player player) {
-        return LOADED ? CuriosIntegration.wornHandhelds(player) : List.of();
+        return active() ? CuriosIntegration.wornHandhelds(player) : List.of();
     }
 }

@@ -280,6 +280,14 @@ dependencies {
         runtimeOnly("com.tterrag.registrate:Registrate:${registrate_version}")
     }
 
+    // Traveler's Backpack (https://www.curseforge.com/minecraft/mc-mods/travelers-backpack, CurseForge only), for the
+    // Manpack Radio Upgrade (compat/travelersbackpack, loaded only when it is installed). From CurseMaven (declared above):
+    // file 9880342 is 10.1.x for NeoForge 1.21.1. Dev runs leave it out unless asked: -PwithTravelersBackpack.
+    compileOnly("curse.maven:travelers-backpack-321117:9880342")
+    if(project.hasProperty("withTravelersBackpack")) {
+        runtimeOnly("curse.maven:travelers-backpack-321117:9880342")
+    }
+
     // spark (https://spark.lucko.me, GPLv3), the profiler, only in dev runs that ask for it and never shipped:
     // ./gradlew runClient -Pwithspark (or runServer / runGameTestServer -Pwithspark), then /spark profiler. From the
     // Modrinth maven (declared above). 1.14 step 1.

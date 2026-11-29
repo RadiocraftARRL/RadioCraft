@@ -585,3 +585,11 @@ RadioCraft. Each is a plain JSON block model like the parrot controller, unless 
 
 - No new texture needed: it is the `qsl_card` item with a plain design (drawn in code). If the QSL card icon is ever
   redrawn, a plain white card with a pencilled call would suit the hand-written one.
+
+## Manpack Radio Upgrade (Traveler's Backpack, item, 2026-11-29)
+
+- `models/item/manpack_radio_upgrade.json` uses the HF Manpack's model for now. Traveler's Backpack's upgrades are flat
+  cards with a picture on them (its Blank Upgrade, Crafting Upgrade...): a card in that style with the manpack radio on
+  it would fit their screen. Only exists with Traveler's Backpack installed.
+- On the player it draws the manpack's whip (`models/block/manpack_whip.json`, cut from `manpack_radio.json`) standing
+  up from the backpack; a small radio box strapped to the backpack's side would make it read as a radio.

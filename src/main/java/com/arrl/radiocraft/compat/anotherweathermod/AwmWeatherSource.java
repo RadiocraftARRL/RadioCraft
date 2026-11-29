@@ -39,7 +39,8 @@ final class AwmWeatherSource implements WeatherSource {
 
 	@Override
 	public boolean handles(Level level) {
-		return api().isManaged(level);
+		// Switched off in the server config: RadioCraft falls back to vanilla weather, as without the mod.
+		return com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_ANOTHER_WEATHER_MOD) && api().isManaged(level);
 	}
 
 	@Override

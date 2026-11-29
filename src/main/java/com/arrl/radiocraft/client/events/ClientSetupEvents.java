@@ -205,6 +205,7 @@ public class ClientSetupEvents {
 	@SubscribeEvent
 	public static void registerAdditionalModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
 		event.register(com.arrl.radiocraft.client.render.ManpackLayer.MODEL);
+		event.register(com.arrl.radiocraft.client.render.ManpackLayer.WHIP); // On a Traveler's Backpack with the manpack upgrade.
 		event.register(com.arrl.radiocraft.client.render.WeatherStationRenderer.VANE);
 		event.register(com.arrl.radiocraft.client.render.WeatherStationRenderer.CUPS);
 		event.register(com.arrl.radiocraft.client.render.TapePlayerRenderer.REEL);

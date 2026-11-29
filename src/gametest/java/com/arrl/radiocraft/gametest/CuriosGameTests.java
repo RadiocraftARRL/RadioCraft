@@ -52,4 +52,21 @@ public class CuriosGameTests {
         }
         helper.succeed();
     }
+
+    /** Switched off in the server config (Integrations), a radio on the belt is only stored there: nothing finds it. */
+    @GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 40)
+    public static void switchedOffTheBeltIsOnlyStorage(GameTestHelper helper) {
+        FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.nameUUIDFromBytes("belt-switch".getBytes()), "belt-switch"));
+        boolean saved = com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_CURIOS.get();
+        try {
+            CuriosApi.getCuriosInventory(player).orElseThrow().setEquippedCurio("belt", 0, new ItemStack(RadiocraftItems.VHF_HANDHELD.get()));
+            helper.assertTrue(CuriosCompat.wornHandhelds(player).size() == 1, "The worn handheld was not found with the switch on");
+            com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_CURIOS.set(false);
+            helper.assertTrue(CuriosCompat.wornHandhelds(player).isEmpty(), "Switched off, the belt handheld was still found");
+        } finally {
+            com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_CURIOS.set(saved);
+            CuriosApi.getCuriosInventory(player).ifPresent(c -> c.setEquippedCurio("belt", 0, ItemStack.EMPTY));
+        }
+        helper.succeed();
+    }
 }

@@ -211,6 +211,12 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Integer> ANTENNA_LIGHTNING_RANGE;
 	public static final ModConfigSpec.ConfigValue<Boolean> LIGHTNING_ANTENNA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Boolean> LIGHTNING_BREAKS_CARRIED_RADIOS;
+	// Integrations with other mods (maintainer, 2026-11-29): each only works with its mod installed and its switch on.
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CURIOS;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CREATE;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_SABLE;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_ANOTHER_WEATHER_MOD;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_TRAVELERS_BACKPACK;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_MANPACK_EXTRA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_COAX_BURN_CHANCE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_BATTERY_IGNITE_CHANCE;
@@ -923,6 +929,18 @@ public class RadiocraftServerConfig {
 		MODERATION_ARCHIVE_QUALITY = BUILDER.comment(" ORIGINAL keeps voice as it arrived (about 11-14 MB an hour of speech). NARROWBAND would re-encode it at",
 				" 8-12 kbps; not available yet (the voice chat's server side has no bitrate setting), so it keeps ORIGINAL").defineEnum("moderation_archive_quality", ModerationQuality.ORIGINAL);
 		MODERATION_NOTICE = BUILDER.comment(" Tell each player as they join that voice may be recorded, while any recording is on").define("moderation_notice", true);
+		BUILDER.pop();
+
+		BUILDER.push("Integrations");
+		BUILDER.comment(" RadioCraft's support for other mods. Each one only does anything with that mod installed; turn one off and",
+				" RadioCraft behaves as if the mod were not there (its items stay registered but do nothing).");
+		INTEGRATION_CURIOS = BUILDER.comment(" Curios: handhelds on the belt, the manpack and CB portable on the back, the FCC badge").define("curios", true);
+		INTEGRATION_CREATE = BUILDER.comment(" Create: the alternator turns rotation into power").define("create", true);
+		INTEGRATION_SABLE = BUILDER.comment(" Sable: radios, antennas and wires on moving ships and airships").define("sable", true);
+		INTEGRATION_ANOTHER_WEATHER_MOD = BUILDER.comment(" Another Weather Mod: its storms, wind and pressure drive weather stations, alerts and wind damage")
+				.define("another_weather_mod", true);
+		INTEGRATION_TRAVELERS_BACKPACK = BUILDER.comment(" Traveler's Backpack: the Manpack Radio Upgrade makes a worn backpack an HF manpack")
+				.define("travelers_backpack", true);
 		BUILDER.pop();
 
 		SPEC = BUILDER.build();

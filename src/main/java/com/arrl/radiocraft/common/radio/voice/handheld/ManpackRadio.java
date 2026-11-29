@@ -29,6 +29,7 @@ import com.arrl.radiocraft.common.radio.voice.RadiocraftVoicePlugin;
 import com.arrl.radiocraft.common.radio.voice.ReceiverMix;
 import com.arrl.radiocraft.common.radio.voice.SpeakerKind;
 import com.arrl.radiocraft.compat.curios.CuriosCompat;
+import com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat;
 import de.maxhenkel.voicechat.api.audiochannel.LocationalAudioChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -97,18 +98,34 @@ public class ManpackRadio implements IAntenna {
 
 	// -------------------- THE MANPACK ITSELF --------------------
 
-	/** The manpack the player has to hand: worn on the chest, on the back (Curios), or held. */
+	/**
+	 * The manpack the player has to hand: worn on the chest, on the back (Curios), built into a worn Traveler's
+	 * Backpack (a copy: change it with {@link #setState}), or held.
+	 */
 	public static ItemStack find(Player player) {
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
 		if(chest.getItem() instanceof HFManpackItem)
 			return chest;
 		for(ItemStack worn : CuriosCompat.wornManpacks(player))
 			return worn;
+		ItemStack backpack = TravelersBackpackCompat.wornManpack(player);
+		if(!backpack.isEmpty())
+			return backpack;
 		if(player.getMainHandItem().getItem() instanceof HFManpackItem)
 			return player.getMainHandItem();
 		if(player.getOffhandItem().getItem() instanceof HFManpackItem)
 			return player.getOffhandItem();
 		return ItemStack.EMPTY;
+	}
+
+	/**
+	 * Sets the state of {@code stack}, the manpack {@link #find} gave for {@code player}. A manpack in a backpack is a
+	 * copy, so it is written back into the backpack as well.
+	 */
+	public static void setState(Player player, ItemStack stack, ManpackState state) {
+		stack.set(RadiocraftDataComponent.MANPACK_STATE.get(), state);
+		if(TravelersBackpackCompat.isUpgrade(stack))
+			TravelersBackpackCompat.save(player, stack);
 	}
 
 	public static ManpackState stateOf(ItemStack stack) {
@@ -173,7 +190,7 @@ public class ManpackRadio implements IAntenna {
 		else
 			transmitting = false;
 		if(!current.equals(stack.get(RadiocraftDataComponent.MANPACK_STATE.get())))
-			stack.set(RadiocraftDataComponent.MANPACK_STATE.get(), current);
+			setState(player, stack, current);
 		state = current;
 		antennaPos.set(new AntennaPos(player.blockPosition(), player.level()));
 		indoors = com.arrl.radiocraft.common.radio.terrain.TerrainPropagation.isIndoors(player.level(), BlockPos.containing(player.getEyePosition()));

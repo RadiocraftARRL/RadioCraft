@@ -63,7 +63,7 @@ public class AlternatorBlockEntity extends KineticBlockEntity {
 			return;
 		if(neighbours.isEmpty())
 			updateCache();
-		if(getSpeed() != 0 && isSpeedRequirementFulfilled())
+		if(getSpeed() != 0 && isSpeedRequirementFulfilled() && com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_CREATE)) // Off in the server config: no power.
 			energy.setEnergy(energy.getEnergyStored() + production(getSpeed()));
 		for(BlockCapabilityCache<IEnergyStorage, Direction> neighbour : neighbours.values()) {
 			IEnergyStorage storage = neighbour.getCapability();

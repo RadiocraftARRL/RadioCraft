@@ -25,7 +25,8 @@ public final class Sublevels {
 	/** The sub-level {@code pos} is on, or null for an ordinary block (and always without Sable). */
 	@Nullable
 	public static SubLevelAccess at(@Nullable Level level, BlockPos pos) {
-		return level == null ? null : SableCompanion.INSTANCE.getContaining(level, pos);
+		// Switched off in the server config: every block is where it stands, as without Sable.
+		return level == null || !com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_SABLE) ? null : SableCompanion.INSTANCE.getContaining(level, pos);
 	}
 
 	/** Whether {@code pos} is a block on a sub-level. */

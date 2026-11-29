@@ -123,6 +123,8 @@ public class Ft8GameTests {
 		RadioComputerBlockEntity a = computer(helper, AT_A, ComputerApps.FT8);
 		RadioComputerBlockEntity b = computer(helper, radioB.north().east(), ComputerApps.FT8);
 		FakePlayer player = player(helper, "qso");
+		// Its log is kept in the world: contacts from earlier runs (at other grids) would be found first (2026-11-29).
+		com.arrl.radiocraft.common.logbook.PlayerLogs.of(helper.getLevel().getServer(), player.getUUID()).clear();
 		String gridA = Ft8.grid(a.getBlockPos());
 		String cq = "CQ W1FTA " + gridA;
 		helper.startSequence()

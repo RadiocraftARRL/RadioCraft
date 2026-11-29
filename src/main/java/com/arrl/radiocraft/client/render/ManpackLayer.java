@@ -43,9 +43,29 @@ public class ManpackLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 	@Override
 	public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffers, int light, @NotNull AbstractClientPlayer player,
 					   float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-		if(!wearing(player) || player.isInvisible())
+		if(player.isInvisible())
 			return;
-		render(getParentModel(), poseStack, buffers, light);
+		if(wearing(player))
+			render(getParentModel(), poseStack, buffers, light);
+		else if(!com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat.wornManpack(player).isEmpty())
+			renderWhip(getParentModel(), poseStack, buffers, light);
+	}
+
+	/** The manpack's whip alone, for one built into a Traveler's Backpack: the backpack draws itself. */
+	public static final ModelResourceLocation WHIP = ModelResourceLocation.standalone(Radiocraft.id("block/manpack_whip"));
+
+	/** Draws the whip standing up from the top of a Traveler's Backpack on {@code model}'s back. */
+	public static void renderWhip(HumanoidModel<?> model, PoseStack poseStack, MultiBufferSource buffers, int light) {
+		BakedModel baked = Minecraft.getInstance().getModelManager().getModel(WHIP);
+		poseStack.pushPose();
+		model.body.translateAndRotate(poseStack);
+		poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+		// The whip's base is 11 px up in its model; the backpack's top is about at the shoulders, a little further back
+		// than the manpack's straps (to check in game).
+		poseStack.translate(-0.5D, -11.0D / 16.0D - 0.75D / 16.0D, -14.5D / 16.0D);
+		Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
+				null, baked, 1.0F, 1.0F, 1.0F, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, Sheets.cutoutBlockSheet());
+		poseStack.popPose();
 	}
 
 	/** Draws the pack on {@code model}'s back (also used by the Curios renderer). */

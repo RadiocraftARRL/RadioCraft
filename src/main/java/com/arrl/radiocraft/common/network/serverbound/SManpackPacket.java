@@ -83,7 +83,7 @@ public record SManpackPacket(String action, float value) implements CustomPacket
 					return;
 				}
 			}
-			stack.set(RadiocraftDataComponent.MANPACK_STATE.get(), state);
+			ManpackRadio.setState(player, stack, state);
 		});
 	}
 
@@ -92,7 +92,7 @@ public record SManpackPacket(String action, float value) implements CustomPacket
 		ManpackMicItem.removeFrom(player);
 		ItemStack stack = ManpackRadio.find(player);
 		if(!stack.isEmpty())
-			stack.set(RadiocraftDataComponent.MANPACK_STATE.get(), ManpackRadio.stateOf(stack).withMicOut(false));
+			ManpackRadio.setState(player, stack, ManpackRadio.stateOf(stack).withMicOut(false));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 0.6F, 1.0F);
 	}
 

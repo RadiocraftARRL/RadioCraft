@@ -21,6 +21,8 @@ public abstract class MixinSableAssembly {
 
 	@Inject(method = "moveBlocks", at = @At("TAIL"), require = 0, remap = false)
 	private static void radiocraft$carryAntennaWires(ServerLevel level, SubLevelAssemblyHelper.AssemblyTransform transform, Iterable<BlockPos> blocks, CallbackInfo ci) {
+		if(!com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_SABLE))
+			return; // Switched off in the server config.
 		SableAssembly.carryWires(level, transform::apply, blocks);
 	}
 }

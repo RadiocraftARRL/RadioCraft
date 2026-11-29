@@ -36,6 +36,14 @@ for new keys (Minecraft takes it for screenshots).
 
 Run the unit tests and GameTests before committing. Add a GameTest when fixing a bug or adding gameplay behavior that can be checked server-side. Rendering, GUIs and audio still need `runClient` and a human: list anything that needs that in [doc/NeedsTesting.md](doc/NeedsTesting.md) for the maintainer's next playtest. The maintainer works through that file with `tools/needs_testing.py`: at the start of a session look for items marked `- [!]` (needs work) and their `Note (date):` comments and screenshots under `doc/testing_shots/`, fix them, and set them back to `- [ ]`.
 
+## Integrations with other mods
+Plans are in [doc/ModIntegrationPlans.md](doc/ModIntegrationPlans.md). Every integration is optional: RadioCraft must
+load and work the same without the other mod (its classes only touched from `compat/<mod>/` behind a
+`ModList.isLoaded` check, its recipes behind a `neoforge:mod_loaded` condition, a GameTest that passes without it).
+Each one also gets a switch in the server config's Integrations section (`RadiocraftServerConfig.INTEGRATION_*`, read
+through `compat/Integrations.on`): switched off, RadioCraft behaves as if the mod were not installed (maintainer,
+2026-11-29). Dev runs leave such mods out unless asked, e.g. `-PwithCreate`, `-PwithTravelersBackpack`.
+
 ## Commit & Pull Request Guidelines
 Use concise, present-tense commit messages (`Fix antenna wire sync`) and keep related changes in a single commit when practical. PRs should outline the player-facing impact, list testing done (`runClient`, `test`), and reference any linked GitHub issues or design docs. Screenshots or clips help reviewers validate UI or in-game changes. Confirm the build is clean and data generator output is committed before requesting review.
 

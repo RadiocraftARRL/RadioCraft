@@ -39,6 +39,8 @@ final class AwmWindDamage {
 	}
 
 	static void onWindDamage(WindDamageEvent event) {
+		if(!com.arrl.radiocraft.compat.Integrations.on(com.arrl.radiocraft.RadiocraftServerConfig.INTEGRATION_ANOTHER_WEATHER_MOD))
+			return; // Switched off in the server config: AWM's wind treats antennas as any other block.
 		BlockState state = event.getState();
 		boolean holder = state.is(RadiocraftTags.Blocks.ANTENNA_WIRE_HOLDERS);
 		if(!holder && !state.is(RadiocraftTags.Blocks.ANTENNA_BLOCKS))

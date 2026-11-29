@@ -98,6 +98,7 @@ public class Radiocraft {
         com.arrl.radiocraft.common.init.RadiocraftRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         RadiocraftStructures.register(modEventBus);
         com.arrl.radiocraft.compat.create.CreateCompat.register(modEventBus); // The alternator, with Create.
+        com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat.register(modEventBus); // The Manpack Radio Upgrade.
 
         modEventBus.addListener(Radiocraft::gatherData);
         modEventBus.addListener(Radiocraft::registerPackets);

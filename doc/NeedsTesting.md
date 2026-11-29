@@ -329,6 +329,16 @@ keeps the history).
 - [ ] Test the Headless APRS TNC (2026-11-18): model matches the screen; front lamps live (DCD on a packet, PTT while sending, STA, CON with an H19 beside it, PWR) and the ON/OFF rocker; Turn around for the callsign box, SSID wheel (click top/bottom, scroll), DIGI and BEACON switches; an H19 works through it with no Radio Interface, a radio computer next to it does not
 - [ ] Test the Local Weather Station Display (2026-11-18): placeholder model, the red LCD steps TEMP / HUMIDITY / BARO / WIND FROM / WIND / GUST / RAIN every 2.5 s with the unlit segments faint, reads right all four ways round, NO STATION and dashes out of range, right click lists them all; the weather station now reads "Local Weather Station"
 
+## Mod integrations (2026-11-29)
+
+- [ ] Traveler's Backpack (`./gradlew runClient -PwithTravelersBackpack`): craft an HF Manpack + its Blank Upgrade into
+  the Manpack Radio Upgrade, put it in a backpack's upgrade slot and wear the backpack. Sneak and use an empty hand: the
+  manpack panel opens; talk on the manpack mic; it still holds items. The whip stands up from the top of the backpack
+  (its place is a guess: too far forward, back or low?). Take the upgrade out and craft it alone: the manpack comes
+  back with its settings, and the Blank Upgrade stays in the grid.
+- [ ] Server config, Integrations section: turn `travelers_backpack` off and the worn backpack is no manpack; turn
+  `curios` off and a handheld on the belt is only stored there. Back on, both work again without rejoining.
+
 ## Moderation and admin
 
 - [x] Test the Radio Moderation Computer (Win98 window, boot, Live, Hear what they hear, Archive, Map, Links, Tapes, Proximity, Access, sorting, Freeze, Reboot, monitor in the world)
