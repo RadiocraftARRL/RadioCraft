@@ -187,4 +187,35 @@ public class DyedWireDataGameTests {
 			helper.succeed();
 		});
 	}
+
+	/**
+	 * A lone dyed wire keeps its colour on the client after a reload (2026-11-28, the maintainer's roof and the coax down
+	 * the outside wall drawn plain): the client makes a chunk's block entities from its blocks, then fills them from the
+	 * server's data, so on the client's thread a wire that may be dyed makes an empty one for the colour to go into. The
+	 * server still makes none for plain wire.
+	 */
+	@GameTest(template = GameTestUtil.EMPTY)
+	public static void loneDyedWireKeepsItsColourOnTheClient(GameTestHelper helper) {
+		WireBlock coax = (WireBlock)RadiocraftBlocks.COAX_WIRE.get();
+		BlockPos pos = helper.absolutePos(LONE);
+		BlockState state = coax.defaultBlockState();
+		helper.assertTrue(coax.newBlockEntity(pos, state) == null, "Plain wire on the server has a colour block entity");
+		net.minecraft.world.level.block.entity.BlockEntity[] made = new net.minecraft.world.level.block.entity.BlockEntity[1];
+		Thread client = new Thread(() -> {
+			WireColours.markClientThread();
+			made[0] = coax.newBlockEntity(pos, state);
+		});
+		client.start();
+		try {
+			client.join();
+		}
+		catch(InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		helper.assertTrue(made[0] instanceof WireColourBlockEntity, "The client made no block entity for the wire's colour");
+		CompoundTag data = new WireColourBlockEntity(pos, state, DyeColor.RED).getUpdateTag(helper.getLevel().registryAccess());
+		made[0].loadWithComponents(data, helper.getLevel().registryAccess());
+		helper.assertTrue(((WireColourBlockEntity)made[0]).colour() == DyeColor.RED, "The server's colour did not reach the client's block entity");
+		helper.succeed();
+	}
 }

@@ -212,6 +212,20 @@ public final class WireColours {
 		return true;
 	}
 
+	/** The client's main thread, once known: where chunks from the server are put into the client's world. */
+	@Nullable
+	private static volatile Thread clientThread;
+
+	/** Called on the client's main thread at start-up. */
+	public static void markClientThread() {
+		clientThread = Thread.currentThread();
+	}
+
+	/** True on the client's main thread. */
+	static boolean onClientThread() {
+		return Thread.currentThread() == clientThread;
+	}
+
 	/** The colour of the lone wire at {@code pos} (null for plain, or no wire). */
 	@Nullable
 	public static DyeColor colourAt(BlockGetter level, BlockPos pos) {

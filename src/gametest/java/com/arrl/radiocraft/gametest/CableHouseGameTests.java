@@ -110,6 +110,53 @@ public class CableHouseGameTests {
 	}
 
 	/**
+	 * Coax down the outside wall of the maintainer's house into a passthrough (2026-11-28, Demo World -40 99 545, saved as
+	 * {@code house_window}): the run keeps to the wall down to the passthrough in it (it left the wall a block up and came
+	 * down through the air), and the red strand turns along the foot of the wall without jogging out from it.
+	 */
+	@GameTest(template = "house_window", timeoutTicks = 100)
+	public static void coaxDownTheWallIntoThePassthrough(GameTestHelper helper) {
+		helper.startSequence().thenIdle(2).thenExecute(() -> {
+			ServerLevel level = helper.getLevel();
+			for(BlockPos at : java.util.List.of(new BlockPos(1, 2, 2), new BlockPos(1, 2, 1))) { // As a block update would.
+				BlockPos abs = helper.absolutePos(at);
+				net.minecraft.world.level.block.state.BlockState was = level.getBlockState(abs);
+				net.minecraft.world.level.block.state.BlockState now = was.updateShape(net.minecraft.core.Direction.DOWN, level.getBlockState(abs.below()), level, abs, abs.below());
+				if(now != was)
+					level.setBlock(abs, now, 3);
+			}
+			BlockPos foot = helper.absolutePos(new BlockPos(1, 2, 2));
+			java.util.Set<Long> redLanes = new java.util.HashSet<>();
+			for(BlockPos at : java.util.List.of(foot, helper.absolutePos(new BlockPos(1, 2, 1))))
+				for(WireGeometry.Segment s : WireGeometry.at(level, at)) {
+					boolean upright = Math.abs(s.from().y - s.to().y) > 0.1D;
+					if(upright && at.equals(foot))
+						helper.assertTrue(Math.abs(s.from().x - (foot.getX() + 1.0D)) < 0.01D, "A strand comes down through the air, not the wall: " + s);
+					if(!upright && Math.abs(s.from().z - s.to().z) > 0.1D && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.kind()).getPath().equals("coax_wire_red"))
+						redLanes.add(Math.round(s.from().x * 64.0D));
+				}
+			helper.assertTrue(redLanes.size() == 1, "The red strand along the wall's foot runs at " + redLanes.size() + " places, not 1: "
+					+ WireGeometry.describe(level, foot) + WireGeometry.describe(level, helper.absolutePos(new BlockPos(1, 2, 1))));
+		}).thenSucceed();
+	}
+
+	/**
+	 * On the maintainer's roof (2026-11-28, Demo World -39 106 536, saved as {@code house_roof}): a strand going straight
+	 * through a bundle stays between where it comes in and where it goes out, instead of stepping past both and back.
+	 */
+	@GameTest(template = "house_roof", timeoutTicks = 100)
+	public static void roofStrandDoesNotStepPastAndBack(GameTestHelper helper) {
+		helper.startSequence().thenIdle(2).thenExecute(() -> {
+			BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+			java.util.Set<Long> lanes = new java.util.HashSet<>();
+			for(WireGeometry.Segment s : WireGeometry.at(helper.getLevel(), at))
+				if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.kind()).getPath().equals("coax_wire") && Math.abs(s.from().x - s.to().x) > 0.1D)
+					lanes.add(Math.round(s.from().z * 64.0D));
+			helper.assertTrue(lanes.size() <= 2, "The black strand runs at " + lanes.size() + " places across the block: it steps past and back");
+		}).thenSucceed();
+	}
+
+	/**
 	 * Every radio in the house and the antennas its coax reaches (2026-11-14, the maintainer: Jade said two antennas on
 	 * a radio with only black coax to an eggbeater; grey coax in the same bundle and passthrough went to a VHF dipole).
 	 * Logged for now, house positions.

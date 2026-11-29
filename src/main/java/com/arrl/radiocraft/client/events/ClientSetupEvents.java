@@ -138,6 +138,7 @@ public class ClientSetupEvents {
 	/** The handheld direction finder's lamp blinks with its beeps (see {@link com.arrl.radiocraft.client.HandheldDfClient}). */
 	@SubscribeEvent
 	public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+		event.enqueueWork(com.arrl.radiocraft.common.blocks.WireColours::markClientThread); // Lone dyed wire keeps its colour on the client.
 		// The Config button in the mod list: NeoForge's own screen over the client, common and server (in a world) settings.
 		// The Real-World Interface's settings are left off it: they are set only in the server config file (maintainer,
 		// 2026-11-04), so nobody wires a sound card to the air from a menu.

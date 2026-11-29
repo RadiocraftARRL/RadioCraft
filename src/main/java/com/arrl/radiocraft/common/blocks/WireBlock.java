@@ -393,13 +393,17 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 
 	/**
 	 * A lone dyed wire keeps its colour here (1.14): made when a {@link VirtualWireState} is put in the world
-	 * ({@link WireColours}); plain wire has none.
+	 * ({@link WireColours}); plain wire has none. On the client every wire that could be dyed gets one, empty until the
+	 * server's data fills it (2026-11-28): the client makes a chunk's block entities from the blocks before reading
+	 * their data, and a wire that made none there lost its colour, drawn plain (and lined up as plain) after a reload.
 	 */
 	@Nullable
 	@Override
 	public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
-		net.minecraft.world.item.DyeColor colour = WireColours.hasColours(this) ? WireColours.pendingColour(pos) : null;
-		return colour == null ? null : new com.arrl.radiocraft.common.blockentities.WireColourBlockEntity(pos, state, colour);
+		if(!WireColours.hasColours(this))
+			return null;
+		net.minecraft.world.item.DyeColor colour = WireColours.pendingColour(pos);
+		return colour == null && !WireColours.onClientThread() ? null : new com.arrl.radiocraft.common.blockentities.WireColourBlockEntity(pos, state, colour);
 	}
 
 	@Nullable
@@ -889,6 +893,13 @@ public class WireBlock extends Block implements SimpleWaterloggedBlock, net.mine
 		// A floor wire and a ceiling wire running towards each other share the run: follow the edge the other is on.
 		BlockState facing = sameKindState(level, above(pos, ceiling));
 		if(facing != null && isCeiling(facing) != ceiling && runEdge(facing) != null)
+			return runEdge(facing);
+		// A run coming down its wall to a passthrough in that wall (2026-11-28, the maintainer's house: coax down the
+		// outside wall into the house): it keeps to the wall down to the passthrough, instead of leaving it a block up to
+		// come down through the air and back.
+		if(facing != null && isCeiling(facing) == ceiling && runEdge(facing) != null
+				&& level.getBlockState(pos.relative(runEdge(facing))).getBlock() instanceof WireBlock wall && wall.conductsAll()
+				&& state.getValue(PROPERTY_BY_DIRECTION.get(runEdge(facing))))
 			return runEdge(facing);
 		// Of the solid walls around, prefer the one on the side the run leads to at the top, so the cable goes
 		// straight up to the wire it joins instead of up the nearest wall and across.

@@ -92,9 +92,28 @@ public final class CableRoutes {
 				}
 			}
 		}
+		if(alongX != alongZ && x != null && xConflict) // Straight on along z, meeting its two faces at different places.
+			return new WireLook.Lateral(between(own.x(), parts, faces, true), own.z());
+		if(alongX != alongZ && z != null && zConflict)
+			return new WireLook.Lateral(own.x(), between(own.z(), parts, faces, false));
 		if(!alongX || !alongZ)
 			return own; // Straight on (or a dead end): it changes lane along its length as before.
 		return new WireLook.Lateral(x == null || xConflict ? own.x() : x, z == null || zConflict ? own.z() : z);
+	}
+
+	/**
+	 * A strand running straight through, kept between where it comes in and where it goes out (2026-11-28, the
+	 * maintainer's roof: a bundle's lane put a strand past both, so it stepped over and back, a zig-zag).
+	 */
+	private static double between(double own, List<WireLook.Placed> parts, WireLook.Faces faces, boolean xLane) {
+		double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+		for(WireLook.Placed p : parts)
+			if(p.part() == WireLook.Part.HORIZONTAL && p.dir() != null && (p.dir().getAxis() == Direction.Axis.Z) == xLane) {
+				double lane = faces.at(p.dir()).across(p.dir());
+				lo = Math.min(lo, lane);
+				hi = Math.max(hi, lane);
+			}
+		return lo > hi ? own : Math.clamp(own, lo, hi);
 	}
 
 	/**
