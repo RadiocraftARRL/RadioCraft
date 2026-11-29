@@ -37,6 +37,10 @@ final class TbManpack {
 	static void register(IEventBus modBus) {
 		ITEMS.register(modBus);
 		SERIALIZERS.register(modBus);
+		modBus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
+			if(event.getTab() == com.arrl.radiocraft.common.init.RadiocraftTabs.RADIOCRAFT_TAB.get())
+				event.accept(UPGRADE.get());
+		});
 	}
 
 	static boolean isUpgrade(ItemStack stack) {

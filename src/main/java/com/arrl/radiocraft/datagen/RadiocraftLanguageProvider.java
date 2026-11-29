@@ -318,6 +318,11 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			// The Manpack Radio Upgrade only exists with Traveler's Backpack (compat/travelersbackpack), so it is named by key.
 			// Its tooltip key is in Traveler's Backpack's namespace, as its upgrade items build it.
 			provider.add("item.radiocraft.manpack_radio_upgrade", "Manpack Radio Upgrade");
+			// And the same for Sophisticated Backpacks (compat/sophisticatedbackpacks).
+			provider.add("item.radiocraft.sophisticated_manpack_radio_upgrade", "Manpack Radio Upgrade");
+			provider.add("item.radiocraft.sophisticated_manpack_radio_upgrade.tooltip",
+					"The HF Manpack built into the backpack: wear it and it works as the manpack (sneak and use an empty hand for its panel). Craft it alone to take the manpack back out.");
+			provider.add("item.radiocraft.sophisticated_manpack_radio_upgrade.one_only", "A backpack holds one manpack");
 			provider.add("item.travelersbackpack.radiocraft_manpack_radio_upgrade_tooltip",
 					"The HF Manpack built into the backpack: wear it and it works as the manpack (sneak and use an empty hand for its panel). Craft it alone to take the manpack back out.");
 			provider.add("radiocraft.goggles.alternator.production", "Energy Production:");

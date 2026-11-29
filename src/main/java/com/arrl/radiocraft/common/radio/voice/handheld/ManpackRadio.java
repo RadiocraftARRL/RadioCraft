@@ -29,7 +29,6 @@ import com.arrl.radiocraft.common.radio.voice.RadiocraftVoicePlugin;
 import com.arrl.radiocraft.common.radio.voice.ReceiverMix;
 import com.arrl.radiocraft.common.radio.voice.SpeakerKind;
 import com.arrl.radiocraft.compat.curios.CuriosCompat;
-import com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat;
 import de.maxhenkel.voicechat.api.audiochannel.LocationalAudioChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -100,7 +99,7 @@ public class ManpackRadio implements IAntenna {
 
 	/**
 	 * The manpack the player has to hand: worn on the chest, on the back (Curios), built into a worn Traveler's
-	 * Backpack (a copy: change it with {@link #setState}), or held.
+	 * Backpack or Sophisticated Backpack (a copy: change it with {@link #setState}), or held.
 	 */
 	public static ItemStack find(Player player) {
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -108,7 +107,7 @@ public class ManpackRadio implements IAntenna {
 			return chest;
 		for(ItemStack worn : CuriosCompat.wornManpacks(player))
 			return worn;
-		ItemStack backpack = TravelersBackpackCompat.wornManpack(player);
+		ItemStack backpack = com.arrl.radiocraft.compat.BackpackManpacks.worn(player);
 		if(!backpack.isEmpty())
 			return backpack;
 		if(player.getMainHandItem().getItem() instanceof HFManpackItem)
@@ -124,8 +123,8 @@ public class ManpackRadio implements IAntenna {
 	 */
 	public static void setState(Player player, ItemStack stack, ManpackState state) {
 		stack.set(RadiocraftDataComponent.MANPACK_STATE.get(), state);
-		if(TravelersBackpackCompat.isUpgrade(stack))
-			TravelersBackpackCompat.save(player, stack);
+		if(com.arrl.radiocraft.compat.BackpackManpacks.isUpgrade(stack))
+			com.arrl.radiocraft.compat.BackpackManpacks.save(player, stack);
 	}
 
 	public static ManpackState stateOf(ItemStack stack) {

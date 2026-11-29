@@ -302,6 +302,14 @@ dependencies {
         runtimeOnly("maven.modrinth:lootr:SPOrIzX8")
     if(project.hasProperty("withCcTweaked"))
         runtimeOnly("maven.modrinth:cc-tweaked:1ewzHZYg")
+    // Sophisticated Backpacks and its Sophisticated Core (Modrinth ids of 3.26.23.2263 and 1.5.44.2506): the Manpack Radio
+    // Upgrade (compat/sophisticatedbackpacks). -PwithSophisticatedBackpacks for dev runs.
+    compileOnly("maven.modrinth:sophisticated-backpacks:8YikAvYD")
+    compileOnly("maven.modrinth:sophisticated-core:rgBL8ySN")
+    if(project.hasProperty("withSophisticatedBackpacks")) {
+        runtimeOnly("maven.modrinth:sophisticated-backpacks:8YikAvYD")
+        runtimeOnly("maven.modrinth:sophisticated-core:rgBL8ySN")
+    }
     if(project.hasProperty("withSoundPhysics"))
         runtimeOnly("maven.modrinth:sound-physics-remastered:85fA7L1W")
 

@@ -47,14 +47,14 @@ public class ManpackLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 			return;
 		if(wearing(player))
 			render(getParentModel(), poseStack, buffers, light);
-		else if(!com.arrl.radiocraft.compat.travelersbackpack.TravelersBackpackCompat.wornManpack(player).isEmpty())
+		else if(!com.arrl.radiocraft.compat.BackpackManpacks.worn(player).isEmpty())
 			renderWhip(getParentModel(), poseStack, buffers, light);
 	}
 
-	/** The manpack's whip alone, for one built into a Traveler's Backpack: the backpack draws itself. */
+	/** The manpack's whip alone, for one built into a Traveler's Backpack or Sophisticated Backpack: the backpack draws itself. */
 	public static final ModelResourceLocation WHIP = ModelResourceLocation.standalone(Radiocraft.id("block/manpack_whip"));
 
-	/** Draws the whip standing up from the top of a Traveler's Backpack on {@code model}'s back. */
+	/** Draws the whip standing up from the top of a backpack on {@code model}'s back. */
 	public static void renderWhip(HumanoidModel<?> model, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		BakedModel baked = Minecraft.getInstance().getModelManager().getModel(WHIP);
 		poseStack.pushPose();

@@ -220,6 +220,7 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_EMI;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_LOOTR;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CC_TWEAKED;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_SOPHISTICATED_BACKPACKS;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_MANPACK_EXTRA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_COAX_BURN_CHANCE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_BATTERY_IGNITE_CHANCE;
@@ -950,6 +951,8 @@ public class RadiocraftServerConfig {
 				" RadioCraft structures stay ordinary chests").define("lootr", true);
 		INTEGRATION_CC_TWEAKED = BUILDER.comment(" CC: Tweaked: radios and Headless APRS TNCs are peripherals that computers can work from Lua")
 				.define("cc_tweaked", true);
+		INTEGRATION_SOPHISTICATED_BACKPACKS = BUILDER.comment(" Sophisticated Backpacks: the Manpack Radio Upgrade makes a worn backpack an HF manpack")
+				.define("sophisticated_backpacks", true);
 		BUILDER.pop();
 
 		SPEC = BUILDER.build();

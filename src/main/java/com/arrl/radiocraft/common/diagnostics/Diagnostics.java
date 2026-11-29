@@ -56,6 +56,7 @@ public final class Diagnostics {
 			new Integration("sable", "Sable", RadiocraftServerConfig.INTEGRATION_SABLE),
 			new Integration("anotherweathermod", "Another Weather Mod", RadiocraftServerConfig.INTEGRATION_ANOTHER_WEATHER_MOD),
 			new Integration("travelersbackpack", "Traveler's Backpack", RadiocraftServerConfig.INTEGRATION_TRAVELERS_BACKPACK),
+			new Integration("sophisticatedbackpacks", "Sophisticated Backpacks", RadiocraftServerConfig.INTEGRATION_SOPHISTICATED_BACKPACKS),
 			new Integration("emi", "EMI", RadiocraftServerConfig.INTEGRATION_EMI),
 			new Integration("lootr", "Lootr", RadiocraftServerConfig.INTEGRATION_LOOTR),
 			new Integration("computercraft", "CC: Tweaked", RadiocraftServerConfig.INTEGRATION_CC_TWEAKED),
