@@ -45,7 +45,8 @@ Pushing code and releasing are separate: `tools\push-versions.ps1 -PushOnly` pus
 so players are not sent too many versions. Tag the commit with the version (`1.9.1`; the jar version comes from the tag),
 then `tools\push-versions.ps1 -Version 1.9.1 -Build` pushes the branch and tag, builds, and publishes it to Modrinth and as
 a GitHub release (`-NoGitHubRelease` for Modrinth only) with the matching section of `doc/ReleaseNotes-<major.minor>.md` as
-the changelog. Build a release from a clean checkout of the tag (a `git worktree`) when the tree has other work in it. Tokens live in `~/.radiocraft/` or the environment, never in the repo; project ids and dependency lists
+the changelog. The Discord announcement goes in `doc/Discord-<version>.md`, laid out as in
+[doc/DiscordPostFormat.md](doc/DiscordPostFormat.md) (at most 4,000 characters). Build a release from a clean checkout of the tag (a `git worktree`) when the tree has other work in it. Tokens live in `~/.radiocraft/` or the environment, never in the repo; project ids and dependency lists
 are in `tools/modrinth_projects.json`. The shipped jar comes from the `modJar` task: Shadow relocates JOrbis, then the
 jar-in-jar mods are added untouched (never feed nested jars through Shadow, it unpacks them). The `-slim` jar is not
 for players. Before publishing, push-versions.ps1 launches the jar on a production NeoForge server and client
