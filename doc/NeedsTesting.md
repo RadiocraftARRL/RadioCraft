@@ -352,6 +352,11 @@ keeps the history).
 - [ ] BlueMap (`-PwithBlueMap`, on a server with BlueMap set up): the web map has "Repeaters (RadioCraft)" with a pin
   for each repeater (frequencies and tone when clicked) and "Satellites (RadioCraft)" (hidden at first) with each
   satellite's footprint circle moving every half minute.
+- [ ] Open Parties and Claims (`-PwithOpac`): make a party and claim a chunk. `/radiocraft club callsign W1CLB` (as its
+  owner), then look at a radio interface or Headless TNC in the claim: `/radiocraft club station` makes it send as
+  W1CLB for any member (an H19 or computer on it shows W1CLB); `/radiocraft club station off` puts your own call back.
+  Make a verified contact: it is in your log and in LOGBOOK > F9 (Club log), noted "op <your call>"; editing it
+  there is refused. A non-member cannot make your claim's stations club stations. `/radiocraft club` shows the club.
 - [ ] Server config, Integrations section: turn `travelers_backpack` off and the worn backpack is no manpack; turn
   `curios` off and a handheld on the belt is only stored there. Back on, both work again without rejoining.
 

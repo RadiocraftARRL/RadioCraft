@@ -73,6 +73,9 @@ public final class LogbookApp extends DosApp {
 	private boolean loaded = false;
 	/** Showing the player's own log, not a file. */
 	private boolean mine = false;
+	/** Showing the player's club's shared log (Open Parties and Claims, 2026-11-29): read only. */
+	private boolean club = false;
+	public static final String CLUB_FILE = "CLUB.LOG";
 	private int version = -1;
 	private String ref = "";
 	private long lastPoll = 0L;
@@ -85,6 +88,7 @@ public final class LogbookApp extends DosApp {
 				new DosMenuBar.Menu(Dos.tr("menu.file"), List.of(
 						item("menu.logbook.new_log", "F4", GLFW.GLFW_KEY_F4).when(() -> loaded),
 						item("menu.logbook.my_log", "F8", GLFW.GLFW_KEY_F8).when(() -> loaded && !mine),
+						item("menu.logbook.club_log", "F9", GLFW.GLFW_KEY_F9).when(() -> loaded && !club),
 						item("menu.logbook.open_log", "F3", GLFW.GLFW_KEY_F3).when(() -> loaded),
 						item("menu.logbook.export", "F7", GLFW.GLFW_KEY_F7).when(() -> loaded),
 						item("menu.exit", "Esc", GLFW.GLFW_KEY_ESCAPE))),
@@ -134,6 +138,7 @@ public final class LogbookApp extends DosApp {
 			ref = data.getString("ref");
 			boolean first = !mine || !loaded;
 			mine = true;
+			club = false;
 			loaded = true;
 			rebuild();
 			list.select(select >= 0 && select < log.size() ? select : log.size() - 1);
@@ -206,6 +211,7 @@ public final class LogbookApp extends DosApp {
 			log = Logbook.fromTag(tag);
 			fileName = ComputerStorage.normalise(name);
 			mine = false;
+			club = false;
 			loaded = true;
 			rebuild();
 			list.select(log.size() - 1);
@@ -213,7 +219,38 @@ public final class LogbookApp extends DosApp {
 		});
 	}
 
+	// -------------------- THE CLUB'S LOG --------------------
+
+	/** Reads the club's shared log from the server (the player's party's, with Open Parties and Claims). */
+	private void loadClub() {
+		session.app(app, "club", new CompoundTag(), response -> {
+			if(!response.ok()) {
+				if("no_club".equals(response.error()))
+					session.message(Dos.tr("logbook.no_club"), true);
+				else
+					showError(response);
+				return;
+			}
+			CompoundTag data = response.data();
+			CompoundTag tag = ComputerFileFormats.nbt(data.getByteArray("log"));
+			int capacity = Math.max(1, data.getInt("capacity"));
+			log = tag == null ? new Logbook(capacity) : Logbook.fromTag(tag, capacity);
+			fileName = CLUB_FILE;
+			mine = false;
+			club = true;
+			loaded = true;
+			rebuild();
+			list.select(log.size() - 1);
+			session.message(Dos.tr("logbook.opened_club", data.getString("club"), log.size()), false);
+		});
+	}
+
 	private void save() {
+		if(club) { // Read only: members' contacts go in by themselves; a change made here is put back.
+			session.message(Dos.tr("logbook.club_read_only"), true);
+			loadClub();
+			return;
+		}
 		String name = fileName;
 		session.files().write(name, ComputerFileFormats.nbt(log.toTag()), response -> {
 			if(!response.ok())
@@ -490,6 +527,10 @@ public final class LogbookApp extends DosApp {
 			case GLFW.GLFW_KEY_F8 -> {
 				if(!mine)
 					loadMine(-1);
+			}
+			case GLFW.GLFW_KEY_F9 -> {
+				if(!club)
+					loadClub();
 			}
 			case GLFW.GLFW_KEY_F6 -> fromRadio();
 			case GLFW.GLFW_KEY_F7 -> exportAdif();

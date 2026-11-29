@@ -222,6 +222,7 @@ public class RadiocraftServerConfig {
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_CC_TWEAKED;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_SOPHISTICATED_BACKPACKS;
 	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_BLUEMAP;
+	public static final ModConfigSpec.ConfigValue<Boolean> INTEGRATION_OPEN_PARTIES_AND_CLAIMS;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_MANPACK_EXTRA_DAMAGE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_COAX_BURN_CHANCE;
 	public static final ModConfigSpec.ConfigValue<Double> LIGHTNING_BATTERY_IGNITE_CHANCE;
@@ -955,6 +956,8 @@ public class RadiocraftServerConfig {
 		INTEGRATION_SOPHISTICATED_BACKPACKS = BUILDER.comment(" Sophisticated Backpacks: the Manpack Radio Upgrade makes a worn backpack an HF manpack")
 				.define("sophisticated_backpacks", true);
 		INTEGRATION_BLUEMAP = BUILDER.comment(" BlueMap: repeaters and satellite footprints as marker sets on the web map").define("bluemap", true);
+		INTEGRATION_OPEN_PARTIES_AND_CLAIMS = BUILDER.comment(" Open Parties and Claims: a party is a ham club with a club callsign, club stations in its claims",
+				" and a shared club log").define("open_parties_and_claims", true);
 		BUILDER.pop();
 
 		SPEC = BUILDER.build();

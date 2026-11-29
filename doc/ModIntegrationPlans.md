@@ -164,7 +164,7 @@ to, text`). CC: Tweaked 1.120.2 (1.121 needs a newer NeoForge than RadioCraft's)
 A peripheral on radios and the TNC: tune, read the S-meter and squelch, send and receive packet frames, read weather
 and satellite passes. Players build their own BBS, repeater controller or beacon in Lua. Its peripheral API.
 
-### Open Parties and Claims (and FTB Chunks / FTB Teams)
+### Open Parties and Claims (built 2026-11-29: compat/opac, common/club; FTB Chunks / FTB Teams not)
 Claims respected for stringing antenna wire and using radios on a claimed base. A party as a club station: a shared
 club callsign and logbook. FTB's mods are CurseForge-only; check them there.
 
@@ -173,7 +173,7 @@ Create Aeronautics craft already carry the ADS-B beacon through Sable. Immersive
 route: a radio and ADS-B beacon fitted to the plane (an upgrade slot or carried item), the plane's position and altitude
 on the ADS-B screen and the airband, and altitude for line of sight.
 
-### BlueMap
+### BlueMap (built 2026-11-29: compat/bluemap; repeaters and satellites, not APRS or alarm boxes yet)
 Repeaters, APRS stations, satellite footprints and fire alarm boxes as markers on a server's web map (its marker API).
 
 ### Lootr (built 2026-11-29: compat/lootr)

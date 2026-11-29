@@ -128,6 +128,9 @@ someone else to draw is in [doc/ModelDesignBounty.md](doc/ModelDesignBounty.md).
   on the wiki, Open Parties and Claims, Immersive Aircraft, BlueMap markers, SecurityCraft (SCADA, fire alarms,
   microwave pictures, timed SSTV), Waystones; CC: Tweaked later: more blocks (computers, repeaters, the H19)
 - [ ] Handbook and wiki: the Manpack Radio Upgrade, the CC: Tweaked Lua functions, the Integrations switches
+- [x] Open Parties and Claims: ham clubs (club callsign, club stations in the party's claims, shared CLUB.LOG), 2026-11-29.
+  Not yet: club awards from the club log; voice through a club station still shows the member's own call; FTB Teams
+- [ ] Handbook and wiki: ham clubs (Open Parties and Claims), Sophisticated Backpacks, BlueMap
 - [ ] Handbook and wiki: a Troubleshooting page for RadioCraft Diagnostics (/radiocraft diagnose, the benchmark, uploading)
 - [ ] Crystals from pressing sand with Create's mechanical press (maintainer, 2026-10-22)
 - [ ] Sable: an antenna wire with only one end on a new ship is left behind and drops (no Sable hook)

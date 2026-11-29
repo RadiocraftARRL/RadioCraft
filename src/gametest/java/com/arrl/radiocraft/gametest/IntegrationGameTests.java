@@ -62,6 +62,14 @@ public class IntegrationGameTests {
 		helper.succeed();
 	}
 
+	/** A party is a club: its owner's claims are the club's, members' contacts go in the club log, and the switch turns it off. */
+	@GameTest(template = GameTestUtil.EMPTY)
+	public static void opacPartyIsAClub(GameTestHelper helper) {
+		if(com.arrl.radiocraft.compat.opac.OpacCompat.isLoaded())
+			OpacTestSupport.clubs(helper);
+		helper.succeed();
+	}
+
 	/** A radio is a peripheral that tunes and switches; switched off in the config, it is none. */
 	@GameTest(template = GameTestUtil.EMPTY)
 	public static void ccRadioPeripheralTunes(GameTestHelper helper) {

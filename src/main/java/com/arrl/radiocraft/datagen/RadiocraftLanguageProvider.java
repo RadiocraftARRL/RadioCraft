@@ -297,6 +297,20 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 			provider.addBlock(RadiocraftBlocks.WEATHER_STATION, "Local Weather Station");
 			// The alternator only exists with Create (compat/create), so it is named by key.
 			provider.add("block.radiocraft.alternator", "Alternator");
+			// Clubs, with Open Parties and Claims (2026-11-29).
+			provider.add("commands.radiocraft.club.needs_opac", "Clubs need Open Parties and Claims (and its RadioCraft switch on)");
+			provider.add("commands.radiocraft.club.no_party", "You are in no party: make or join one with Open Parties and Claims first");
+			provider.add("commands.radiocraft.club.info", "Club %s: callsign %s, %s contacts in the club log (LOGBOOK, F9)");
+			provider.add("commands.radiocraft.club.no_call", "none yet (the party's owner: /radiocraft club callsign <CALL>)");
+			provider.add("commands.radiocraft.club.owner_only", "Only the party's owner can set the club callsign");
+			provider.add("commands.radiocraft.club.bad_call", "%s is not a callsign");
+			provider.add("commands.radiocraft.club.call_set", "Club %s's callsign is %s");
+			provider.add("commands.radiocraft.club.look_at_station", "Look at a radio interface or Headless TNC");
+			provider.add("commands.radiocraft.club.not_in_claim", "That station is not in a claim of %s's members");
+			provider.add("commands.radiocraft.club.no_own_call", "You have no callsign of your own to put back");
+			provider.add("commands.radiocraft.club.station_off", "The station sends as %s again");
+			provider.add("commands.radiocraft.club.set_call_first", "Set the club callsign first: /radiocraft club callsign <CALL>");
+			provider.add("commands.radiocraft.club.station_on", "Club station: it sends as %s for any member who works it");
 			// Diagnostics (2026-11-29).
 			provider.add("screen.radiocraft.diagnostics.title", "RadioCraft Diagnostics");
 			provider.add("screen.radiocraft.diagnostics.settings", "Settings");
@@ -1336,6 +1350,9 @@ public class RadiocraftLanguageProvider extends LanguageProvider {
 		s.accept("logbook.my_log_at", "%s (here: %s)");
 		s.accept("logbook.mine_note", "your own");
 		s.accept("logbook.opened_mine", "Your own log (%s contacts): verified contacts go in by themselves");
+		s.accept("logbook.opened_club", "%s club log (%s contacts): every member's verified contacts go in by themselves");
+		s.accept("logbook.no_club", "No club log: you are in no party (Open Parties and Claims)");
+		s.accept("logbook.club_read_only", "The club log is read only: members' contacts go in by themselves");
 		s.accept("logbook.new_since", "%s new contacts went in since you last looked");
 		s.accept("logbook.changed", "That contact changed elsewhere: the log was read again");
 		s.accept("logbook.full_mine", "Your log holds %s contacts: delete some, or start a log file (F4)");

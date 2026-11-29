@@ -108,6 +108,8 @@ public final class AutoLog {
 	public static Logbook.Logged log(MinecraftServer server, UUID player, Logbook.Entry entry) {
 		ServerPlayer online = server.getPlayerList().getPlayer(player);
 		Logbook.Logged done = PlayerLogs.of(server, player).log(entry, true);
+		if(done == Logbook.Logged.ADDED) // And into their club's shared log (Open Parties and Claims, 2026-11-29).
+			com.arrl.radiocraft.common.club.Clubs.alsoLog(server, player, call(server, player), entry);
 		if(done == Logbook.Logged.ADDED && online != null && online.getInventory().hasAnyMatching(stack -> stack.is(RadiocraftItems.LOGBOOK.get()))) {
 			online.displayClientMessage(Component.translatable("message.radiocraft.logbook.logged", entry.call(), entry.band().isEmpty()
 					? com.arrl.radiocraft.common.computer.FrequencyList.mhz(entry.frequencyMhz()) : entry.band(), entry.mode()), true);

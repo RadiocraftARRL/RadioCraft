@@ -316,6 +316,10 @@ dependencies {
     compileOnly("de.bluecolored.bluemap:BlueMapAPI:2.7.2")
     if(project.hasProperty("withBlueMap"))
         runtimeOnly("maven.modrinth:bluemap:8iJcPOHJ")
+    // Open Parties and Claims (Modrinth id of neoforge-1.21.1-0.33.0), for ham clubs (compat/opac): -PwithOpac for dev runs.
+    compileOnly("maven.modrinth:open-parties-and-claims:yWmXD7GW")
+    if(project.hasProperty("withOpac"))
+        runtimeOnly("maven.modrinth:open-parties-and-claims:yWmXD7GW")
     if(project.hasProperty("withSoundPhysics"))
         runtimeOnly("maven.modrinth:sound-physics-remastered:85fA7L1W")
 

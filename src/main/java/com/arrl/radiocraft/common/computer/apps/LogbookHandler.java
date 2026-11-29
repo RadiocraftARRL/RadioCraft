@@ -54,6 +54,7 @@ public final class LogbookHandler implements ComputerAppHandler {
 				reply.ok(out);
 			}
 			case "mine.add", "mine.edit", "mine.remove" -> change(context, action, data, reply);
+			case "club" -> club(context, reply);
 			case "qsl.templates" -> reply.ok(templates(context));
 			case "qsl.fill" -> fillQsl(context, data, reply);
 			default -> reply.error("unknown_request", action);
@@ -77,6 +78,25 @@ public final class LogbookHandler implements ComputerAppHandler {
 		out.putString("ref", com.arrl.radiocraft.common.logbook.Vota.refAt(context.level(), context.pos()));
 		mine.seen();
 		return out;
+	}
+
+	/**
+	 * The player's club's shared log (Open Parties and Claims, 2026-11-29), as {@link #mine} gives the player's own:
+	 * read only on the computer. {@code club}: the party's name. Error {@code no_club} without a party.
+	 */
+	private static void club(ComputerContext context, ComputerReply reply) {
+		com.arrl.radiocraft.compat.opac.OpacCompat.Club club = com.arrl.radiocraft.common.club.Clubs.clubOf(context.server(), context.player().getUUID());
+		if(club == null) {
+			reply.error("no_club");
+			return;
+		}
+		PlayerLogs log = com.arrl.radiocraft.common.club.Clubs.log(context.server(), club.id());
+		CompoundTag out = new CompoundTag();
+		out.putByteArray("log", com.arrl.radiocraft.common.computer.ComputerFileFormats.nbt(log.log().toTag()));
+		out.putInt("version", log.version());
+		out.putInt("capacity", log.log().capacity());
+		out.putString("club", club.name());
+		reply.ok(out);
 	}
 
 	/** {@code mine.add} {@code entry}; {@code mine.edit} {@code index}, {@code old}, {@code entry}; {@code mine.remove} {@code index}, {@code old}. */
