@@ -1,0 +1,33 @@
+{
+ "name": "Wire Passthrough",
+ "icon": "radiocraft:passthrough",
+ "category": "radiocraft:power",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:spotlight",
+   "item": "radiocraft:passthrough",
+   "text": "A $(item)wire passthrough$() takes cables through a wall without a hole in it. Use it on a block of the wall: the block keeps its look, but power wire, coax and data wire can now run straight through it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Making one",
+   "text": "Use the passthrough on a plain, full, solid block: stone, planks, bricks, concrete and the like. Glass, slabs, stairs, chests and machines will not take one. The block looks just as before, so nobody sees where your cables go in.$(br2)Breaking it gives back both the passthrough and the block it was."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "What goes through",
+   "text": "A passthrough joins cables on all six of its sides: in one side and out any other, along a wall or up through a floor. Lay a cable up to its face, inside and outside, as you would to a device.$(br2)Each kind and colour stays a run of its own: power, coax and data wire, and every colour, pass through side by side without joining each other, as they do in a $(l:radiocraft:antennas/coax)bundle$(/l)."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Tips",
+   "text": "Two cables of the same kind and colour that both reach one passthrough become one run, so give separate circuits separate colours.$(br2)Coax brought down an outside wall to a passthrough keeps to the wall and goes straight in. One passthrough is enough for a whole bundle of cables."
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "radiocraft:passthrough",
+   "text": "Wire, coax and insulation make four."
+  }
+ ]
+}
