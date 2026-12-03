@@ -1,10 +1,16 @@
 {
   "variants": {
-    "lit=false": {
-      "model": "radiocraft:block/tower_beacon"
-    },
-    "lit=true": {
-      "model": "radiocraft:block/tower_beacon_lit"
-    }
+    "facing=up,lit=false": { "model": "radiocraft:block/tower_beacon" },
+    "facing=up,lit=true": { "model": "radiocraft:block/tower_beacon_lit" },
+    "facing=down,lit=false": { "model": "radiocraft:block/tower_beacon", "x": 180 },
+    "facing=down,lit=true": { "model": "radiocraft:block/tower_beacon_lit", "x": 180 },
+    "facing=north,lit=false": { "model": "radiocraft:block/tower_beacon", "x": 90 },
+    "facing=north,lit=true": { "model": "radiocraft:block/tower_beacon_lit", "x": 90 },
+    "facing=south,lit=false": { "model": "radiocraft:block/tower_beacon", "x": 90, "y": 180 },
+    "facing=south,lit=true": { "model": "radiocraft:block/tower_beacon_lit", "x": 90, "y": 180 },
+    "facing=west,lit=false": { "model": "radiocraft:block/tower_beacon", "x": 90, "y": 270 },
+    "facing=west,lit=true": { "model": "radiocraft:block/tower_beacon_lit", "x": 90, "y": 270 },
+    "facing=east,lit=false": { "model": "radiocraft:block/tower_beacon", "x": 90, "y": 90 },
+    "facing=east,lit=true": { "model": "radiocraft:block/tower_beacon_lit", "x": 90, "y": 90 }
   }
 }

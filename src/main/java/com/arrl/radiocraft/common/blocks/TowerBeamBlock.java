@@ -132,6 +132,8 @@ public class TowerBeamBlock extends Block {
         BlockState state = level.getBlockState(at);
         if(state.isAir() || state.getBlock() instanceof TowerBeamBlock)
             return false;
+            if(state.getBlock() instanceof TowerBeaconBlock) // Only into its base.
+            return state.getValue(TowerBeaconBlock.FACING) == direction;
         if(direction.getAxis() == Direction.Axis.Y) {
             if(state.is(RadiocraftTags.Blocks.ANTENNA_BLOCKS) || state.is(RadiocraftTags.Blocks.ANTENNA_WIRE_HOLDERS))
                 return true;
