@@ -8,13 +8,22 @@ import com.arrl.radiocraft.common.blocks.TowerFootholdBlock;
 import com.arrl.radiocraft.common.blocks.WireBlock;
 import com.arrl.radiocraft.common.blocks.WireLook;
 import com.arrl.radiocraft.common.init.RadiocraftBlocks;
+import com.arrl.radiocraft.common.init.RadiocraftItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -161,7 +170,7 @@ public class TowerBeamGameTests {
         BlockPos controller = new BlockPos(6, 2, 6), beacon = controller.above();
         helper.setBlock(controller.below(), Blocks.STONE);
         helper.setBlock(controller, RadiocraftBlocks.TOWER_BEACON_CONTROLLER.get());
-        helper.setBlock(beacon, RadiocraftBlocks.TOWER_BEACON.get());
+        helper.setBlock(beacon, RadiocraftBlocks.TOWER_BEACON.get()); 
         helper.assertTrue((arms(helper, controller) & TowerBeamBlock.bit(Direction.UP)) != 0, "The controller does not reach up into the beacon");
         boolean[] seen = new boolean[2]; // Dark, lit.
         long placed = helper.getLevel().getGameTime();
@@ -176,6 +185,29 @@ public class TowerBeamGameTests {
             seen[lit ? 1 : 0] = true;
         });
         helper.succeedWhen(() -> helper.assertTrue(seen[0] && seen[1], "Has not been both lit and dark yet"));
+    }
+
+ /** A beacon points away from the face it is placed against, and only the beam at its base reaches into it. */
+    @GameTest(template = GameTestUtil.EMPTY)
+    public static void towerBeaconPlacesOnEveryFace(GameTestHelper helper) {
+        BlockPos beam = new BlockPos(6, 3, 6);
+        helper.setBlock(beam, RadiocraftBlocks.TOWER_BEAM.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for(Direction face : Direction.values()) {
+            BlockPos at = beam.relative(face);
+            ItemStack stack = new ItemStack(RadiocraftItems.TOWER_BEACON.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(beam)), face, helper.absolutePos(beam), false);
+            ((BlockItem)stack.getItem()).place(new BlockPlaceContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
+            helper.assertBlockPresent(RadiocraftBlocks.TOWER_BEACON.get(), at);
+            Direction facing = helper.getBlockState(at).getValue(com.arrl.radiocraft.common.blocks.TowerBeaconBlock.FACING);
+            helper.assertTrue(facing == face, "Placed on " + face + " but faces " + facing);
+            helper.assertTrue((arms(helper, beam) & TowerBeamBlock.bit(face)) != 0, "The beam does not reach " + face + " into the beacon");
+            helper.setBlock(at, helper.getBlockState(at).setValue(com.arrl.radiocraft.common.blocks.TowerBeaconBlock.FACING, face.getOpposite()));
+            helper.assertTrue(!TowerBeamBlock.attachesTo(helper.getLevel(), helper.absolutePos(beam), face), "The beam reaches into the cap " + face);
+            helper.setBlock(at, Blocks.AIR);
+        }
+        helper.succeed();
     }
 
     /** A diagonal brace needs room: a block of any kind beside the edge or corner it runs through keeps the beams apart. */
